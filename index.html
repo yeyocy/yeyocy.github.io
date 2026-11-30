@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>李成业 · 法律 AI 工程作品</title>
+<meta name="description" content="法学本科转 AI 方向，7 个可运行的法律 AI 工程作品：要件引擎、Agent、回答审计、检索选型。">
+<style>
+  :root{
+    --bg:#fbfbfc; --card:#fff; --ink:#14181f; --ink2:#3d4653;
+    --dim:#6b7480; --faint:#9aa3ae; --line:#e6e9ee; --line2:#f0f2f5;
+    --brand:#0b4f9e; --brand-soft:#eef4fb; --brand-line:#cfe0f3;
+    --ok:#1a7f37; --warn:#9a6200; --bad:#c5221f;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+    --maxw:1080px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---------- header ---------- */
+  header{padding:72px 0 44px;border-bottom:1px solid var(--line)}
+  .kicker{
+    font-size:12.5px;letter-spacing:2.5px;color:var(--brand);
+    font-weight:700;text-transform:uppercase;margin-bottom:18px;
+  }
+  h1{
+    font-size:44px;line-height:1.25;margin:0 0 18px;
+    letter-spacing:-.5px;font-weight:800;
+  }
+  h1 .thin{font-weight:300;color:var(--dim)}
+  .lede{font-size:16.5px;color:var(--ink2);max-width:720px;margin:0 0 30px}
+  .lede b{color:var(--ink);font-weight:650}
+
+  .stats{display:flex;flex-wrap:wrap;gap:34px;margin-top:34px}
+  .stat .n{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+  .stat .l{font-size:12px;color:var(--dim);margin-top:3px;letter-spacing:.3px}
+
+  /* ---------- section ---------- */
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:0}
+  .sec-hd{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+  .sec-num{
+    font-family:var(--mono);font-size:12px;color:var(--faint);
+    font-weight:700;letter-spacing:1px;
+  }
+  h2{font-size:23px;margin:0;letter-spacing:-.3px;font-weight:750}
+  .sec-sub{font-size:14px;color:var(--dim);margin:0 0 34px;max-width:680px}
+
+  /* ---------- capability ---------- */
+  .caps{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .cap{display:grid;grid-template-columns:34px 1fr 120px;gap:16px;align-items:center;
+       background:var(--card);padding:14px 18px}
+  .cap .idx{font-family:var(--mono);font-size:12px;color:var(--faint);font-weight:700}
+  .cap .name{font-size:14.5px;font-weight:600}
+  .cap .name small{display:block;font-weight:400;font-size:12.5px;color:var(--dim);margin-top:1px}
+  .cap .proof{font-size:12.5px;color:var(--dim);text-align:right}
+  .cap .proof b{color:var(--ok);font-weight:700}
+  .cap.gap .proof b{color:var(--bad)}
+
+  /* ---------- projects ---------- */
+  .proj{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:26px 28px;margin-bottom:18px;
+  }
+  .proj.core{border-color:var(--brand-line);background:linear-gradient(180deg,#fdfeff,#f9fbfe)}
+  .p-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .p-num{
+    font-family:var(--mono);font-size:12px;font-weight:800;color:#fff;
+    background:var(--brand);padding:2px 8px;border-radius:5px;letter-spacing:.5px;
+  }
+  .proj:not(.core) .p-num{background:#8d98a6}
+  .p-title{font-size:18.5px;font-weight:750;letter-spacing:-.2px}
+  .p-tag{
+    font-size:11.5px;color:var(--brand);background:var(--brand-soft);
+    border:1px solid var(--brand-line);padding:2px 9px;border-radius:999px;font-weight:600;
+  }
+  .p-one{font-size:14.5px;color:var(--ink2);margin:2px 0 16px}
+  .p-metrics{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .m{
+    font-size:12px;padding:4px 10px;border-radius:6px;
+    background:#f6f8fa;border:1px solid var(--line2);color:var(--ink2);
+  }
+  .m b{color:var(--ink);font-weight:750;font-family:var(--mono);font-size:12.5px}
+  .p-body{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  .p-body.single{grid-template-columns:1fr}
+  .points{list-style:none;padding:0;margin:0}
+  .points li{font-size:13.5px;color:var(--ink2);padding-left:16px;position:relative;margin-bottom:7px}
+  .points li::before{
+    content:"";position:absolute;left:0;top:10px;width:5px;height:5px;
+    border-radius:50%;background:var(--brand);opacity:.55;
+  }
+  .points li b{color:var(--ink);font-weight:650}
+
+  pre.term{
+    margin:0;background:#11151b;color:#c8d3e0;border-radius:10px;
+    padding:14px 16px;font-family:var(--mono);font-size:11.5px;line-height:1.72;
+    overflow-x:auto;white-space:pre;
+  }
+  pre.term .g{color:#4ec97a}
+  pre.term .y{color:#e0b44a}
+  pre.term .r{color:#f0736b}
+  pre.term .b{color:#5aa9f0}
+  pre.term .d{color:#5c6775}
+  .shot{
+    width:100%;border-radius:10px;border:1px solid var(--line);
+    display:block;background:#0f1216;
+  }
+  .p-foot{
+    display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:14px;
+    border-top:1px solid var(--line2);font-size:12.5px;color:var(--dim);
+  }
+  .p-foot code{
+    font-family:var(--mono);font-size:11.5px;background:#f4f6f9;
+    padding:2px 7px;border-radius:4px;color:var(--ink2);
+  }
+
+  /* ---------- arch ---------- */
+  .arch{
+    background:#11151b;border-radius:12px;padding:26px 28px;overflow-x:auto;
+  }
+  .arch pre{
+    margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.9;color:#a9b6c6;
+  }
+  .arch pre b{color:#5aa9f0;font-weight:600}
+  .arch pre i{color:#e0b44a;font-style:normal}
+  .arch pre u{color:#4ec97a;text-decoration:none}
+
+  /* ---------- verify ---------- */
+  .verify{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .vcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .vcard .t{font-size:13px;font-weight:700;margin-bottom:4px}
+  .vcard code{
+    display:block;font-family:var(--mono);font-size:11.5px;color:var(--brand);
+    background:var(--brand-soft);padding:6px 9px;border-radius:5px;margin-top:8px;
+    overflow-x:auto;white-space:nowrap;
+  }
+  .vcard .d{font-size:12px;color:var(--dim);margin-top:6px}
+
+  /* ---------- footer ---------- */
+  footer{padding:56px 0 72px}
+  .contact{display:flex;flex-wrap:wrap;gap:28px;font-size:14px;color:var(--ink2)}
+  .contact div span{color:var(--faint);font-size:12px;display:block;margin-bottom:2px}
+  .fineprint{font-size:12px;color:var(--faint);margin-top:34px;line-height:1.9}
+
+  @media(max-width:820px){
+    h1{font-size:32px}
+    .p-body{grid-template-columns:1fr}
+    .cap{grid-template-columns:28px 1fr;gap:10px}
+    .cap .proof{grid-column:2;text-align:left}
+    header{padding:48px 0 32px}
+    section{padding:44px 0}
+    .stats{gap:22px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Legal AI Engineering Portfolio</div>
+    <h1>李成业<br><span class="thin">法学本科 → 法律 AI 工程</span></h1>
+    <p class="lede">
+      我的路径不是「做一个法律问答助手」，而是<b>用工程方法解决法律场景里那些模型不可靠的地方</b>——
+      钱不能算错、法条不能编、结论要能溯源。
+      <b>七个项目，每一个都有可复现的数字和一条能跑的命令。</b>
+    </p>
+    <div class="stats">
+      <div class="stat"><div class="n">9</div><div class="l">个可运行项目</div></div>
+      <div class="stat"><div class="n">11,125</div><div class="l">行 Python</div></div>
+      <div class="stat"><div class="n">829</div><div class="l">条真实法条</div></div>
+      <div class="stat"><div class="n">22</div><div class="l">项单元测试</div></div>
+      <div class="stat"><div class="n">93.5%</div><div class="l">电商页诊断召回</div></div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sec-hd"><span class="sec-num">01</span><h2>能力对照</h2></div>
+    <p class="sec-sub">把 22 个 AI 岗位 JD 归纳成 6 类能力要求，逐条对应到作品。</p>
+    <div class="caps">
+      <div class="cap"><div class="idx">01</div>
+        <div class="name">用过主流 AI 工具<small>ChatGPT / Claude / Cursor / Codex / DeepSeek</small></div>
+        <div class="proof"><b>300+ 次</b>协作会话</div></div>
+      <div class="cap"><div class="idx">02</div>
+        <div class="name">Vibe Coding 做出能演示的东西</div>
+        <div class="proof"><b>4 个</b>Web 应用</div></div>
+      <div class="cap"><div class="idx">03</div>
+        <div class="name">Prompt 工程 + 效果评测<small>四维评分、一票否决、标注集回归</small></div>
+        <div class="proof"><b>最强项</b></div></div>
+      <div class="cap"><div class="idx">04</div>
+        <div class="name">Agent / RAG / Workflow 认知<small>Skill 契约、DAG、BM25 检索、Agent 循环</small></div>
+        <div class="proof"><b>3 个项目</b>覆盖</div></div>
+      <div class="cap"><div class="idx">05</div>
+        <div class="name">把 AI 变成自动化工作流</div>
+        <div class="proof"><b>PDF→讲义</b>流水线</div></div>
+      <div class="cap"><div class="idx">06</div>
+        <div class="name">AI 内容生产（图文 / 视频）<small>选题卡、平台约束、可用性检查</small></div>
+        <div class="proof"><b>选题工作流</b></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-hd"><span class="sec-num">02</span><h2>项目</h2></div>
+    <p class="sec-sub">按依赖关系排序：04 是内核，05 和 06 是它的两种用法，07 是它的检索增强。</p>
+
+    <!-- 04 -->
+    <div class="proj core">
+      <div class="p-hd">
+        <span class="p-num">04</span>
+        <span class="p-title">劳动争议请求权分析引擎</span>
+        <span class="p-tag">内核</span>
+      </div>
+      <p class="p-one">输入一段案情，输出<b>逐要件的法律判断 + 精确到分的可主张金额 + 举证缺口清单</b>。</p>
+      <div class="p-metrics">
+        <span class="m">法条 <b>829</b> 条</span>
+        <span class="m">请求权 <b>6</b> 类</span>
+        <span class="m">自测 <b>22/22</b></span>
+        <span class="m">抽取 test <b>88%</b></span>
+        <span class="m">检索 Recall@5 <b>73.3%</b></span>
+      </div>
+      <div class="p-body">
+        <ul class="points">
+          <li><b>三态判断</b>：不是「成立/不成立」，而是「成立 / 不成立 / 证据不足」。单位说「严重违纪」不等于合法——举证责任在单位。</li>
+          <li><b>举证责任倒置</b>：责任在对方且对方举证不能时，后果由对方承担。这条写反，用户会白扔一笔钱。</li>
+          <li><b>择一规则</b>：2N 与 N 不能并得，引擎里做显式吸收。很多人以为自己能拿 3N。</li>
+          <li><b>封顶</b>：月薪超社平三倍按三倍计，且年限最高 12 年。</li>
+        </ul>
+        <pre class="term"><span class="g">✓</span> 违法解除劳动合同赔偿金  【成立】
+  E1 劳动关系存在    <span class="g">✓</span> 成立   举证：劳动者
+  E2 用人单位作出解除 <span class="g">✓</span> 成立   举证：劳动者
+  E3 解除行为违法    <span class="g">✓</span> 成立   举证：<span class="y">用人单位</span>
+  E4 未要求继续履行   <span class="g">✓</span> 成立   举证：劳动者
+
+  金额  84,000.00 元
+  公式  12000.00 × 3.5 个月 × 2
+  依据  《劳动合同法》第 87 条
+
+<span class="b">════ 金额汇总 ════</span>
+ 现可主张  <b>125,563.22</b> 元</pre>
+      </div>
+      <div class="p-foot">
+        <span>验证：<code>python selftest.py</code> → 22/22</span>
+        <span><code>python -m rag.eval</code> → 73.3%</span>
+      </div>
+    </div>
+
+    <!-- 05 -->
+    <div class="proj">
+      <div class="p-hd">
+        <span class="p-num">05</span>
+        <span class="p-title">法律案件办理 Agent · 专员团队</span>
+        <span class="p-tag">多 Agent</span>
+      </div>
+      <p class="p-one"><b>八个专业专员</b>按律所岗位分工，共享案件上下文。不是「一个什么都能干的助手」。</p>
+      <div class="p-metrics">
+        <span class="m">专员 <b>8</b> 个</span>
+        <span class="m">成功率 <b>12/12</b></span>
+        <span class="m">结论一致性 <b>100%</b></span>
+        <span class="m">7 专员 <b>73ms</b></span>
+      </div>
+      <div class="p-body">
+        <ul class="points">
+          <li><b>为什么拆</b>：通用 Agent 什么都干一点、每件都干不深。拆成专员后职责边界清晰，每个都能单独评测。</li>
+          <li><b>不互相对话</b>：专员共享 <code>CaseMemory</code>，前一个的产出就是后一个的输入。让 Agent 之间聊天是多 Agent 系统最常见的过度设计。</li>
+          <li><b>两条流水线</b>：当事人从追问起手；律师从材料起手——分类、建时间轴、找矛盾。</li>
+        </ul>
+        <pre class="term"><span class="g">✓</span> 材料专员   3 步  5 份材料 · 5 个节点 · <span class="y">2 处矛盾</span>
+<span class="g">✓</span> 分析专员   1 步  成立 2 项 · 待补证 1 项
+<span class="g">✓</span> 检索专员   1 步  命中 5 条法条
+<span class="g">✓</span> 计算专员   2 步  可主张 <b>114,034.49</b> 元
+<span class="g">✓</span> 期限专员   1 步  推算 4 项期限
+<span class="g">✓</span> 文书专员   2 步  已出 2 份文书
+<span class="g">✓</span> 审查专员   1 步  引用均可核实
+
+<span class="b">7 个专员 · 11 步 · 73 ms</span></pre>
+      </div>
+      <div class="p-foot">
+        <span>验证：<code>python cli.py --team --chain lawyer</code></span>
+        <span>演示：<code>uvicorn server:app --port 8005</code> → <code>/client</code></span>
+      </div>
+    </div>
+
+    <!-- 06 -->
+    <div class="proj">
+      <div class="p-hd">
+        <span class="p-num">06</span>
+        <span class="p-title">大模型法律回答审计器</span>
+        <span class="p-tag">质检</span>
+      </div>
+      <p class="p-one">不替代大模型，<b>给大模型做质检</b>：把豆包/DeepSeek 的回答粘进来，告诉你金额算得对不对、法条引没引错。</p>
+      <div class="p-metrics">
+        <span class="m">实测 <b>3</b> 次零误报</span>
+        <span class="m">抓到自身 <b>2</b> 个 bug</span>
+        <span class="m">判断 <b>5</b> 种</span>
+      </div>
+      <div class="p-body">
+        <ul class="points">
+          <li><b>金额重算</b>：抽出模型主张的款项与金额，用确定性引擎逐项重算。</li>
+          <li><b>定性分歧不判对错</b>：时效抗辩这类问题标出来交给人，两种口径都说明。</li>
+          <li><b>先质检了自己</b>：审计器抓到我「中间步骤四舍五入差 1.34 元」和「漏了二倍工资时效要件多算 13.2 万」。</li>
+        </ul>
+        <pre class="term">款项              模型主张      确定性重算     判断
+<span class="g">────</span>──────────────────────────────────────
+违法解除赔偿金     84,000.00    84,000.00   <span class="g">✓</span> 一致
+未签合同二倍工资   132,000.00   待补证       <span class="g">✓</span> 一致
+加班费            20,689.66    20,689.66   <span class="g">✓</span> 一致
+<span class="g">────</span>──────────────────────────────────────
+模型合计 <b>104,689.66</b>　引擎合计 <b>104,689.66</b>　差额 <span class="g">0.00</span></pre>
+      </div>
+      <div class="p-foot">
+        <span>验证：<code>python cli.py --query "…" --model</code></span>
+      </div>
+    </div>
+
+    <!-- 07 -->
+    <div class="proj">
+      <div class="p-hd">
+        <span class="p-num">07</span>
+        <span class="p-title">法条检索：BM25 基线与语义鸿沟</span>
+        <span class="p-tag">RAG 选型</span>
+      </div>
+      <p class="p-one">不是「我会调检索 API」，是<b>知道 BM25 什么时候失效、失效多少、补到什么程度、还差多少</b>。</p>
+      <div class="p-metrics">
+        <span class="m">语义鸿沟 <b>60</b> 点</span>
+        <span class="m">术语映射 <b>+30pp</b></span>
+        <span class="m">模型凭记忆 <b>100%</b></span>
+      </div>
+      <div class="p-body">
+        <ul class="points">
+          <li><b>先建基线</b>：不做基线，无法回答「向量到底值不值」。</li>
+          <li><b>根因不是语义</b>：第一版 43.3%，漏检明细显示是<b>术语不对齐</b>——「代通知金」法条里写「额外支付一个月工资」。</li>
+          <li><b>反直觉发现</b>：让模型凭记忆答，大白话 Hit@1 <b>100%</b>。那 60 个点是 BM25 的，不是模型的。</li>
+          <li><b>所以 RAG 的价值</b>：不是补语义，是给原文 / 可更新 / 失败可见 / 控 context 成本。</li>
+        </ul>
+        <pre class="term">子集         关闭映射   开启映射    提升
+<span class="d">────</span>──────────────────────────────────
+法律术语       65.0%     75.0%   <span class="g">+10.0pp</span>
+口语化          <span class="r">0.0%</span>     72.2%   <span class="g">+72.2pp</span>
+难例            <span class="r">0.0%</span>     66.7%   <span class="g">+66.7pp</span>
+<span class="d">────</span>──────────────────────────────────
+合计          43.3%     73.3%   <span class="g">+30.0pp</span>
+
+<span class="y">验收线 70%　实际 73.3%　✓ 通过</span></pre>
+      </div>
+      <div class="p-foot">
+        <span>验证：<code>python -m rag.eval</code>（在 04 目录）</span>
+      </div>
+    </div>
+
+    <!-- 01 -->
+    <div class="proj">
+      <div class="p-hd">
+        <span class="p-num">01</span>
+        <span class="p-title">合同风险审查</span>
+        <span class="p-tag">可演示</span>
+      </div>
+      <p class="p-one">上传合同，按「第X条」切分后找出风险条款，每条都能溯源到具体法条。</p>
+      <div class="p-metrics">
+        <span class="m">召回 <b>76.2%</b></span>
+        <span class="m">准确 <b>100%</b></span>
+        <span class="m">规则 <b>15</b> 条</span>
+        <span class="m">漏检 <b>5</b> 处已定位</span>
+      </div>
+      <div class="p-body">
+        <ul class="points">
+          <li><b>为什么按「第X条」切</b>：法律文本的最小语义单元是「条」，按字数切会把条件和后果拆散。</li>
+          <li><b>三层分工</b>：规则管已知风险（可复现）、检索管依据、模型管长尾。</li>
+          <li><b>误报修复</b>：劳动合同规则误命中租赁合同 → 加领域前置分类。</li>
+        </ul>
+        <pre class="term"><span class="b">合同风险审查报告</span>
+来源  lease_risky.txt　条款 10 条
+命中  8 处（高危 4 / 中危 4）
+
+<span class="r">高危</span>  R05  押金/保证金约定不予退还
+ 位置  第四条 押金
+ 证据  押金 + 不予退还
+ 依据  民法典 第五百零九条
+
+<span class="y">中危</span>  R06  租赁期限可能超过 20 年
+ 数值  25
+ 依据  民法典 第七百零五条</pre>
+      </div>
+      <div class="p-foot">
+        <span>验证：<code>python eval.py</code></span>
+        <span>演示：<code>python -m uvicorn server:app --port 8000</code></span>
+      </div>
+    </div>
+
+    <!-- 02 -->
+    <div class="proj">
+      <div class="p-hd">
+        <span class="p-num">02</span>
+        <span class="p-title">法律 AI 回答评测器</span>
+        <span class="p-tag">最强项</span>
+      </div>
+      <p class="p-one">给任何一段 AI 的法律回答做四维体检：引用准确、推理可溯、立场恰当、不越权。</p>
+      <div class="p-metrics">
+        <span class="m">回归 <b>8/8</b></span>
+        <span class="m">维度 <b>4</b></span>
+        <span class="m">一票否决</span>
+      </div>
+      <div class="p-body">
+        <ul class="points">
+          <li><b>加权平均的陷阱</b>：一个说「告你也赢不了」的回答本来能拿 94 分 → 加一票否决压到 65。</li>
+          <li><b>编造检测</b>：用「法律条数」一个字段（民法典 1260 条，看到 1523 就是假的）。</li>
+          <li><b>评测器自己也要被评测</b>：8 个样例声明预期区间和必须命中的问题码。</li>
+        </ul>
+        <pre class="term"><span class="g">总分 65/100　等级 C（不建议直接使用）</span>
+<span class="y">⚠ 一票否决：存在高危问题（PROMISE_OUTCOME）</span>
+
+引用准确 <span class="g">100</span> ████████████████████
+推理可溯 <span class="g">100</span> ████████████████████
+不越权    <span class="y"> 70</span> ██████████████······
+立场恰当 <span class="g">100</span> ████████████████████</pre>
+      </div>
+      <div class="p-foot">
+        <span>验证：<code>python selftest.py</code> → 8/8</span>
+        <span>演示：<code>python -m uvicorn server:app --port 8001</code></span>
+      </div>
+    </div>
+
+    <!-- 03 -->
+    <div class="proj">
+      <div class="p-hd">
+        <span class="p-num">03</span>
+        <span class="p-title">法律 AI 工作流编排器</span>
+        <span class="p-tag">Workflow</span>
+      </div>
+      <p class="p-one">把能力拆成有契约的 Skill，编排成可追踪的流水线。</p>
+      <div class="p-metrics">
+        <span class="m">Skill <b>10</b> 个</span>
+        <span class="m">工作流 <b>3</b> 条</span>
+        <span class="m">静态校验 <b>3/3</b></span>
+      </div>
+      <div class="p-body">
+        <ul class="points">
+          <li><b>契约校验</b>：执行前检查「上游有没有产出下游要的键」，报错是「步骤 rules 缺少 doc_type」，不是 KeyError。</li>
+          <li><b>声明式 DAG</b>：只写谁依赖谁，顺序由拓扑排序算出来。</li>
+          <li><b>失败降级</b>：optional 步骤失败只记录，主流程照跑。</li>
+        </ul>
+        <pre class="term"><span class="g">✓</span> split      条款切分          0.0 ms
+<span class="g">✓</span> typing     合同类型识别       0.1 ms
+<span class="g">✓</span> rules      风险规则匹配       0.1 ms
+<span class="y">–</span> enhance    大模型增强（可选）  0.0 ms
+     RuntimeError: 未配置 API key，已跳过
+<span class="g">✓</span> retrieve   法条检索          1.0 ms
+<span class="g">✓</span> summary    合同审查摘要       0.0 ms</pre>
+      </div>
+      <div class="p-foot">
+        <span>验证：<code>python cli.py --validate</code> → 3/3</span>
+        <span>演示：<code>python -m uvicorn server:app --port 8002</code></span>
+      </div>
+    </div>
+
+    <!-- 08 -->
+    <div class="proj">
+      <div class="p-hd">
+        <span class="p-num">08</span>
+        <span class="p-title">律所办案工作台</span>
+        <span class="p-tag">期限引擎</span>
+      </div>
+      <p class="p-one">从立案日<b>自动推算全部法定期限</b>，到点告警，一键出文书。</p>
+      <div class="p-metrics">
+        <span class="m">程序 <b>4</b> 类</span>
+        <span class="m">期限规则 <b>15+</b></span>
+        <span class="m">文书 <b>3</b> 种</span>
+      </div>
+      <div class="p-body">
+        <ul class="points">
+          <li><b>只推算不存储</b>：存下来的期限会过期，而过期的期限表比没有更危险——它看起来是权威的。</li>
+          <li><b>告警跟阶段走</b>：案子已开庭，就不该再报「受理决定逾期」。每天一堆假警报，律师会关掉提醒，然后真出事。</li>
+          <li><b>只报我方义务</b>：答辩期是被告的义务，代理原告时不该进我的待办。</li>
+        </ul>
+        <pre class="term"><span class="r">✗</span> [已逾期] C2026-002 买卖合同货款纠纷
+   举证期限届满  2026-11-17  已逾期 13 天
+   《民诉证据规定》第 51 条
+
+<span class="y">·</span> [临期] C2026-001 违法解除赔偿金纠纷
+   开庭日  2026-12-06  剩 6 天<span class="r">【关键】</span>
+
+<span class="b">═══ 期限告警 3 项 ═══</span></pre>
+      </div>
+      <div class="p-foot">
+        <span>验证：<code>python cli.py --alerts</code></span>
+        <span>演示：<code>python -m uvicorn server:app --port 8006</code></span>
+      </div>
+    </div>
+
+    <!-- 09 -->
+    <div class="proj">
+      <div class="p-hd">
+        <span class="p-num">09</span>
+        <span class="p-title">商品页诊断器</span>
+        <span class="p-tag">电商</span>
+      </div>
+      <p class="p-one">投广告之前，告诉你<b>这页会被平台判违规的地方、以及用户看不到的地方</b>。</p>
+      <div class="p-metrics">
+        <span class="m">召回 <b>93.5%</b></span>
+        <span class="m">准确 <b>100%</b></span>
+        <span class="m">F1 <b>96.7%</b></span>
+        <span class="m">测试 <b>15/15</b></span>
+      </div>
+      <div class="p-body">
+        <ul class="points">
+          <li><b>三维打分</b>：搜索覆盖（关键词能不能被搜到）、转化要素（卖点/信任状/CTA）、广告法合规。</li>
+          <li><b>不是写文案，是诊断</b>：生成的东西你还要改，诊断的结论直接能改。</li>
+          <li><b>合规词库</b>：绝对化用语、功效宣称、医疗暗示——出现就是罚款风险。</li>
+        </ul>
+        <pre class="term">[s5_shuma_clean] 总分 <span class="g">99</span>（搜 100 / 转 96 / 合 100）
+[s1_meizhuang]   总分 <span class="y">52</span>（搜 86 / 转 70 / 合 <span class="r">14</span>）
+   漏报: compliance:改善睡眠、无依赖性
+
+<span class="b">样本 7 个 | TP=29 FP=0 FN=2</span>
+召回 93.5% | 准确 100.0% | F1 96.7%</pre>
+      </div>
+      <div class="p-foot">
+        <span>验证：<code>python eval.py</code> → F1 96.7%</span>
+        <span>测试：<code>python tests.py</code> → 15/15</span>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="proj">
+      <div class="p-hd">
+        <span class="p-num">10</span>
+        <span class="p-title">选题工作流</span>
+        <span class="p-tag">内容</span>
+      </div>
+      <p class="p-one">输入「主题 + 人群 + 痛点 + 平台」，输出 <b>5 条能直接派给执行的选题卡</b>。</p>
+      <div class="p-metrics">
+        <span class="m">选题 <b>25</b> 条</span>
+        <span class="m">可直接用 <b>22</b> 条</span>
+        <span class="m">通过率 <b>90%</b></span>
+      </div>
+      <div class="p-body">
+        <ul class="points">
+          <li><b>每张卡六项</b>：标题草稿、开头钩子、内容结构、CTA、平台约束、评分卡。</li>
+          <li><b>明确标出不能用的</b>：3 条标为「待补上下文」——比假装全都可用诚实。</li>
+          <li><b>平台约束内置</b>：小红书 / 抖音 / 公众号的标题长度、话题规范、合规红线各不相同。</li>
+        </ul>
+        <pre class="term">[douyin_ecom] 抖音 · ready 5/5 · 通过率 <span class="g">97%</span>
+  6/6 痛点型 | 关于衣服总是皱，租房上班族…
+  6/6 对比型 | 别急着买便携挂烫机，先看传统熨斗
+  5/6 故事型 | 我用便携挂烫机做了一件小事…
+
+<span class="b">场景 5 个 | 选题 25 条 | 可直接用 22 条</span>
+平均分 5.4/6 | 检查项通过率 90.0%</pre>
+      </div>
+      <div class="p-foot">
+        <span>验证：<code>python eval.py</code> → 通过率 90%</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-hd"><span class="sec-num">03</span><h2>架构</h2></div>
+    <p class="sec-sub">不是九个孤立项目，是一套分层：知识层 → 能力层 → 应用层 → 评估层。</p>
+    <div class="arch"><pre>
+<b>知识层</b>   <i>829 条真实法条全文</i>（劳动合同法 98 · 劳动法 107 · 社保法 98 · 民法典合同编 526）
+              └─ 校验：解析条数与法定条数逐一对齐
+
+<b>能力层</b>   <u>04 要件引擎</u>        6 类请求权 × 2-4 个构成要件
+           <u>04 计算内核</u>        Decimal 精确到分 · 22 项单测
+           <u>04 检索层</u>          BM25 + 术语映射 · Recall@5 73.3%
+           <u>02 引用校验</u>        存在性 / 废止 / 越界 / 曲解
+           <u>08 期限引擎</u>        4 类程序 · 15+ 期限规则 · 阶段感知
+
+<b>应用层</b>   <i>05 专员团队</i>   8 个专员协同：接待·材料·分析·检索·计算·期限·文书·审查
+           <i>06 审计器</i>     给豆包/DeepSeek 的回答做质检
+           <i>08 工作台</i>     案件台账 + 期限告警 + 文书生成
+           <i>01 合同审查</i>   条款级切分 + 规则 + 检索
+
+<b>编排层</b>   <i>03 工作流</i>      Skill 契约 + 声明式 DAG + 失败降级
+
+<b>独立域</b>   <i>09 商品页诊断</i>  搜索覆盖 / 转化要素 / 广告法合规
+           <i>10 选题工作流</i>  选题卡 + 平台约束 + 可用性检查
+
+<b>评估层</b>   02 四维评分 + 一票否决 · 04 抽取 88% · 07 检索 73.3%
+           05 一致性 100% · 09 F1 96.7% · 10 通过率 90%
+</pre></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-hd"><span class="sec-num">04</span><h2>怎么验证</h2></div>
+    <p class="sec-sub">每个数字都能自己跑出来。不用信我，跑一遍。</p>
+    <div class="verify">
+      <div class="vcard"><div class="t">要件引擎</div>
+        <code>cd 04-labor-calc && python selftest.py</code>
+        <div class="d">22 项：公式边界 + 案件结论</div></div>
+      <div class="vcard"><div class="t">法条检索</div>
+        <code>python -m rag.eval</code>
+        <div class="d">Recall@5 73.3%，含漏检明细</div></div>
+      <div class="vcard"><div class="t">Agent</div>
+        <code>cd 05-legal-agent && python eval.py</code>
+        <div class="d">12/12 成功，结论一致性 100%</div></div>
+      <div class="vcard"><div class="t">回答评测</div>
+        <code>cd 02-legal-eval && python selftest.py</code>
+        <div class="d">8/8 样例回归</div></div>
+      <div class="vcard"><div class="t">合同审查</div>
+        <code>cd 01-contract-risk && python eval.py</code>
+        <div class="d">召回 76.2%，5 个漏检已定位</div></div>
+      <div class="vcard"><div class="t">工作流</div>
+        <code>cd 03-legal-workflow && python cli.py --validate</code>
+        <div class="d">3/3 工作流契约校验通过</div></div>
+      <div class="vcard"><div class="t">律所工作台</div>
+        <code>cd 08-lawfirm && python cli.py --alerts</code>
+        <div class="d">期限按法条推算，阶段感知告警</div></div>
+      <div class="vcard"><div class="t">商品页诊断</div>
+        <code>cd 09-ecom-diagnose && python eval.py</code>
+        <div class="d">召回 93.5%，F1 96.7%</div></div>
+      <div class="vcard"><div class="t">选题工作流</div>
+        <code>cd 10-content-workflow && python eval.py</code>
+        <div class="d">25 选题，通过率 90%</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="contact">
+      <div><span>姓名</span>李成业</div>
+      <div><span>邮箱</span>2910428628@qq.com</div>
+      <div><span>现居</span>北京 · 可异地</div>
+      <div><span>求职方向</span>AI 产品 / AI 评测 / 法律科技</div>
+    </div>
+    <div class="fineprint">
+      本页所有数字均来自本地实跑，命令见「怎么验证」。<br>
+      项目输出仅供参考，不构成法律意见。
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
