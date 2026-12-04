@@ -1,0 +1,27 @@
+{
+  "consult": {
+    "mode": "chat",
+    "reply_chars": 937,
+    "usage": {
+      "calls": 1,
+      "prompt_tokens": 325,
+      "completion_tokens": 621,
+      "total_tokens": 946,
+      "prompt_cache_hit_tokens": 128
+    }
+  },
+  "case": {
+    "mode": "agent",
+    "status": "ok",
+    "steps": 7,
+    "asked": 0,
+    "total_claim": 84000.0,
+    "usage": {
+      "calls": 8,
+      "prompt_tokens": 16321,
+      "completion_tokens": 498,
+      "total_tokens": 16819,
+      "prompt_cache_hit_tokens": 14208
+    }
+  }
+}

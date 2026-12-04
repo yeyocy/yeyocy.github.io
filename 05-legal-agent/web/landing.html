@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>律策 · 规则引擎 × 大模型的 AI 法律 Agent</title>
+<style>
+  :root{
+    --bg:#f5f5f7; --card:#fff; --ink:#1d1d1f; --ink2:#494949;
+    --dim:#6e6e73; --faint:#a1a1a6; --line:#e8e8ed;
+    --brand:#0066cc; --brand2:#f0f7ff; --brand-line:#cce3ff;
+    --ok:#1d7f3c;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",
+           "Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    line-height:1.6;
+  }
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(245,245,247,.82);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid rgba(0,0,0,.06);
+    height:52px;display:flex;align-items:center;
+  }
+  .nav-inner{
+    max-width:980px;margin:0 auto;padding:0 24px;width:100%;
+    display:flex;align-items:center;gap:28px;
+  }
+  .logo{font-size:17px;font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+  .logo .mark{
+    width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;
+  }
+  .nav-links{margin-left:auto;display:flex;gap:26px;align-items:center}
+  .nav-links a{font-size:13px;color:var(--dim);text-decoration:none;transition:.2s}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-cta{
+    font-size:13px;padding:7px 17px;border-radius:999px;background:var(--brand);
+    color:#fff;text-decoration:none;font-weight:500;transition:.2s;
+    box-shadow:0 1px 4px rgba(0,102,204,.3);
+  }
+  .nav-cta:hover{background:#0052a3}
+
+  /* ---------- hero ---------- */
+  .hero{
+    text-align:center;padding:110px 24px 90px;
+    background:
+      radial-gradient(60% 50% at 50% 0%, rgba(0,102,204,.08), transparent 70%);
+  }
+  .hero .badge{
+    display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--brand);
+    background:var(--brand2);border:1px solid var(--brand-line);
+    padding:5px 14px;border-radius:999px;font-weight:500;margin-bottom:22px;
+  }
+  .hero h1{
+    font-size:clamp(40px,6vw,64px);margin:0;font-weight:700;
+    letter-spacing:-2px;line-height:1.08;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(120deg,#0066cc,#4dabf7);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero .sub{
+    font-size:clamp(17px,2.2vw,21px);color:var(--dim);margin:22px auto 0;
+    max-width:620px;font-weight:400;
+  }
+  .hero .cta-row{margin-top:36px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:13px 28px;border-radius:999px;font-size:15px;font-weight:500;
+    text-decoration:none;transition:.2s;
+  }
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:0 4px 16px rgba(0,102,204,.3)}
+  .btn-primary:hover{background:#0052a3;transform:translateY(-1px)}
+  .btn-ghost{background:transparent;color:var(--brand);border:1px solid var(--brand-line)}
+  .btn-ghost:hover{background:var(--brand2)}
+
+  /* ---------- section 通用 ---------- */
+  section{padding:80px 24px}
+  .sec-inner{max-width:980px;margin:0 auto}
+  .sec-eyebrow{
+    font-size:12px;font-weight:700;letter-spacing:2px;color:var(--brand);
+    text-transform:uppercase;margin-bottom:14px;
+  }
+  .sec-title{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-1px;margin:0}
+  .sec-desc{font-size:16px;color:var(--dim);max-width:640px;margin:14px 0 0}
+
+  /* ---------- 亮点卡片 ---------- */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:26px 24px;transition:.25s;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.08)}
+  .card .ico{
+    width:44px;height:44px;border-radius:12px;background:var(--brand2);
+    color:var(--brand);display:flex;align-items:center;justify-content:center;
+    font-size:22px;margin-bottom:16px;
+  }
+  .card h3{font-size:16px;margin:0 0 8px;font-weight:650}
+  .card p{font-size:13px;color:var(--dim);margin:0;line-height:1.7}
+
+  /* ---------- 案例 ---------- */
+  .cases{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:44px}
+  .case-card{
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:24px;transition:.2s;
+  }
+  .case-card:hover{border-color:var(--brand-line)}
+  .case-card .tag{
+    display:inline-block;font-size:11px;font-weight:600;color:var(--brand);
+    background:var(--brand2);padding:3px 10px;border-radius:999px;margin-bottom:12px;
+  }
+  .case-card h3{font-size:15.5px;margin:0 0 8px;font-weight:650}
+  .case-card p{font-size:13px;color:var(--dim);margin:0;line-height:1.7}
+  .case-card .amt{font-size:13px;color:var(--ok);font-weight:700;margin-top:12px}
+
+  /* ---------- 技术栈 ---------- */
+  .stack{display:flex;flex-wrap:wrap;gap:10px;margin-top:44px}
+  .chip{
+    font-size:13px;padding:8px 16px;border-radius:999px;background:var(--card);
+    border:1px solid var(--line);color:var(--ink2);
+  }
+
+  /* ---------- CTA ---------- */
+  .cta-band{
+    background:linear-gradient(120deg,#0066cc,#0a4f8f);color:#fff;
+    text-align:center;padding:90px 24px;
+  }
+  .cta-band h2{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-1px;margin:0}
+  .cta-band p{font-size:16px;opacity:.85;margin:16px 0 32px}
+  .cta-band .btn-white{
+    background:#fff;color:var(--brand);padding:14px 32px;border-radius:999px;
+    font-size:15px;font-weight:600;text-decoration:none;transition:.2s;
+    box-shadow:0 4px 16px rgba(0,0,0,.2);
+  }
+  .cta-band .btn-white:hover{transform:translateY(-1px)}
+
+  footer{
+    padding:28px 24px;text-align:center;font-size:12px;color:var(--faint);
+    border-top:1px solid var(--line);
+  }
+
+  @media(max-width:860px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .cases{grid-template-columns:1fr}
+    .hero{padding:70px 20px 60px}
+  }
+  @media(max-width:520px){
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo"><span class="mark">⚖</span>律策</div>
+    <div class="nav-links">
+      <a href="#features">能力</a>
+      <a href="#cases">案例</a>
+      <a href="#stack">技术栈</a>
+      <a class="nav-cta" href="/client">在线体验 →</a>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="badge">⚖ 规则引擎 × 大模型 · 混合架构</div>
+  <h1>让 AI 把劳动纠纷<br><span class="grad">算清楚、讲明白、查得严</span></h1>
+  <p class="sub">一个会主动追问、能核算赔偿金、逐条检索真实法条并自查引用的法律案件办理 Agent。钱不会算错，法条不会编。</p>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="/client">在线体验 →</a>
+    <a class="btn btn-ghost" href="#features">了解它是怎么做的</a>
+  </div>
+</div>
+
+<section id="features">
+  <div class="sec-inner">
+    <div class="sec-eyebrow">为什么它不是普通的 AI 问答</div>
+    <h2 class="sec-title">确定性，是它和「聊天式法律助手」的分水岭</h2>
+    <p class="sec-desc">大模型擅长理解人话，但不擅长算钱和背法条。这个 Agent 把两者拆开：模型做决策，规则引擎做计算，各司其职。</p>
+    <div class="grid">
+      <div class="card">
+        <div class="ico">🧮</div>
+        <h3>金额精确到分</h3>
+        <p>赔偿金用 Decimal 计算，中间步骤不舍入误差。200 小时加班费也能精确核算，22 项单测兜底。</p>
+      </div>
+      <div class="card">
+        <div class="ico">📖</div>
+        <h3>法条真实可溯源</h3>
+        <p>内置 829 条真实法条全文，逐条对账引用。不会出现「民法典 1523 条」这种不存在的编号。</p>
+      </div>
+      <div class="card">
+        <div class="ico">💬</div>
+        <h3>会主动追问</h3>
+        <p>信息不全不会硬算，而是像真人一样追问入职日期、工资、解除方式——这是 Agent 的核心价值。</p>
+      </div>
+      <div class="card">
+        <div class="ico">🤖</div>
+        <h3>模型自主规划</h3>
+        <p>接入 DeepSeek 官方模型，通过 function calling 自主决策每一步该做什么，而非写死的脚本。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cases" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="sec-inner">
+    <div class="sec-eyebrow">真实场景跑出来的结果</div>
+    <h2 class="sec-title">几个它能处理的案子</h2>
+    <p class="sec-desc">输入一句大白话，它自己抽取事实、分析请求权、核算金额、检索法条、出报告。</p>
+    <div class="cases">
+      <div class="case-card">
+        <span class="tag">违法解除</span>
+        <h3>未签书面合同又被辞退</h3>
+        <p>入职 3 年未签合同，被以「严重违纪」辞退，月薪 12000。</p>
+        <div class="amt">可主张 84,000 元</div>
+      </div>
+      <div class="case-card">
+        <span class="tag">被迫离职</span>
+        <h3>公司一直没缴社保</h3>
+        <p>公司长期未缴社保，员工被迫离职，月薪 8000。</p>
+        <div class="amt">含经济补偿与社保权益</div>
+      </div>
+      <div class="case-card">
+        <span class="tag">加班费</span>
+        <h3>工作日与节假日加班</h3>
+        <p>工作日加班 200 小时、周末 64 天、法定节假日 16 天，公司分文未付。</p>
+        <div class="amt">精确核算加班费差额</div>
+      </div>
+      <div class="case-card">
+        <span class="tag">合同期满</span>
+        <h3>合同到期公司不续签</h3>
+        <p>合同期满公司不续签，工龄 5 年，月薪 9500。</p>
+        <div class="amt">核算经济补偿</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="sec-inner">
+    <div class="sec-eyebrow">技术栈</div>
+    <h2 class="sec-title">Python · FastAPI · 多 Agent 协同</h2>
+    <p class="sec-desc">一个可暂停/恢复的 ReAct 循环，支持单人、律师、团队三种办案模式。</p>
+    <div class="stack">
+      <span class="chip">Python 3</span>
+      <span class="chip">FastAPI + Uvicorn</span>
+      <span class="chip">DeepSeek function calling</span>
+      <span class="chip">ReAct 决策循环</span>
+      <span class="chip">Decimal 精确计算</span>
+      <span class="chip">829 条法条全文检索</span>
+      <span class="chip">多 Agent 专员团队</span>
+      <span class="chip">引用自校验</span>
+    </div>
+  </div>
+</section>
+
+<div class="cta-band">
+  <h2>亲自试一个案子</h2>
+  <p>用一句大白话描述你遇到的劳动纠纷，看它怎么一步步把它办清楚。</p>
+  <a class="btn-white" href="/client">开始体验 →</a>
+</div>
+
+<footer>
+  律策 · 一个用于求职展示的 AI 法律案件办理 Agent 作品<br>
+  输出仅供参考，不构成法律意见
+</footer>
+
+</body>
+</html>
