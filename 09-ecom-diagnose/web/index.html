@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品页诊断器</title>
+<style>
+  :root { --blue:#0b4f9e; --red:#c0392b; --amber:#b7791f; --green:#1e7e5a; --gray:#666; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:#f5f7fa; color:#1a1a1a; }
+  header { background:#fff; border-bottom:1px solid #e3e8ef; padding:16px 28px; display:flex; align-items:baseline; gap:16px; }
+  header h1 { font-size:18px; margin:0; color:var(--blue); letter-spacing:1px; }
+  header .sub { font-size:12.5px; color:var(--gray); }
+  header .metrics { margin-left:auto; font-size:12.5px; color:var(--gray); }
+  header .metrics b { color:var(--blue); }
+  main { display:grid; grid-template-columns: 400px 1fr; gap:18px; padding:18px 28px 40px; max-width:1400px; margin:0 auto; }
+  .card { background:#fff; border:1px solid #e3e8ef; border-radius:8px; padding:16px; }
+  label { display:block; font-size:12.5px; color:#444; margin:10px 0 4px; font-weight:600; }
+  input, textarea, select { width:100%; border:1px solid #d6dce5; border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit; }
+  textarea { resize:vertical; }
+  .hint { font-size:11.5px; color:#8a94a6; margin-top:3px; }
+  .btns { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  button { border:0; border-radius:5px; padding:9px 16px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .primary { background:var(--blue); color:#fff; font-weight:600; }
+  .ghost { background:#eef2f8; color:var(--blue); }
+  .score-row { display:flex; gap:12px; margin-bottom:14px; }
+  .score-box { flex:1; background:#f8fafd; border:1px solid #e3e8ef; border-radius:8px; padding:12px; text-align:center; }
+  .score-box .n { font-size:26px; font-weight:700; line-height:1.1; }
+  .score-box .t { font-size:12px; color:var(--gray); margin-top:2px; }
+  .n.good { color:var(--green); } .n.mid { color:var(--amber); } .n.bad { color:var(--red); }
+  .issue { border-left:3px solid #ccc; padding:8px 12px; margin-bottom:8px; background:#fbfcfe; border-radius:0 5px 5px 0; }
+  .issue.high { border-color:var(--red); } .issue.mid { border-color:var(--amber); } .issue.low { border-color:#9aa7b8; }
+  .issue .ttl { font-size:13.5px; font-weight:700; }
+  .issue .ttl .tag { font-size:11px; font-weight:600; padding:1px 6px; border-radius:3px; margin-right:6px; color:#fff; }
+  .tag.high { background:var(--red); } .tag.mid { background:var(--amber); } .tag.low { background:#9aa7b8; }
+  .issue .d { font-size:12.5px; color:#3d4653; margin-top:4px; line-height:1.55; }
+  .issue .s { font-size:12.5px; color:var(--blue); margin-top:4px; }
+  .sec-title { font-size:13px; font-weight:700; color:#2c3644; margin:16px 0 8px; }
+  .empty { color:#8a94a6; font-size:13px; padding:20px 0; text-align:center; }
+  .badge { display:inline-block; font-size:11.5px; background:#eef2f8; color:var(--blue); border-radius:10px; padding:2px 9px; margin:0 4px 4px 0; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>商品页诊断器</h1>
+  <span class="sub">搜索覆盖 · 转化要素 · 广告法合规，一次输入三类输出</span>
+  <span class="metrics" id="metrics">评测加载中…</span>
+</header>
+
+<main>
+  <section class="card">
+    <label>商品类目</label>
+    <select id="cat">
+      <option>通用</option><option>美妆</option><option>食品</option><option>服饰</option>
+      <option>家电</option><option>图书</option><option>母婴</option><option>数码</option>
+    </select>
+
+    <label>商品标题</label>
+    <input id="title" placeholder="例：65W 氮化镓充电器 双口快充 兼容手机笔记本">
+
+    <label>卖点（一行一条，3-5 条）</label>
+    <textarea id="sp" rows="4" placeholder="65W 大功率，笔记本也能充&#10;双口同时输出&#10;体积比传统小 40%"></textarea>
+
+    <label>详情页文案</label>
+    <textarea id="detail" rows="5" placeholder="粘贴详情页正文，含价格、规格、售后等信息"></textarea>
+
+    <div class="btns">
+      <button class="primary" onclick="run()">开始诊断</button>
+      <button class="ghost" onclick="loadSample(0)">载入样本</button>
+      <button class="ghost" onclick="clearAll()">清空</button>
+    </div>
+    <p class="hint">样本来自 7 个真实风格的商品页，含正例与反例。</p>
+  </section>
+
+  <section class="card" id="result">
+    <div class="empty">左侧填入内容后点「开始诊断」</div>
+  </section>
+</main>
+
+<script>
+const levelName = { high: '高', mid: '中', low: '低' };
+const kindName = { seo: '搜索', conversion: '转化', compliance: '合规' };
+
+function scoreClass(n) { return n >= 85 ? 'good' : n >= 65 ? 'mid' : 'bad'; }
+
+async function loadMetrics() {
+  try {
+    const r = await fetch('/api/metrics').then(x => x.json());
+    document.getElementById('metrics').innerHTML =
+      `评测：${r.cases} 个样本 · 召回 <b>${(r.recall*100).toFixed(1)}%</b> · 准确 <b>${(r.precision*100).toFixed(1)}%</b> · F1 <b>${(r.f1*100).toFixed(1)}%</b>`;
+  } catch (e) { document.getElementById('metrics').textContent = '评测加载失败'; }
+}
+
+let samples = [];
+async function initSamples() {
+  samples = await fetch('/api/samples').then(x => x.json());
+}
+function loadSample(i) {
+  const s = samples[i % samples.length];
+  if (!s) return;
+  document.getElementById('cat').value = s.category;
+  document.getElementById('title').value = s.title;
+  document.getElementById('sp').value = s.selling_points.join('\n');
+  document.getElementById('detail').value = s.detail;
+  window.__sampleIdx = ((window.__sampleIdx || 0) + 1) % samples.length;
+}
+function clearAll() {
+  ['title','sp','detail'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('result').innerHTML = '<div class="empty">左侧填入内容后点「开始诊断」</div>';
+}
+
+function renderIssue(it) {
+  return `<div class="issue ${it.level}">
+    <div class="ttl"><span class="tag ${it.level}">${levelName[it.level]}</span>${kindName[it.kind]} · ${it.title}</div>
+    <div class="d">${it.detail}</div>
+    <div class="s">→ ${it.suggest}</div>
+  </div>`;
+}
+
+async function run() {
+  const payload = {
+    title: document.getElementById('title').value,
+    selling_points: document.getElementById('sp').value,
+    detail: document.getElementById('detail').value,
+    category: document.getElementById('cat').value,
+  };
+  const box = document.getElementById('result');
+  box.innerHTML = '<div class="empty">诊断中…</div>';
+  try {
+    const res = await fetch('/api/diagnose', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(r => r.json());
+    if (res.error) { box.innerHTML = `<div class="empty">${res.error}</div>`; return; }
+
+    const s = res.score;
+    let html = `<div class="score-row">
+      <div class="score-box"><div class="n ${scoreClass(s.total)}">${s.total}</div><div class="t">综合</div></div>
+      <div class="score-box"><div class="n ${scoreClass(s.seo)}">${s.seo}</div><div class="t">搜索</div></div>
+      <div class="score-box"><div class="n ${scoreClass(s.conversion)}">${s.conversion}</div><div class="t">转化</div></div>
+      <div class="score-box"><div class="n ${scoreClass(s.compliance)}">${s.compliance}</div><div class="t">合规</div></div>
+    </div>`;
+
+    html += `<div class="sec-title">必须改的问题（${res.issues.length}）</div>`;
+    html += res.issues.length ? res.issues.map(renderIssue).join('')
+      : '<div class="empty" style="padding:8px 0">没有必须改的问题</div>';
+
+    if (res.suggestions.length) {
+      html += `<div class="sec-title">可选优化（${res.suggestions.length}）</div>`;
+      html += res.suggestions.map(renderIssue).join('');
+    }
+    box.innerHTML = html;
+  } catch (e) {
+    box.innerHTML = `<div class="empty">请求失败：${e}</div>`;
+  }
+}
+
+loadMetrics();
+initSamples();
+</script>
+</body>
+</html>

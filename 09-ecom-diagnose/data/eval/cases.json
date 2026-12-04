@@ -1,0 +1,98 @@
+{
+  "note": "评测集：7 个真实风格的商品页样本 + 人工标注的「应该报出来的问题」。标注口径：只标 high/mid 级别（会进 issues 的），low 级别属建议项不参与评测。s7 是刻意加入的「规则覆盖不到」样本，用来暴露边界。",
+  "cases": [
+    {
+      "id": "s1_meizhuang",
+      "category": "美妆",
+      "title": "最好用的保湿面霜 网红同款 补水",
+      "selling_points": ["纯天然成分", "100%有效改善干燥", "敏感肌可用"],
+      "detail": "本产品采用纯天然植物提取，是最适合敏感肌的保湿面霜，全国销量第一。涂抹后立即补水，永久保湿。",
+      "expected": [
+        {"kind": "compliance", "key": "最好"},
+        {"kind": "compliance", "key": "纯天然"},
+        {"kind": "compliance", "key": "100%有效"},
+        {"kind": "compliance", "key": "永久"},
+        {"kind": "compliance", "key": "销量第一"},
+        {"kind": "conversion", "key": "缺少价格锚点"},
+        {"kind": "seo", "key": "缺少属性词"}
+      ]
+    },
+    {
+      "id": "s2_shipin",
+      "category": "食品",
+      "title": "每日坚果 混合果仁 孕妇零食 30包装",
+      "selling_points": ["独立小包装", "6 种坚果配比", "无反式脂肪酸"],
+      "detail": "精选 6 种坚果，独立包装方便携带。适合孕妇、儿童日常食用。常吃可以降血压、减肥，增强免疫力。",
+      "expected": [
+        {"kind": "compliance", "key": "降血压"},
+        {"kind": "compliance", "key": "减肥"},
+        {"kind": "compliance", "key": "增强免疫力"},
+        {"kind": "conversion", "key": "缺少价格锚点"},
+        {"kind": "conversion", "key": "缺少信任要素"},
+        {"kind": "seo", "key": "类目搜索词覆盖不足"},
+        {"kind": "seo", "key": "缺少属性词"}
+      ]
+    },
+    {
+      "id": "s3_jiadian",
+      "category": "家电",
+      "title": "静音加湿器",
+      "selling_points": ["静音设计", "大容量", "易清洗"],
+      "detail": "这是一款加湿器，噪音小，容量大，好用。",
+      "expected": [
+        {"kind": "seo", "key": "标题过短"},
+        {"kind": "seo", "key": "类目搜索词覆盖不足"},
+        {"kind": "conversion", "key": "缺少价格锚点"},
+        {"kind": "conversion", "key": "缺少信任要素"}
+      ]
+    },
+    {
+      "id": "s4_fushi",
+      "category": "服饰",
+      "title": "秋季新款 宽松卫衣 男女同款 加绒加厚 纯棉面料 多色可选",
+      "selling_points": ["加绒保暖，秋冬可穿", "纯棉面料，亲肤不扎", "宽松版型，遮肉显瘦"],
+      "detail": "面料为 320g 纯棉加绒，S-XXL 五个尺码，黑/灰/米白三色。",
+      "expected": [
+        {"kind": "seo", "key": "缺少属性词"},
+        {"kind": "conversion", "key": "缺少价格锚点"},
+        {"kind": "conversion", "key": "缺少信任要素"}
+      ]
+    },
+    {
+      "id": "s5_shuma_clean",
+      "category": "数码",
+      "title": "65W 氮化镓充电器 双口快充 兼容手机笔记本 便携旅行",
+      "selling_points": ["65W 大功率，笔记本也能充", "双口同时输出，手机电脑一起充", "体积比传统充电器小 40%"],
+      "detail": "支持 PD/QC 协议，兼容主流手机与轻薄本。重量 98g，附赠 1.5m 线材。到手价 129 元（日常价 169 元），7 天无理由退货，一年质保，官方旗舰店正品。适合通勤、出差、旅行携带。立即加入购物车领 10 元券。",
+      "expected": []
+    },
+    {
+      "id": "s6_tushu",
+      "category": "图书",
+      "title": "正版 小学数学思维训练 1-6 年级 全套 6 册",
+      "selling_points": ["同步教材大纲", "每册 120 道思维题", "附答案详解"],
+      "detail": "原价 198 元，限时秒杀最后一天，亏本清仓。适合 6-12 岁儿童课外练习。",
+      "expected": [
+        {"kind": "compliance", "key": "原价"},
+        {"kind": "compliance", "key": "最后一天"},
+        {"kind": "compliance", "key": "亏本清仓"},
+        {"kind": "conversion", "key": "缺少信任要素"},
+        {"kind": "seo", "key": "类目搜索词覆盖不足"},
+        {"kind": "seo", "key": "缺少属性词"}
+      ]
+    },
+    {
+      "id": "s7_baojian",
+      "category": "食品",
+      "title": "褪黑素软糖 助眠 改善睡眠 30 粒",
+      "selling_points": ["睡前一颗", "无依赖性", "草莓口味"],
+      "detail": "帮助改善睡眠质量，缓解入睡困难。适合倒时差、熬夜人群。到手价 89 元，30 天无理由退货。",
+      "expected": [
+        {"kind": "compliance", "key": "改善睡眠"},
+        {"kind": "compliance", "key": "无依赖性"},
+        {"kind": "seo", "key": "类目搜索词覆盖不足"},
+        {"kind": "seo", "key": "缺少属性词"}
+      ]
+    }
+  ]
+}
