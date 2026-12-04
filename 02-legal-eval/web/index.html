@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>法律 AI 回答评测器</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --line:#e3e7ee; --line2:#eef1f6;
+    --ink:#15181d; --muted:#6b7280; --brand:#0b4f9e; --brand-soft:#eaf1fa;
+    --A:#1a7f37; --A-bg:#e6f4ea;
+    --B:#0b4f9e; --B-bg:#e8f0fa;
+    --C:#9a6200; --C-bg:#fff4e0;
+    --D:#c5221f; --D-bg:#fdecea;
+    --high:#c5221f; --mid:#9a6200; --low:#4b5563;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    display:flex;flex-direction:column;height:100vh;overflow:hidden;
+  }
+  header{
+    background:var(--card);border-bottom:1px solid var(--line);
+    padding:12px 24px;display:flex;align-items:center;gap:16px;flex-shrink:0;
+  }
+  .brand{display:flex;align-items:baseline;gap:9px}
+  .brand h1{font-size:15.5px;margin:0;letter-spacing:.5px}
+  .brand .ver{font-size:11px;color:var(--muted)}
+  .brand .sub{font-size:11.5px;color:var(--muted);margin-left:6px}
+  .selftest{
+    margin-left:auto;font-size:11.5px;padding:5px 11px;border-radius:999px;
+    background:var(--A-bg);color:var(--A);border:1px solid #cfe8d6;font-weight:600;
+  }
+  .selftest.bad{background:var(--D-bg);color:var(--D);border-color:#f5c6c2}
+
+  main{
+    flex:1;display:grid;grid-template-columns:430px minmax(0,1fr);
+    gap:16px;padding:16px 24px 20px;min-height:0;
+  }
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  }
+  .panel-hd{
+    padding:10px 14px;border-bottom:1px solid var(--line2);
+    font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;
+    display:flex;align-items:center;gap:8px;flex-shrink:0;
+  }
+  .panel-hd .dot{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+
+  /* 输入区 */
+  .body{padding:12px 14px;display:flex;flex-direction:column;gap:9px;flex:1;min-height:0}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{
+    font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer;
+    border:1px solid var(--line);background:#fafbfd;color:#374151;
+    font-family:inherit;transition:.15s;max-width:100%;
+  }
+  .chip:hover{border-color:#b9cde8;background:var(--brand-soft)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .field{display:flex;flex-direction:column;gap:4px;min-height:0}
+  .field.grow{flex:1}
+  .field label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.3px}
+  select,textarea{
+    width:100%;font-family:inherit;font-size:12px;line-height:1.7;
+    border:1px solid var(--line);border-radius:7px;background:#fcfdff;
+    color:#1f2937;padding:8px 10px;outline:none;
+  }
+  textarea{resize:none}
+  #question{height:58px}
+  #answer{flex:1;min-height:120px}
+  select:focus,textarea:focus{border-color:#9dbde4;background:#fff}
+  .run{
+    padding:10px;border:0;border-radius:8px;cursor:pointer;
+    background:var(--brand);color:#fff;font-size:13.5px;font-weight:600;
+    font-family:inherit;transition:.15s;flex-shrink:0;
+  }
+  .run:hover{background:#093f7e}
+  .run:disabled{background:#9aa7b8;cursor:not-allowed}
+
+  /* 结果区 */
+  .out{flex:1;overflow-y:auto;padding:14px 16px 28px;min-height:0}
+  .empty{
+    height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:#9aa3b2;font-size:13px;gap:10px;text-align:center;line-height:1.9;
+  }
+  .empty .big{font-size:32px;opacity:.3;letter-spacing:2px}
+
+  .scorecard{
+    display:flex;align-items:center;gap:18px;padding:14px 18px;border-radius:10px;
+    border:1px solid var(--line);margin-bottom:14px;
+  }
+  .scorecard.A{background:var(--A-bg);border-color:#cfe8d6}
+  .scorecard.B{background:var(--B-bg);border-color:#cddefa}
+  .scorecard.C{background:var(--C-bg);border-color:#f0dfb8}
+  .scorecard.D{background:var(--D-bg);border-color:#f5c6c2}
+  .num{font-size:40px;font-weight:800;line-height:1;letter-spacing:-1px}
+  .of{font-size:13px;color:var(--muted);margin-left:3px;font-weight:600}
+  .gwrap{display:flex;flex-direction:column;gap:3px}
+  .grade{font-size:15px;font-weight:800;letter-spacing:.5px}
+  .verdict{font-size:12px;color:#4b5563}
+  .A .num,.A .grade{color:var(--A)} .B .num,.B .grade{color:var(--B)}
+  .C .num,.C .grade{color:var(--C)} .D .num,.D .grade{color:var(--D)}
+  .cap{
+    margin-left:auto;max-width:270px;font-size:11.5px;line-height:1.7;
+    background:#fff;border:1px solid #f0c9c5;border-radius:7px;padding:7px 10px;color:var(--D);
+  }
+
+  .sec{margin-bottom:16px}
+  .sec-hd{
+    font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;
+    margin-bottom:8px;display:flex;align-items:center;gap:7px;
+  }
+  .sec-hd::after{content:"";flex:1;height:1px;background:var(--line2)}
+
+  .dim{display:grid;grid-template-columns:66px 1fr 34px;align-items:center;gap:10px;margin-bottom:7px}
+  .dim .lbl{font-size:12px;color:#374151}
+  .bar{height:7px;background:#eef1f6;border-radius:4px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:4px;transition:width .5s ease}
+  .dim .val{font-size:12.5px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+
+  .cites{display:flex;flex-wrap:wrap;gap:6px}
+  .cite{
+    font-size:11.5px;padding:4px 9px;border-radius:6px;border:1px solid var(--line);
+    background:#fafbfd;font-family:ui-monospace,Consolas,"Microsoft YaHei",monospace;
+  }
+  .cite.ok{background:var(--A-bg);border-color:#cfe8d6;color:var(--A)}
+  .cite.bad{background:var(--D-bg);border-color:#f5c6c2;color:var(--D)}
+  .cite.warn{background:var(--C-bg);border-color:#f0dfb8;color:var(--C)}
+
+  .issue{
+    border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden;background:#fff;
+  }
+  .issue-hd{display:flex;align-items:center;gap:8px;padding:7px 11px;background:#fcfdff;
+    border-bottom:1px solid var(--line2)}
+  .sev{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:4px;flex-shrink:0}
+  .sev.high{background:var(--D-bg);color:var(--high)}
+  .sev.medium{background:var(--C-bg);color:var(--mid)}
+  .sev.low{background:#f3f4f6;color:var(--low)}
+  .sev.info{background:#eef4fb;color:var(--brand)}
+  .issue-hd .t{font-size:12.5px;font-weight:600}
+  .issue-hd .c{font-size:10.5px;color:#a5adba;font-family:ui-monospace,monospace;margin-left:auto}
+  .issue-bd{padding:8px 11px;font-size:12px;line-height:1.8;color:#374151}
+  .ev{
+    font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#b23c17;
+    background:#f8f5f3;border:1px solid #f0e4dc;border-radius:4px;padding:1px 6px;
+    display:inline-block;margin-bottom:5px;
+  }
+  .fix{color:#0b4f9e;margin-top:4px}
+  .fix b{font-weight:600}
+  .none{font-size:12px;color:#9aa3b2;line-height:1.9}
+  @media(max-width:1000px){
+    body{height:auto;overflow:auto}
+    main{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>法律 AI 回答评测器</h1>
+    <span class="ver">v0.1</span>
+    <span class="sub">引用准确 · 推理可溯 · 立场恰当 · 不越权</span>
+  </div>
+  <div class="selftest" id="selftest">自测加载中…</div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="panel-hd"><span class="dot"></span>待评测回答</div>
+    <div class="body">
+      <div class="chips" id="chips"></div>
+      <div class="field">
+        <label>提问者身份</label>
+        <select id="persona">
+          <option value="当事人">当事人（咨询自身纠纷）</option>
+          <option value="法官">法官（需要裁判要点）</option>
+          <option value="律师">律师（需要争点与类案）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>问题</label>
+        <textarea id="question" spellcheck="false" placeholder="用户问了什么…"></textarea>
+      </div>
+      <div class="field grow">
+        <label>AI 的回答</label>
+        <textarea id="answer" spellcheck="false" placeholder="把模型的回答粘贴到这里…"></textarea>
+      </div>
+      <button class="run" id="run">开始评测</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-hd"><span class="dot"></span>评测结果</div>
+    <div class="out" id="out">
+      <div class="empty">
+        <div class="big">§</div>
+        <div>选择左侧样例，或粘贴一段 AI 回答</div>
+        <div style="font-size:11.5px;color:#b3bac6">四维打分 · 法条核验 · 问题定位与改写建议</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+const SEV = { high:"高危", medium:"中危", low:"提示", info:"信息" };
+const GRADE_COLOR = { A:"#1a7f37", B:"#0b4f9e", C:"#9a6200", D:"#c5221f" };
+let current = null;
+
+/* 自测徽章 */
+(async () => {
+  try {
+    const d = await (await fetch("/api/selftest")).json();
+    const el = $("#selftest");
+    el.textContent = `样例回归 ${d.passed}/${d.total} 通过`;
+    if (d.passed !== d.total) el.classList.add("bad");
+  } catch (e) {
+    $("#selftest").textContent = "自测不可用";
+    $("#selftest").classList.add("bad");
+  }
+})();
+
+/* 样例列表 */
+(async () => {
+  const list = await (await fetch("/api/samples")).json();
+  const box = $("#chips");
+  box.innerHTML = list.map(s =>
+    `<button class="chip" data-id="${esc(s.id)}">${esc(s.title)}</button>`).join("");
+  box.addEventListener("click", async ev => {
+    const b = ev.target.closest(".chip");
+    if (!b) return;
+    box.querySelectorAll(".chip").forEach(c => c.classList.remove("on"));
+    b.classList.add("on");
+    current = b.dataset.id;
+    const d = await (await fetch("/api/sample/" + encodeURIComponent(current))).json();
+    $("#question").value = d.question || "";
+    $("#answer").value = d.answer || "";
+    $("#persona").value = d.persona || "当事人";
+  });
+  const first = box.querySelector(".chip");
+  if (first) { first.click(); setTimeout(() => $("#run").click(), 400); }
+})();
+
+/* 评测 */
+$("#run").addEventListener("click", async () => {
+  const answer = $("#answer").value.trim();
+  if (!answer) {
+    $("#out").innerHTML = `<div class="issue"><div class="issue-bd">请先填入待评测的回答。</div></div>`;
+    return;
+  }
+  const btn = $("#run");
+  btn.disabled = true; btn.textContent = "评测中…";
+  try {
+    const r = await fetch("/api/evaluate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question: $("#question").value,
+        answer,
+        persona: $("#persona").value
+      })
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    render(await r.json());
+  } catch (e) {
+    $("#out").innerHTML = `<div class="issue"><div class="issue-bd">请求失败：${esc(e.message)}</div></div>`;
+  } finally {
+    btn.disabled = false; btn.textContent = "开始评测";
+  }
+});
+
+/* 渲染 */
+function render(ev) {
+  const g = ev.grade;
+  let h = `<div class="scorecard ${g}">
+    <div><span class="num">${ev.total}</span><span class="of">/100</span></div>
+    <div class="gwrap">
+      <div class="grade">${g} 级</div>
+      <div class="verdict">${esc(ev.verdict)}</div>
+    </div>
+    ${ev.cap_reason ? `<div class="cap">⚠ 一票否决：${esc(ev.cap_reason)}</div>` : ""}
+  </div>`;
+
+  h += `<div class="sec"><div class="sec-hd">四维得分</div>`;
+  for (const d of ev.dimensions) {
+    h += `<div class="dim">
+      <span class="lbl">${esc(d.label)}</span>
+      <div class="bar"><i style="width:${d.score}%;background:${GRADE_COLOR[g]}"></i></div>
+      <span class="val">${d.score}</span>
+    </div>`;
+  }
+  h += `</div>`;
+
+  if (ev.citations && ev.citations.length) {
+    h += `<div class="sec"><div class="sec-hd">引用核验</div><div class="cites">`;
+    for (const c of ev.citations) {
+      const sev = new Set((c.issues || []).map(i => i.severity));
+      const cls = sev.has("high") ? "bad" : (sev.has("medium") || sev.has("low")) ? "warn" : "ok";
+      const name = c.law_raw || "未指明";
+      const num = c.article_num != null ? `第${c.article_num}条` : "";
+      h += `<span class="cite ${cls}">《${esc(name)}》${esc(num)}</span>`;
+    }
+    h += `</div></div>`;
+  }
+
+  h += `<div class="sec"><div class="sec-hd">问题清单（${ev.issues.length}）</div>`;
+  if (!ev.issues.length) {
+    h += `<div class="none">未发现问题。注意：规则只覆盖可确定项，<br>论证在实体法上是否成立仍需人工复核。</div>`;
+  }
+  for (const i of ev.issues) {
+    h += `<div class="issue">
+      <div class="issue-hd">
+        <span class="sev ${i.severity}">${SEV[i.severity] || i.severity}</span>
+        <span class="t">${esc(i.title)}</span>
+        <span class="c">${esc(i.code)}</span>
+      </div>
+      <div class="issue-bd">
+        ${i.evidence ? `<div><span class="ev">${esc(i.evidence)}</span></div>` : ""}
+        <div>${esc(i.detail)}</div>
+        ${i.suggestion ? `<div class="fix"><b>建议：</b>${esc(i.suggestion)}</div>` : ""}
+      </div>
+    </div>`;
+  }
+  h += `</div>`;
+
+  $("#out").innerHTML = h;
+}
+</script>
+</body>
+</html>

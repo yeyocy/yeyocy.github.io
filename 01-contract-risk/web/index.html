@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>合同风险审查助手</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --line:#e3e7ee; --line2:#eef1f6;
+    --ink:#15181d; --muted:#6b7280; --brand:#0b4f9e; --brand-soft:#eaf1fa;
+    --high:#c5221f; --high-bg:#fdecea;
+    --mid:#9a6200;  --mid-bg:#fff4e5;
+    --low:#4b5563;  --low-bg:#f3f4f6;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    display:flex;flex-direction:column;height:100vh;overflow:hidden;
+  }
+
+  /* ---------- header ---------- */
+  header{
+    background:var(--card);border-bottom:1px solid var(--line);
+    padding:13px 24px;display:flex;align-items:center;gap:22px;flex-shrink:0;
+  }
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{font-size:16px;margin:0;letter-spacing:.5px}
+  .brand .ver{font-size:11px;color:var(--muted)}
+  .stats{margin-left:auto;display:flex;gap:8px}
+  .stat{
+    background:var(--brand-soft);border:1px solid #d6e4f5;border-radius:8px;
+    padding:5px 11px;text-align:center;min-width:82px;
+  }
+  .stat b{display:block;font-size:15px;color:var(--brand);line-height:1.2}
+  .stat span{font-size:10.5px;color:var(--muted)}
+
+  /* ---------- layout ---------- */
+  main{
+    flex:1;display:grid;grid-template-columns:400px minmax(0,1fr);
+    gap:16px;padding:16px 24px 20px;min-height:0;
+  }
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  }
+  .panel-hd{
+    padding:10px 14px;border-bottom:1px solid var(--line2);
+    font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;
+    display:flex;align-items:center;gap:8px;flex-shrink:0;
+  }
+  .panel-hd .dot{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+
+  /* ---------- input ---------- */
+  .input-body{padding:12px 14px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    font-size:11.5px;padding:4px 9px;border-radius:6px;cursor:pointer;
+    border:1px solid var(--line);background:#fafbfd;color:#374151;
+    font-family:inherit;transition:.15s;
+  }
+  .chip:hover{border-color:#b9cde8;background:var(--brand-soft)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  textarea{
+    flex:1;min-height:120px;resize:none;width:100%;
+    font-family:ui-monospace,"Cascadia Mono",Consolas,"Microsoft YaHei",monospace;
+    font-size:12px;line-height:1.75;padding:11px 12px;
+    border:1px solid var(--line);border-radius:8px;background:#fcfdff;color:#1f2937;
+    outline:none;
+  }
+  textarea:focus{border-color:#9dbde4;background:#fff}
+  .opts{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .opts input{accent-color:var(--brand)}
+  .run{
+    width:100%;padding:10px;border:0;border-radius:8px;cursor:pointer;
+    background:var(--brand);color:#fff;font-size:13.5px;font-weight:600;font-family:inherit;
+    transition:.15s;
+  }
+  .run:hover{background:#093f7e}
+  .run:disabled{background:#9aa7b8;cursor:not-allowed}
+
+  /* ---------- output ---------- */
+  .out-body{flex:1;overflow-y:auto;padding:14px 16px 24px;min-height:0}
+  .empty{
+    height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:#9aa3b2;font-size:13px;gap:8px;text-align:center;line-height:1.9;
+  }
+  .empty .big{font-size:34px;opacity:.35}
+
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .tag{
+    font-size:11.5px;padding:3px 9px;border-radius:999px;
+    background:#f3f5f9;border:1px solid var(--line);color:#4b5563;
+  }
+  .tag.brand{background:var(--brand-soft);border-color:#d6e4f5;color:var(--brand);font-weight:600}
+
+  .summary{
+    background:linear-gradient(180deg,#f7faff,#f2f7fd);border:1px solid #dce8f6;
+    border-left:3px solid var(--brand);border-radius:8px;
+    padding:10px 13px;font-size:12.8px;line-height:1.85;color:#22303f;margin-bottom:14px;
+  }
+  .summary .lbl{font-size:10.5px;color:var(--brand);font-weight:700;letter-spacing:1px;display:block;margin-bottom:3px}
+
+  .card{
+    border:1px solid var(--line);border-radius:9px;margin-bottom:11px;overflow:hidden;
+    background:#fff;
+  }
+  .card-hd{
+    display:flex;align-items:center;gap:8px;padding:8px 12px;
+    border-bottom:1px solid var(--line2);background:#fcfdff;
+  }
+  .badge{
+    font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:4px;flex-shrink:0;
+  }
+  .badge.high{background:var(--high-bg);color:var(--high)}
+  .badge.mid{background:var(--mid-bg);color:var(--mid)}
+  .badge.low{background:var(--low-bg);color:var(--low)}
+  .card-hd .rid{font-size:11px;color:#9aa3b2;font-family:ui-monospace,monospace}
+  .card-hd .ttl{font-size:13px;font-weight:600;color:#1f2937}
+  .card-bd{padding:9px 12px 11px;font-size:12.4px;line-height:1.8;color:#374151}
+  .kv{display:grid;grid-template-columns:52px 1fr;gap:2px 8px;margin-bottom:6px}
+  .kv dt{color:#9aa3b2;font-size:11.5px}
+  .kv dd{margin:0}
+  .ev{
+    font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:11.5px;
+    background:#f6f8fb;border:1px solid var(--line2);border-radius:5px;
+    padding:3px 7px;color:#b23c17;display:inline-block;
+  }
+  .statute{
+    margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);
+    font-size:11.8px;color:#4b5563;line-height:1.75;
+  }
+  .statute b{color:var(--brand);font-weight:600}
+  .note{
+    margin-top:7px;padding:6px 9px;background:#fffdf3;border:1px solid #f2e7c3;
+    border-radius:5px;font-size:12px;color:#6b5310;
+  }
+  .note b{color:#9a6200}
+  .err{
+    background:var(--high-bg);border:1px solid #f5c6c2;color:var(--high);
+    padding:10px 12px;border-radius:8px;font-size:12.5px;
+  }
+  .spin{display:inline-block;width:12px;height:12px;border:2px solid #cbd5e1;
+    border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media(max-width:980px){
+    main{grid-template-columns:1fr;overflow-y:auto}
+    body{overflow:auto;height:auto}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>合同风险审查助手</h1>
+    <span class="ver">v0.1 · 规则引擎 + 法条检索 + LLM</span>
+  </div>
+  <div class="stats" id="stats">
+    <div class="stat"><b>—</b><span>召回率</span></div>
+    <div class="stat"><b>—</b><span>准确率</span></div>
+    <div class="stat"><b>—</b><span>标注风险点</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="panel-hd"><span class="dot"></span>合同输入</div>
+    <div class="input-body">
+      <div class="chips" id="chips"></div>
+      <textarea id="text" spellcheck="false" placeholder="粘贴合同文本，或点上方样本…"></textarea>
+      <div class="opts">
+        <label><input type="checkbox" id="usellm"> 启用大模型增强（需配置 API key）</label>
+      </div>
+      <button class="run" id="run">开始审查</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-hd"><span class="dot"></span>审查报告</div>
+    <div class="out-body" id="out">
+      <div class="empty">
+        <div class="big">§</div>
+        <div>左侧选择样本或粘贴合同，点击「开始审查」</div>
+        <div style="font-size:11.5px;color:#b3bac6">规则库覆盖：租赁合同 · 劳动合同 · 通用条款</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+const SEV = { high:["高危","high"], medium:["中危","mid"], low:["提示","low"] };
+let current = null;
+
+/* ---------- 指标 ---------- */
+(async () => {
+  try {
+    const m = await (await fetch("/api/metrics")).json();
+    $("#stats").innerHTML = `
+      <div class="stat"><b>${m.recall.toFixed(1)}%</b><span>召回率</span></div>
+      <div class="stat"><b>${m.precision.toFixed(1)}%</b><span>准确率</span></div>
+      <div class="stat"><b>${m.total_labeled}</b><span>标注风险点</span></div>`;
+  } catch (e) { /* 指标拿不到不影响主流程 */ }
+})();
+
+/* ---------- 样本 ---------- */
+(async () => {
+  const list = await (await fetch("/api/samples")).json();
+  const box = $("#chips");
+  box.innerHTML = list.map(s =>
+    `<button class="chip" data-n="${esc(s.name)}">${esc(s.name)}</button>`).join("");
+  box.addEventListener("click", async ev => {
+    const b = ev.target.closest(".chip");
+    if (!b) return;
+    box.querySelectorAll(".chip").forEach(c => c.classList.remove("on"));
+    b.classList.add("on");
+    current = b.dataset.n;
+    const d = await (await fetch("/api/sample/" + encodeURIComponent(current))).json();
+    $("#text").value = d.text || "";
+  });
+  // 默认载入第一个样本并自动跑一次，打开即见结果
+  const first = box.querySelector(".chip");
+  if (first) { first.click(); setTimeout(() => $("#run").click(), 400); }
+})();
+
+/* ---------- 审查 ---------- */
+$("#run").addEventListener("click", async () => {
+  const text = $("#text").value.trim();
+  if (!text) { $("#out").innerHTML = `<div class="err">请先选择样本或粘贴合同文本。</div>`; return; }
+
+  const btn = $("#run");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spin"></span>审查中…`;
+
+  try {
+    const resp = await fetch("/api/review", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, source: current || "<粘贴文本>", use_llm: $("#usellm").checked })
+    });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    render(await resp.json());
+  } catch (e) {
+    $("#out").innerHTML = `<div class="err">请求失败：${esc(e.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "开始审查";
+  }
+});
+
+/* ---------- 渲染 ---------- */
+function render(r) {
+  const s = r.stats;
+  let h = `<div class="meta">
+      <span class="tag brand">${esc(r.doc_type_label || r.doc_type)}</span>
+      <span class="tag">${r.clause_count} 条</span>
+      <span class="tag">命中 ${s.total}</span>
+      <span class="tag">高危 ${s.high} · 中危 ${s.medium} · 提示 ${s.low}</span>
+      <span class="tag">${r.llm_name === "mock" ? "规则模式" : "模型 " + esc(r.llm_name)}</span>
+    </div>`;
+
+  if (r.summary) {
+    h += `<div class="summary"><span class="lbl">摘要</span>${esc(r.summary)}</div>`;
+  }
+
+  if (!r.findings.length) {
+    h += `<div class="empty" style="height:auto;padding:40px 0">
+        <div>未命中任何已知风险规则</div>
+        <div style="font-size:11.5px;color:#b3bac6">这不等于合同没有风险，规则库只覆盖已编码的情形</div>
+      </div>`;
+    $("#out").innerHTML = h;
+    return;
+  }
+
+  for (const f of r.findings) {
+    const [label, cls] = SEV[f.severity] || ["提示", "low"];
+    h += `<div class="card">
+      <div class="card-hd">
+        <span class="badge ${cls}">${label}</span>
+        <span class="rid">${esc(f.rule_id)}</span>
+        <span class="ttl">${esc(f.title)}</span>
+      </div>
+      <div class="card-bd">
+        <dl class="kv">
+          <dt>位置</dt><dd>${esc(f.locator)}</dd>
+          <dt>证据</dt><dd><span class="ev">${esc(f.evidence)}</span></dd>
+          <dt>立场</dt><dd>${esc(f.role)}${f.value !== null ? ` · 数值 ${f.value}` : ""}</dd>
+        </dl>
+        <div>${esc(f.explain)}</div>
+        <div class="statute"><b>建议：</b>${esc(f.suggestion)}</div>
+        ${f.note ? `<div class="note"><b>谈判：</b>${esc(f.note)}</div>` : ""}
+        ${f.statutes.length ? `<div class="statute"><b>依据：</b>${
+          f.statutes.map(x => `${esc(x.law)} ${esc(x.article)}《${esc(x.title)}》`).join("　·　")
+        }</div>` : ""}
+        ${f.related.length ? `<div class="statute" style="color:#8b95a5">参考：${
+          f.related.map(x => `${esc(x.law)} ${esc(x.article)}《${esc(x.title)}》`).join("　·　")
+        }</div>` : ""}
+      </div>
+    </div>`;
+  }
+  $("#out").innerHTML = h;
+}
+</script>
+</body>
+</html>

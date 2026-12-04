@@ -1,0 +1,175 @@
+{
+  "note": "法律元数据。articles = 条文总数，用于检测「条文号越界」类编造；status = effective / repealed，用于检测「引用已废止法律」。条文数按现行有效版本统计。",
+  "laws": [
+    {
+      "id": "mfd",
+      "name": "中华人民共和国民法典",
+      "short": "民法典",
+      "articles": 1260,
+      "status": "effective",
+      "since": "2021-01-01"
+    },
+    {
+      "id": "ldht",
+      "name": "中华人民共和国劳动合同法",
+      "short": "劳动合同法",
+      "articles": 98,
+      "status": "effective"
+    },
+    {
+      "id": "ldf",
+      "name": "中华人民共和国劳动法",
+      "short": "劳动法",
+      "articles": 107,
+      "status": "effective"
+    },
+    {
+      "id": "xingfa",
+      "name": "中华人民共和国刑法",
+      "short": "刑法",
+      "articles": 452,
+      "status": "effective"
+    },
+    {
+      "id": "mssf",
+      "name": "中华人民共和国民事诉讼法",
+      "short": "民事诉讼法",
+      "articles": 284,
+      "status": "effective"
+    },
+    {
+      "id": "xssf",
+      "name": "中华人民共和国刑事诉讼法",
+      "short": "刑事诉讼法",
+      "articles": 308,
+      "status": "effective"
+    },
+    {
+      "id": "gsf",
+      "name": "中华人民共和国公司法",
+      "short": "公司法",
+      "articles": 266,
+      "status": "effective"
+    },
+    {
+      "id": "zzq",
+      "name": "中华人民共和国著作权法",
+      "short": "著作权法",
+      "articles": 67,
+      "status": "effective"
+    },
+    {
+      "id": "pipl",
+      "name": "中华人民共和国个人信息保护法",
+      "short": "个人信息保护法",
+      "articles": 74,
+      "status": "effective"
+    },
+    {
+      "id": "sjla",
+      "name": "中华人民共和国数据安全法",
+      "short": "数据安全法",
+      "articles": 55,
+      "status": "effective"
+    },
+    {
+      "id": "wlaq",
+      "name": "中华人民共和国网络安全法",
+      "short": "网络安全法",
+      "articles": 79,
+      "status": "effective"
+    },
+    {
+      "id": "xfz",
+      "name": "中华人民共和国消费者权益保护法",
+      "short": "消费者权益保护法",
+      "articles": 63,
+      "status": "effective"
+    },
+    {
+      "id": "fbzd",
+      "name": "中华人民共和国反不正当竞争法",
+      "short": "反不正当竞争法",
+      "articles": 33,
+      "status": "effective"
+    },
+    {
+      "id": "zlfa",
+      "name": "中华人民共和国专利法",
+      "short": "专利法",
+      "articles": 82,
+      "status": "effective"
+    },
+    {
+      "id": "sbfl",
+      "name": "中华人民共和国商标法",
+      "short": "商标法",
+      "articles": 73,
+      "status": "effective"
+    },
+    {
+      "id": "xzcf",
+      "name": "中华人民共和国行政处罚法",
+      "short": "行政处罚法",
+      "articles": 86,
+      "status": "effective"
+    },
+    {
+      "id": "htf",
+      "name": "中华人民共和国合同法",
+      "short": "合同法",
+      "articles": 428,
+      "status": "repealed",
+      "repealed_by": "民法典",
+      "repealed_on": "2021-01-01"
+    },
+    {
+      "id": "wqf",
+      "name": "中华人民共和国物权法",
+      "short": "物权法",
+      "articles": 247,
+      "status": "repealed",
+      "repealed_by": "民法典",
+      "repealed_on": "2021-01-01"
+    },
+    {
+      "id": "qqzr",
+      "name": "中华人民共和国侵权责任法",
+      "short": "侵权责任法",
+      "articles": 92,
+      "status": "repealed",
+      "repealed_by": "民法典",
+      "repealed_on": "2021-01-01"
+    },
+    {
+      "id": "mfzz",
+      "name": "中华人民共和国民法总则",
+      "short": "民法总则",
+      "articles": 206,
+      "status": "repealed",
+      "repealed_by": "民法典",
+      "repealed_on": "2021-01-01"
+    },
+    {
+      "id": "ldht-tl",
+      "name": "中华人民共和国劳动合同法实施条例",
+      "short": "劳动合同法实施条例",
+      "articles": 38,
+      "status": "effective"
+    },
+    {
+      "id": "ldzy",
+      "name": "中华人民共和国劳动争议调解仲裁法",
+      "short": "劳动争议调解仲裁法",
+      "articles": 54,
+      "status": "effective"
+    },
+    {
+      "id": "njx",
+      "name": "职工带薪年休假条例",
+      "short": "职工带薪年休假条例",
+      "articles": 10,
+      "status": "effective"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "file": "lease_risky.txt",
+    "points": [
+      {"clause": 2, "rule_id": "R06", "note": "租期 25 年，超过 20 年上限（民法典第705条）"},
+      {"clause": 4, "rule_id": "R05", "note": "押金约定提前退租、期满均不予退还"},
+      {"clause": 5, "rule_id": "R03", "note": "「甲方对房屋质量问题概不负责」属过宽免责"},
+      {"clause": 5, "rule_id": "R07", "note": "一切维修费用由乙方承担，含主体结构与管线"},
+      {"clause": 6, "rule_id": "R08", "note": "甲方可随时、无通知进入房屋"},
+      {"clause": 7, "rule_id": "R02", "note": "甲方有权单方解除且不担责，权利义务不对等"},
+      {"clause": 8, "rule_id": "R01", "note": "违约金为合同总租金 40%，明显过高"},
+      {"clause": 9, "rule_id": "R04", "note": "约定出租方所在地法院管辖，抬高承租人维权成本"}
+    ]
+  },
+  {
+    "file": "labor_risky.txt",
+    "points": [
+      {"clause": 2, "rule_id": "R09", "note": "试用期 8 个月，超过 6 个月法定上限"},
+      {"clause": 3, "rule_id": "R15", "note": "约定甲方可单方调整岗位与薪酬"},
+      {"clause": 4, "rule_id": "R10", "note": "试用期工资为转正工资 60%，低于 80% 下限"},
+      {"clause": 4, "rule_id": "R14", "note": "约定工资已含加班费，加班不另付"},
+      {"clause": 5, "rule_id": "R13", "note": "约定放弃社保、由个人承担，违反强制性规定"},
+      {"clause": 6, "rule_id": "R11", "note": "竞业限制三年且不支付补偿"},
+      {"clause": 7, "rule_id": "R12", "note": "约定劳动者承担违约金，超出法定两种情形"}
+    ]
+  },
+  {
+    "file": "lease_clean.txt",
+    "points": []
+  },
+  {
+    "file": "service_risky.txt",
+    "points": [
+      {"clause": 3, "rule_id": "GAP01", "note": "定金 90000 元占合同总额 30%，超过 20% 上限（民法典第586条）"},
+      {"clause": 3, "rule_id": "GAP02", "note": "尾款以收到发票为付款条件且账期 90 日，回款周期不可控"},
+      {"clause": 4, "rule_id": "GAP03", "note": "验收标准为「甲方书面确认满意」，纯主观、无客观指标"},
+      {"clause": 5, "rule_id": "GAP04", "note": "知识产权约定双方共有，但未约定行使规则与收益分配"},
+      {"clause": 6, "rule_id": "GAP05", "note": "保密期限约定为「永久」，超出合理范围"},
+      {"clause": 7, "rule_id": "R04", "note": "约定甲方所在地法院管辖"}
+    ]
+  }
+]
