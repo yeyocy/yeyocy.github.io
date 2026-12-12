@@ -20,7 +20,18 @@ build/
 dist/
 
 # 临时与调试脚本（本地用，不推送）
-_*.py
+# 注意：不能写 `_*.py` —— 会连 _portfolio_data.py 这种真源码模块一起排除。
+# 只排掉带调试后缀的临时文件。
+_*_tmp.py
+_*_dbg.py
+_*_debug.py
+_check_*.py
+_test_*.py
+_verify_*.py
+_peek_*.py
+_peek*.py
+_*_reg*.py
+_reg*.txt
 _*.txt
 _*.json
 **/_p/
