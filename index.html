@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>李成业 · AI 工程作品</title>
+<meta name="description" content="法学本科转 AI 方向，15 个可运行项目：合同审查桌面版、法条引证校验、评测集工坊、真实模型幻觉榜、Agent 轨迹评测、内容审核引擎、prompt 实测。每个都有可复现的数字和一条能跑的命令。">
+<style>
+  :root{
+    --bg:#fbfbfc; --card:#fff; --ink:#14181f; --ink2:#3d4653;
+    --dim:#6b7480; --faint:#9aa3ae; --line:#e6e9ee; --line2:#f0f2f5;
+    --brand:#0b4f9e; --brand-soft:#eef4fb; --brand-line:#cfe0f3;
+    --ok:#1a7f37; --warn:#9a6200; --bad:#c5221f;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+    --maxw:1080px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{padding:72px 0 44px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:12.5px;letter-spacing:2.5px;color:var(--brand);
+    font-weight:700;text-transform:uppercase;margin-bottom:18px}
+  h1{font-size:44px;line-height:1.25;margin:0 0 18px;letter-spacing:-.5px;font-weight:800}
+  h1 .thin{font-weight:300;color:var(--dim)}
+  .lede{font-size:16.5px;color:var(--ink2);max-width:740px;margin:0 0 30px}
+  .lede b{color:var(--ink);font-weight:650}
+  .stats{display:flex;flex-wrap:wrap;gap:34px;margin-top:34px}
+  .stat .n{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+  .stat .l{font-size:12px;color:var(--dim);margin-top:3px;letter-spacing:.3px}
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:0}
+  .sec-hd{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+  .sec-num{font-family:var(--mono);font-size:12px;color:var(--faint);
+    font-weight:700;letter-spacing:1px}
+  h2{font-size:23px;margin:0;letter-spacing:-.3px;font-weight:750}
+  .sec-sub{font-size:14px;color:var(--dim);margin:0 0 34px;max-width:700px}
+  .caps{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);
+    border-radius:12px;overflow:hidden}
+  .cap{display:grid;grid-template-columns:34px 1fr 132px;gap:16px;align-items:center;
+    background:var(--card);padding:14px 18px}
+  .cap .idx{font-family:var(--mono);font-size:12px;color:var(--faint);font-weight:700}
+  .cap .name{font-size:14.5px;font-weight:600}
+  .cap .name small{display:block;font-weight:400;font-size:12.5px;color:var(--dim);margin-top:1px}
+  .cap .proof{font-size:12.5px;color:var(--dim);text-align:right}
+  .cap .proof b{color:var(--ok);font-weight:700}
+  .proj{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:26px 28px;margin-bottom:18px}
+  .proj.core{border-color:var(--brand-line);background:linear-gradient(180deg,#fdfeff,#f9fbfe)}
+  .p-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .p-num{font-family:var(--mono);font-size:12px;font-weight:800;color:#fff;
+    background:var(--brand);padding:2px 8px;border-radius:5px;letter-spacing:.5px}
+  .proj:not(.core) .p-num{background:#8d98a6}
+  .p-title{font-size:18.5px;font-weight:750;letter-spacing:-.2px}
+  .p-tag{font-size:11.5px;color:var(--brand);background:var(--brand-soft);
+    border:1px solid var(--brand-line);padding:2px 9px;border-radius:999px;font-weight:600}
+  .p-one{font-size:14.5px;color:var(--ink2);margin:2px 0 16px}
+  .p-metrics{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .m{font-size:12px;padding:4px 10px;border-radius:6px;background:#f6f8fa;
+    border:1px solid var(--line2);color:var(--ink2)}
+  .m b{color:var(--ink);font-weight:750;font-family:var(--mono);font-size:12.5px}
+  .p-body{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  .points{list-style:none;padding:0;margin:0}
+  .points li{font-size:13.5px;color:var(--ink2);padding-left:16px;position:relative;margin-bottom:7px}
+  .points li::before{content:"";position:absolute;left:0;top:10px;width:5px;height:5px;
+    border-radius:50%;background:var(--brand);opacity:.55}
+  .points li b{color:var(--ink);font-weight:650}
+  pre.term{margin:0;background:#11151b;color:#c8d3e0;border-radius:10px;
+    padding:14px 16px;font-family:var(--mono);font-size:11.5px;line-height:1.72;
+    overflow-x:auto;white-space:pre}
+  pre.term .g{color:#4ec97a}
+  pre.term .y{color:#e0b44a}
+  pre.term .r{color:#f0736b}
+  pre.term .b{color:#5aa9f0}
+  .p-foot{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:14px;
+    border-top:1px solid var(--line2);font-size:12.5px;color:var(--dim)}
+  .p-foot code{font-family:var(--mono);font-size:11.5px;background:#f4f6f9;
+    padding:2px 7px;border-radius:4px;color:var(--ink2)}
+  .support{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px 24px;margin-bottom:14px}
+  .support .h{display:flex;align-items:baseline;gap:11px;flex-wrap:wrap;margin-bottom:4px}
+  .support .n{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#fff;
+    background:#8d98a6;padding:2px 7px;border-radius:5px}
+  .support .t{font-size:16px;font-weight:700}
+  .support p{font-size:13.5px;color:var(--ink2);margin:0 0 8px}
+  .support .meta{font-size:12.5px;color:var(--dim)}
+  .support .meta b{color:var(--ok);font-weight:700;font-family:var(--mono)}
+  .other-list{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+  .other{display:grid;grid-template-columns:44px 190px 1fr 170px;gap:14px;align-items:baseline;
+    padding:11px 18px;border-bottom:1px solid var(--line2);font-size:13px}
+  .other:last-child{border-bottom:0}
+  .other .n{font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:700}
+  .other .t{font-weight:600;color:var(--ink2)}
+  .other .d{color:var(--dim);font-size:12.5px}
+  .other .q{color:var(--dim);font-size:12px;text-align:right;font-family:var(--mono)}
+  footer{padding:56px 0 72px}
+  .contact{display:flex;flex-wrap:wrap;gap:28px;font-size:14px;color:var(--ink2)}
+  .contact div span{color:var(--faint);font-size:12px;display:block;margin-bottom:2px}
+  .fineprint{font-size:12px;color:var(--faint);margin-top:34px;line-height:1.9}
+  @media(max-width:860px){
+    h1{font-size:32px}
+    .p-body{grid-template-columns:1fr}
+    .cap{grid-template-columns:28px 1fr;gap:10px}
+    .cap .proof{grid-column:2;text-align:left}
+    .other{grid-template-columns:36px 1fr;gap:8px}
+    .other .d,.other .q{grid-column:2;text-align:left}
+    header{padding:48px 0 32px}
+    section{padding:44px 0}
+    .stats{gap:22px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">AI Engineering Portfolio</div>
+    <h1>李成业<br><span class="thin">法学本科 → AI 产品与评测</span></h1>
+    <p class="lede">
+      我的路径不是「做一个法律问答助手」，而是<b>用工程方法解决模型不可靠的地方</b>——
+      法条不能编、结论要能溯源、评测要说清口径、策略要算得清账。
+      <b>每个项目都有可复现的数字和一条能跑的命令</b>，不写「精通」，只写「跑过多少次、错在哪」。
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px">
+      <a href="https://github.com/yeyocy/ContractAgent" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:var(--brand);color:#fff;font-size:13px;font-weight:600;text-decoration:none">★ 旗舰仓库：ContractAgent v4</a>
+      <a href="./15-cite-guard/web/index.html" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand-line);font-size:13px;font-weight:600;text-decoration:none">▶ 在线试：法条引证校验</a>
+      <a href="./16-eval-set-builder/web/index.html" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand-line);font-size:13px;font-weight:600;text-decoration:none">▶ 在线试：评测集工坊</a>
+      <a href="https://github.com/yeyocy" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:#fff;color:var(--ink2);border:1px solid var(--line);font-size:13px;font-weight:600;text-decoration:none">📂 GitHub</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">15</div><div class="l">个可运行项目</div></div>
+      <div class="stat"><div class="n">500+</div><div class="l">项自动化单测</div></div>
+      <div class="stat"><div class="n">98.04%</div><div class="l">合同审查离线 F1</div></div>
+      <div class="stat"><div class="n">91.2%</div><div class="l">引证判定 holdout</div></div>
+      <div class="stat"><div class="n">0.836</div><div class="l">标注一致性 Kappa</div></div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sec-hd"><span class="sec-num">01</span><h2>能力对照</h2></div>
+    <p class="sec-sub">把 22 个 AI 岗位 JD 归纳成 6 类能力，逐条对应到能被验证的作品，不写空话。</p>
+    <div class="caps">
+      <div class="cap"><div class="idx">01</div>
+        <div class="name">用过主流 AI 工具<small>ChatGPT / Claude / Cursor / Codex / DeepSeek</small></div>
+        <div class="proof"><b>300+ 次</b>协作会话</div></div>
+      <div class="cap"><div class="idx">02</div>
+        <div class="name">Vibe Coding 做出能演示的东西<small>8 个可在线打开的 Web 应用</small></div>
+        <div class="proof"><b>8 个</b>在线可玩</div></div>
+      <div class="cap"><div class="idx">03</div>
+        <div class="name">Prompt 工程 + 效果评测<small>评测集 / Holdout / Kappa / 置信区间</small></div>
+        <div class="proof"><b>最强项</b> · 4 个项目</div></div>
+      <div class="cap"><div class="idx">04</div>
+        <div class="name">Agent / RAG / Skill 编排<small>Skill 契约、DAG、多专员协作</small></div>
+        <div class="proof"><b>3 个项目</b>覆盖</div></div>
+      <div class="cap"><div class="idx">05</div>
+        <div class="name">把策略算成账<small>帕累托网格搜索 / 净 GMV / A/B 显著性</small></div>
+        <div class="proof"><b>+52 万/天</b>净收益</div></div>
+      <div class="cap"><div class="idx">06</div>
+        <div class="name">内容与短剧的数据化<small>逐秒留存预测 / 分镜导出</small></div>
+        <div class="proof"><b>ρ 0.828</b>排序相关</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-hd"><span class="sec-num">02</span><h2>核心项目</h2></div>
+    <p class="sec-sub">按「能被追问几轮」排序。每个都能从指标一路问到实现细节，不会被问穿。</p>
+    <div class="proj core">
+      <div class="p-hd">
+        <span class="p-num">V4</span>
+        <span class="p-title">ContractAgent · 企业合同智能审查台（桌面版）</span>
+        <span class="p-tag">旗舰</span><span class="p-tag">可逆脱敏上云</span><span class="p-tag">可下载</span>
+      </div>
+      <p class="p-one">面向企业法务与业务方的离线优先合同审查工作台：112 条确定性规则 + 可逆假名脱敏上云语义审查 + 一键导出 Word 审查意见书。</p>
+      <div class="p-metrics"><span class="m">规则 112 条</span><span class="m">校验法条 33 部</span><span class="m">Exact F1 98.04%</span><span class="m">Span 100%</span><span class="m">强负样本 4/4</span><span class="m">单测 38/38</span></div>
+      <div class="p-body">
+        <ul class="points"><li><b>规则与模型严格分工</b>：硬红线、中文大写金额、劳动合同隔离与法条映射全走确定性规则（区分法定依据与实务惯例），模糊霸王条款交语义层并用原文子串校验防幻觉。</li><li><b>可逆脱敏 + 上云前对照预览</b>：上云前在本地做实体假名替换、保比例金额缩放与日期平移，弹窗左右对照确认后才发送，返回结果在本地无损还原。</li><li><b>可复现离线评测集</b>：12 份合同基准集（Exact P 100% / R 96.15% / F1 98.04%，7/7 诱饵条款拦截，4/4 强负样本零误报）。</li><li><b>真正可交付</b>：打包为 Windows 免安装便携桌面端（55.8 MB），直接拖入 .docx/.pdf 审查并导出 Word 批注报告。</li></ul>
+        <pre class="term"><span class="b">ContractAgent v4 · Offline Eval Benchmark</span>
+数据集  12 份合同（含 4 份强负样本 · 7 处诱饵）
+──────────────────────────────────────────────
+Exact Precision    <span class="g">100.00%</span>   (零误报)
+Exact Recall       <span class="g">96.15%</span>   (边界漏检已留档归因)
+Exact F1           <span class="g">98.04%</span>
+Span Localization  <span class="g">100.00%</span>
+Hard-Negative      <span class="g">4 / 4</span>   | Decoys <span class="g">7 / 7</span>
+Unit Tests         <span class="g">38 / 38</span>  <span class="g">OK</span></pre>
+      </div>
+      <div class="p-foot"><span>源码：<a href="https://github.com/yeyocy/ContractAgent" target="_blank">github.com/yeyocy/ContractAgent</a></span><span>桌面版：<a href="https://github.com/yeyocy/ContractAgent/releases" target="_blank">Releases v4.0（55.8 MB）</a></span><span>验证：<code>python eval/run_eval.py</code></span></div>
+    </div>
+    <div class="proj core">
+      <div class="p-hd">
+        <span class="p-num">15</span>
+        <span class="p-title">cite-guard · 法条引证校验</span>
+        <span class="p-tag">Skill 形态</span><span class="p-tag">在线可玩</span>
+      </div>
+      <p class="p-one">把「模型引的法条到底存不存在」做成可挂进 Agent 的一步：五类判定 + 可回灌的重写提示，双端（Python/JS）结果逐条对齐。</p>
+      <div class="p-metrics"><span class="m">gold 98.5%</span><span class="m">holdout 91.2%</span><span class="m">误报 0</span><span class="m">单测 44</span><span class="m">双端 166/166</span></div>
+      <div class="p-body">
+        <ul class="points"><li><b>五类判定 + 一条诚实边界</b>：法名编造 / 引用已废止法 / 条号超出总条数 → 确定错误；条文与问题不相关 → 疑似；真法但本地无全文 → 无法核验，不硬判编造。</li><li><b>三个真坑，都不是调参能解决的</b>：拿答案比条文等于自证；法条全文充满「当事人/应当」导致相似度虚高；用户说「加班」而法条写「延长工作时间」——最后一坑靠 60+ 条口语→术语映射才压住误报。</li><li><b>指标带区间，且分开报</b>：受控 gold 集 98.5%（95%CI 96.2–100%），手写 holdout 91.2%（82.3–100%）——holdout 不参与调参，差值就是真实泛化差距。</li><li><b>可回灌的修复建议</b>：不是「你错了请修正」，而是逐条给出「《合同法》第一百一十四条已废止，改引《民法典》对应条款并核对条号重排」。</li></ul>
+        <pre class="term"><span class="b">cite-guard · eval/holdout</span>
+gold      n=132  accuracy=<span class="g">98.5%</span>  95%CI [96.2%, 100.0%]
+holdout   n= 34  accuracy=<span class="g">91.2%</span>  95%CI [82.3%, 100.0%]
+──────────────────────────────────────────────
+问题样本拦截  <span class="g">94/96 = 97.9%</span>
+干净样本误伤  <span class="g">0.0%</span>
+Python ↔ JS   <span class="g">166 / 166 一致</span>
+Unit Tests    <span class="g">44 / 44 OK</span></pre>
+      </div>
+      <div class="p-foot"><span>在线试玩：<a href="./15-cite-guard/web/index.html" target="_blank">打开 Demo</a></span><span>源码：<a href="https://github.com/yeyocy/yeyocy.github.io/tree/main/15-cite-guard" target="_blank">15-cite-guard</a></span><span>验证：<code>python tests.py &amp;&amp; python eval_holdout.py</code></span></div>
+    </div>
+    <div class="proj core">
+      <div class="p-hd">
+        <span class="p-num">16</span>
+        <span class="p-title">eval-set-builder · 评测集工坊</span>
+        <span class="p-tag">数据全流程</span><span class="p-tag">在线可玩</span>
+      </div>
+      <p class="p-one">从 rubric 到可交付数据集：规格校验 → 双人一致性（Kappa）→ 分歧定位 → 分层切分 → 泄漏检查 → 导出标注任务单。</p>
+      <div class="p-metrics"><span class="m">Kappa 0.836</span><span class="m">4 维 rubric</span><span class="m">72 条双标</span><span class="m">泄漏 0</span><span class="m">单测 45</span></div>
+      <div class="p-body">
+        <ul class="points"><li><b>rubric 可校验，不是「写几个等级」</b>：8 项检查含「每级必须有反例」（防过度判定）和「必须划清不适用范围」（否则标注员自作主张），输出 0–100% 完备度。</li><li><b>一致性算三个指标</b>：百分比一致率会被「碰巧一致」污染（85% 一致可能只对应 0.6 Kappa），所以同时算 Cohen's Kappa 与 Krippendorff's Alpha。</li><li><b>分歧不是错误，是 rubric 没写清</b>：自动列出所有分歧并保留标注员理由，流程是「讨论 → 改 rubric → 重标 → 看 Kappa 是否上升」。演示数据里 risk 维最弱（0.740），这就是该先改的地方。</li><li><b>泄漏检查带有效性验证</b>：故意注入 2 条测试样本到训练集，确认检查器能检出来——不做这步，就分不清「真没泄漏」和「检查器没起作用」。</li></ul>
+        <pre class="term"><span class="b">eval-set-builder · pipeline</span>
+规格完备度        <span class="g">100%</span>  (8/8)
+四维平均 Kappa    <span class="g">0.836</span>
+  citation 0.955｜conclusion 0.757｜risk 0.740｜overreach 0.891
+分歧样本          <span class="y">25 条 / 72</span>  → 开会逐条对齐
+切分              train 50 / dev 10 / test 12
+泄漏检查          <span class="g">0 条</span>（注入 2 条可检出）
+Unit Tests        <span class="g">45 / 45 OK</span></pre>
+      </div>
+      <div class="p-foot"><span>在线试玩：<a href="./16-eval-set-builder/web/index.html" target="_blank">打开 Demo</a></span><span>源码：<a href="https://github.com/yeyocy/yeyocy.github.io/tree/main/16-eval-set-builder" target="_blank">16-eval-set-builder</a></span><span>验证：<code>python pipeline.py &amp;&amp; python tests.py</code></span></div>
+    </div>
+    <div class="proj core">
+      <div class="p-hd">
+        <span class="p-num">17</span>
+        <span class="p-title">法条幻觉榜 · 真实模型 × 引证核验</span>
+        <span class="p-tag">在线可玩</span><span class="p-tag">真实数据</span>
+      </div>
+      <p class="p-one">把 33 个真实法律咨询问题问给 5 个模型，原样保存 164 条回答，再用 cite-guard 逐条核引证——看它们引的法条到底存不存在。</p>
+      <div class="p-metrics"><span class="m">164 条真实回答</span><span class="m">确定错 4 条</span><span class="m">通过率 71–100%</span><span class="m">四档分类</span><span class="m">单测 26</span></div>
+      <div class="p-body">
+        <ul class="points"><li><b>回答不是我写的</b>：只这一点就把它和「自己出题自己判卷」的 demo 区分开。数据原样落盘（含失败），任何人都能 `python judge.py` 复现结论。</li><li><b>四档分类而非只报错误率</b>：确定错误（编造法名/已废止法/条号越界）才计入错误；「无法核验」单独一档——否则模型越老实给法条越被冤枉，不引法条反而零错误。</li><li><b>真实数据倒逼引擎改了三处</b>：语料太少导致全是「无法核验」→ 补 52 部法的现行总条数；不认《消法》《民诉法解释》这类简称 → 加简称映射表；「消费引合同条款」被误判错配 → 加跨领域相容规则。误判从 13 条降到 3 条。</li><li><b>还遇到两个采集坑</b>：推理模型把 800 思考 token 用完、正文为空（被当成「零错误」送分）；断点续跑把失败当完成。都改了并写进 README。</li></ul>
+        <pre class="term"><span class="b">法条幻觉榜 · 5 个模型 / 164 条回答</span>
+确定错误（计入）    <span class="r">4 条</span>
+疑似（需人工）      <span class="y">11 条</span>
+无法核验（工具限制） <span class="b">64 条</span>
+通过                <span class="g">85 条</span>
+──────────────────────────────────────────────
+最高通过率          <span class="g">100%</span>  (deepseek-v4-pro)
+最低通过率          <span class="r">71%</span>  (deepseek-v4.1-flash)
+排除的模型          3 个（503，样本不足）
+Unit Tests          <span class="g">26 / 26 OK</span></pre>
+      </div>
+      <div class="p-foot"><span>在线看榜：<a href="./17-hallucination-board/web/index.html" target="_blank">打开 Demo</a></span><span>源码：<a href="https://github.com/yeyocy/yeyocy.github.io/tree/main/17-hallucination-board" target="_blank">17-hallucination-board</a></span><span>验证：<code>python judge.py &amp;&amp; python tests.py</code></span></div>
+    </div>
+    <div class="proj core">
+      <div class="p-hd">
+        <span class="p-num">20</span>
+        <span class="p-title">Agent 轨迹评测 · 多轮失败模式归因</span>
+        <span class="p-tag">在线可玩</span><span class="p-tag">Agent 评测</span>
+      </div>
+      <p class="p-one">给多轮 Agent 对话做「尸体解剖」：7 类失败模式，规则式自动检测，能定位到第几轮崩、崩在哪类。</p>
+      <div class="p-metrics"><span class="m">F1 0.917</span><span class="m">精确 91.7%</span><span class="m">召回 91.7%</span><span class="m">7 类失败</span><span class="m">单测 29</span></div>
+      <div class="p-body">
+        <ul class="points"><li><b>七类失败模式的共同点：单轮质量都正常，问题只存在于轮与轮之间</b>——目标漂移、上下文丢失、重复追问、工具误用、循环、自相矛盾、不收敛。这就是多轮评测和单轮评测的本质区别。</li><li><b>面试直接能答「怎么判断第几轮开始崩」</b>：不只回答「它答错了」，而是给出轮次 + 类型 + 证据（「第 5 轮推荐了 4999 元，用户在第 0 轮说过预算 3000」）。</li><li><b>修了三个真 bug</b>：重复追问检测只认数值约束，漏了「从北京出发」这类实体；自相矛盾阈值设成 1.5 倍，15800→18000 只差 14% 就漏了；上下文丢失只认「推荐」二字，漏了「也可以看 XX，售价 4999」。</li><li><b>保留了一条误报不调掉</b>：用户说「推荐国产笔记本」、Agent 说「推荐联想小新」是在完成任务，却被判成目标漂移。这类本质需要语义理解，正确做法是「规则初筛 + LLM 复核」。</li></ul>
+        <pre class="term"><span class="b">Agent 轨迹评测 · 12 条轨迹 / 7 类失败</span>
+整体精确率    <span class="g">91.7%</span>
+整体召回      <span class="g">91.7%</span>
+F1            <span class="g">0.917</span>
+──────────────────────────────────────────────
+循环/工具误用/重复追问  <span class="g">100% 召回</span>
+上下文丢失/自相矛盾    <span class="g">100% 召回</span>
+目标漂移              <span class="y"> 50% 召回</span>（需 LLM 复核）
+Unit Tests    <span class="g">29 / 29 OK</span></pre>
+      </div>
+      <div class="p-foot"><span>在线查看：<a href="./20-agent-trajectory/web/index.html" target="_blank">打开 Demo</a></span><span>源码：<a href="https://github.com/yeyocy/yeyocy.github.io/tree/main/20-agent-trajectory" target="_blank">20-agent-trajectory</a></span><span>验证：<code>python -m traj.evaluate &amp;&amp; python tests.py</code></span></div>
+    </div>
+    <div class="proj core">
+      <div class="p-hd">
+        <span class="p-num">19</span>
+        <span class="p-title">内容审核规则引擎</span>
+        <span class="p-tag">在线可玩</span><span class="p-tag">内容安全</span>
+      </div>
+      <p class="p-one">13 条规则三层分级 + 58 条标注集：能算精确率/召回/误伤，能做规则归因和消融实验。</p>
+      <div class="p-metrics"><span class="m">精确 92.3%</span><span class="m">召回 82.8%</span><span class="m">F1 0.873</span><span class="m">13 条规则</span><span class="m">单测 27</span></div>
+      <div class="p-body">
+        <ul class="points"><li><b>三层结构对应行业里的机审/人审</b>：L1 确定性违规直接拦、L2 累积风险分、L3 转人工队列。每条规则带法规依据与「为什么存在」。</li><li><b>能回答「这条规则值不值得开」</b>：消融实验显示关掉荐股规则，召回降 6.9%、误伤降 3.5%——召回贡献大于误伤代价，所以该开。这是审核岗日常决策的标准动作。</li><li><b>第一版精确率 100%、误伤 0%，太完美反而不真实</b>：规则写得太窄，「全国第一座跨海大桥」「最高人民检察院」这些正常内容一个都没命中。真实规则一定比法条宽，宽了就必然误伤。</li><li><b>还暴露出两个产品级缺陷</b>：阈值定 40 分但单条 L2 权重只有 25-45，48% 的内容直接被放行；正则写死紧邻，真实文本插个「的」就漏判。</li></ul>
+        <pre class="term"><span class="b">内容审核 · 58 条标注集</span>
+精确率        <span class="g">92.3%</span>
+召回          <span class="g">82.8%</span>
+F1            <span class="g">0.873</span>
+误伤率        <span class="y"> 6.9%</span>
+──────────────────────────────────────────────
+误伤来源      L2_AD_ABSOLUTE（75%）
+              L2_INVEST（67%）
+阈值对比      拦截线 90 → 精确 100% 但召回只剩 38%
+Unit Tests    <span class="g">27 / 27 OK</span></pre>
+      </div>
+      <div class="p-foot"><span>在线试玩：<a href="./19-moderation-lint/web/index.html" target="_blank">打开 Demo</a></span><span>源码：<a href="https://github.com/yeyocy/yeyocy.github.io/tree/main/19-moderation-lint" target="_blank">19-moderation-lint</a></span><span>验证：<code>python pipeline.py &amp;&amp; python tests.py</code></span></div>
+    </div>
+    <div class="proj core">
+      <div class="p-hd">
+        <span class="p-num">18</span>
+        <span class="p-title">Prompt Arena · 四版 prompt 实测</span>
+        <span class="p-tag">在线可玩</span><span class="p-tag">prompt 工程</span>
+      </div>
+      <p class="p-one">同一个模型、同一批问题，只改 system prompt 看能提升多少。结论和预期相反。</p>
+      <div class="p-metrics"><span class="m">80 条回答</span><span class="m">四版对比</span><span class="m">2.42→2.49</span><span class="m">+0.07</span><span class="m">单测见 README</span></div>
+      <div class="p-body">
+        <ul class="points"><li><b>V2「要求给法条」反而比基线差</b>：引用分从 1.85 降到 1.75，硬引证错误从 4 条升到 6 条。<b>逼它给依据，它就编</b>——加约束不一定改进，可能只是把「不具体」换成「编造」。</li><li><b>四版总分只有 2.42→2.49（+0.07）</b>：强模型上 prompt 措辞的边际收益远小于预期。真正决定效果的是给它什么信息、让它做什么判断、怎么验证。</li><li><b>评分器自己踩过坑</b>：诚实度词表里有「绝对」「必然」，把「连续一个月必然包含休息日」「免责条款绝对无效」这些正确表达也扣了分。改成正则只匹配「承诺结果」后，V2 的诚实分从 2.30 回到 2.85。</li><li><b>这件事本身就是评测项目的核心教训</b>：指标定义错了，结论就会错。</li></ul>
+        <pre class="term"><span class="b">Prompt Arena · 80 条 / 4 版</span>
+版本           总分   引用   硬错
+────────────────────────────────
+V1 基线        2.42   1.85    4
+V2 要求法条    2.40   1.75    <span class="r">6</span>
+V3 加结构      2.49   2.05    4
+V4 加不确定性  2.45   2.05    4
+────────────────────────────────
+总分提升       <span class="y">+0.07</span>（四版之和）
+最反直觉       要求给法条 → 硬错反而变多</pre>
+      </div>
+      <div class="p-foot"><span>在线查看：<a href="./18-prompt-arena/web/index.html" target="_blank">打开 Demo</a></span><span>源码：<a href="https://github.com/yeyocy/yeyocy.github.io/tree/main/18-prompt-arena" target="_blank">18-prompt-arena</a></span><span>验证：<code>python judge.py</code></span></div>
+    </div>
+    <div class="proj core">
+      <div class="p-hd">
+        <span class="p-num">12</span>
+        <span class="p-title">灰产攻防实验室 PolicyWar</span>
+        <span class="p-tag">在线可玩</span><span class="p-tag">策略算账</span>
+      </div>
+      <p class="p-one">6 类灰产红队变异引擎 + 蓝队四旋钮帕累托风控沙盒：不是调参，是把「召回 / 误杀 / 净 GMV」三者的取舍算成一笔账。</p>
+      <div class="p-metrics"><span class="m">召回 +68.3pp</span><span class="m">误杀 1.7%</span><span class="m">净 GMV +52 万/天</span><span class="m">3864 组参数</span><span class="m">单测 56</span></div>
+      <div class="p-body">
+        <ul class="points"><li><b>把风控做成可算账的沙盒</b>：120 条标注集（60 灰产 + 60 易误杀好商家），L0/L1/L2 三层检测，网格搜索 3,864 组参数找帕累托前沿。</li><li><b>指标是「钱」不是「率」</b>：召回 31.7%→100%、误杀 61.7%→1.7%，最终净 GMV 从 -34.7 万/天 翻到 +52.0 万/天——这是唯一能让业务方听懂的口径。</li><li><b>可交互的取舍演示</b>：四个旋钮实时重算（0.4ms），能直观看到「多抓一个灰产要误杀几个好商家」。</li></ul>
+        <pre class="term"><span class="b">PolicyWar · Pareto Grid Search</span>
+标注集        120 条（60 灰产 + 60 易误杀好商家）
+参数网格      <span class="g">3,864 组</span>
+──────────────────────────────────────────────
+召回率        31.7%  →  <span class="g">100.0%</span>
+误杀率        61.7%  →  <span class="g">1.7%</span>
+净 GMV        -34.7 万/天  →  <span class="g">+52.0 万/天</span>
+重算耗时      <span class="g">0.4 ms</span>
+Unit Tests    <span class="g">56 / 56 OK</span></pre>
+      </div>
+      <div class="p-foot"><span>在线试玩：<a href="./12-policy-war/web/index.html" target="_blank">打开 Demo</a></span><span>源码：<a href="https://github.com/yeyocy/yeyocy.github.io/tree/main/12-policy-war" target="_blank">12-policy-war</a></span><span>验证：<code>python tests.py &amp;&amp; python eval.py</code></span></div>
+    </div>
+    <div class="proj core">
+      <div class="p-hd">
+        <span class="p-num">13</span>
+        <span class="p-title">OfferRadar · 求职 JD 雷达</span>
+        <span class="p-tag">在线可玩</span><span class="p-tag">0 号用户</span>
+      </div>
+      <p class="p-one">给自己做的工具：18 类 JD 高危坑位排雷 + AI 味诊断 + 90 条真实投递的 A/B 漏斗复盘。不是练手，是每天在用。</p>
+      <div class="p-metrics"><span class="m">召回 100%</span><span class="m">优质岗误报 0%</span><span class="m">转化 +28.9pp</span><span class="m">p=0.007</span><span class="m">单测 37</span></div>
+      <div class="p-body">
+        <ul class="points"><li><b>0 号用户闭环</b>：因为自己投递被坑，做了 18 类雷区识别；40 条真实 JD 测下来高危全中、优质岗零误报（holdout 80%）。</li><li><b>把「AI 味」变成可测的数</b>：0–100 诊断台，90 条脱敏 A/B 记录显示自然口语比模板话术回复率提升 28.9pp（p=0.007）。</li><li><b>含隐私红线</b>：37 项单测里含零隐私扫描与零禁用词扫描，避免工具本身变成简历投递事故。</li></ul>
+        <pre class="term"><span class="b">OfferRadar · Funnel A/B</span>
+JD 雷区识别    40 条实测｜召回 <span class="g">100%</span>｜误报 <span class="g">0%</span>
+Holdout 20 条  召回 <span class="y">80%</span>
+──────────────────────────────────────────────
+A/B 漏斗       90 条脱敏记录
+自然口语       <span class="g">+28.9pp</span>  回复率
+统计检验       p = 0.007
+Unit Tests     <span class="g">37 / 37 OK</span></pre>
+      </div>
+      <div class="p-foot"><span>在线试玩：<a href="./13-offer-radar/web/index.html" target="_blank">打开 Demo</a></span><span>源码：<a href="https://github.com/yeyocy/yeyocy.github.io/tree/main/13-offer-radar" target="_blank">13-offer-radar</a></span><span>验证：<code>python tests.py &amp;&amp; python eval.py</code></span></div>
+    </div>
+    <div class="proj core">
+      <div class="p-hd">
+        <span class="p-num">11</span>
+        <span class="p-title">破绽法庭 · AI 庭审博弈</span>
+        <span class="p-tag">在线可玩</span><span class="p-tag">非聊天框范式</span>
+      </div>
+      <p class="p-one">用「物证手牌 + 心理防线 + 拍桌亮证 + 证言时间线冲突」做三栏博弈，反的不是聊天框，是「AI 只能一问一答」这个默认假设。</p>
+      <div class="p-metrics"><span class="m">人设漂移 0%</span><span class="m">时间线矛盾 0%</span><span class="m">证据响应 100%</span><span class="m">36 轨迹 / 216 轮</span><span class="m">单测 39</span></div>
+      <div class="p-body">
+        <ul class="points"><li><b>先定评测口径再调产品</b>：定义人设漂移、时间线矛盾、提前剧透三项指标，36 条轨迹 216 轮实跑全部降到 0%。</li><li><b>证据击穿响应 25%→100%</b>：出示物证后 NPC 必须改口，这个「必须反应」的约束是玩法成立的关键。</li><li><b>Python↔JS 35 步对齐</b>：判定逻辑双端一致，避免「网页上好玩但算分是假的」。</li></ul>
+        <pre class="term"><span class="b">破绽法庭 · Persona Eval</span>
+轨迹 36 条 / 216 轮对话
+──────────────────────────────────────────────
+人设漂移        25.0%  →  <span class="g">0.0%</span>
+时间线矛盾      33.3%  →  <span class="g">0.0%</span>
+提前剧透        91.7%  →  <span class="g">0.0%</span>
+证据击穿响应    25.0%  →  <span class="g">100.0%</span>
+Unit Tests      <span class="g">39 / 39 OK</span></pre>
+      </div>
+      <div class="p-foot"><span>在线试玩：<a href="./11-courtroom-bluff/web/index.html" target="_blank">打开 Demo</a></span><span>源码：<a href="https://github.com/yeyocy/yeyocy.github.io/tree/main/11-courtroom-bluff" target="_blank">11-courtroom-bluff</a></span><span>验证：<code>python tests.py &amp;&amp; python eval.py</code></span></div>
+    </div>
+    <div class="proj core">
+      <div class="p-hd">
+        <span class="p-num">14</span>
+        <span class="p-title">黄金 3 秒实验室 HookLab</span>
+        <span class="p-tag">在线可玩</span><span class="p-tag">短剧</span>
+      </div>
+      <p class="p-one">短剧开头的 X 光片：0–30 秒逐秒留存预测 + 4 种开篇 A/B 双曲线 + 可直接导出的分镜。</p>
+      <div class="p-metrics"><span class="m">准确 91.7%</span><span class="m">Spearman 0.828</span><span class="m">断崖召回 94.4%</span><span class="m">Holdout 0.911</span><span class="m">单测 44</span></div>
+      <div class="p-body">
+        <ul class="points"><li><b>把「好不好看」拆成分秒级的可测项</b>：60 集标注 + 12 集 holdout，逐秒留存预测准确率 91.7%，排序相关性 ρ=0.828（holdout 0.911）。</li><li><b>断崖式流失点识别 94.4%</b>：观众在哪一秒划走，能定位到具体台词与画面。</li><li><b>能直接用于生产</b>：输出可灵/即梦的分镜格式，不是只给一个分数。</li></ul>
+        <pre class="term"><span class="b">HookLab · Retention X-Ray</span>
+训练集 60 集｜Holdout 12 集
+──────────────────────────────────────────────
+逐秒留存准确率    <span class="g">91.7%</span>
+Spearman ρ        <span class="g">0.828</span>  (Holdout <span class="g">0.911</span>)
+断崖流失召回      <span class="g">94.4%</span>
+Unit Tests        <span class="g">44 / 44 OK</span></pre>
+      </div>
+      <div class="p-foot"><span>在线试玩：<a href="./14-hook-lab/web/index.html" target="_blank">打开 Demo</a></span><span>源码：<a href="https://github.com/yeyocy/yeyocy.github.io/tree/main/14-hook-lab" target="_blank">14-hook-lab</a></span><span>验证：<code>python tests.py &amp;&amp; python eval.py</code></span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-hd"><span class="sec-num">03</span><h2>支撑项目</h2></div>
+    <p class="sec-sub">做核心项目时依赖的内核，工作量真实但产品形态不强。</p>
+        <div class="support">
+      <div class="h"><span class="n">04</span><span class="t">劳动争议请求权引擎</span></div>
+      <p>案情 → 逐要件判断 → 金额精确到分。829 条法条全文、6 类请求权要件模型、Decimal 精确计算。</p>
+      <div class="meta"><b>829 条法条 · 22/22 单测 · 检索 73.3%</b> · <a href="https://github.com/yeyocy/yeyocy.github.io/tree/main/04-labor-calc" target="_blank">源码</a></div>
+    </div>
+    <div class="support">
+      <div class="h"><span class="n">05</span><span class="t">案件办理 Agent（8 专员）</span></div>
+      <p>拆成 8 个职责独立专员，共享 CaseMemory 协作；当事人追问算钱与律师多材料交叉找矛盾两条流水线。</p>
+      <div class="meta"><b>12/12 评测 · 一致性 100% · 7 专员链路 73ms</b> · <a href="https://github.com/yeyocy/yeyocy.github.io/tree/main/05-legal-agent" target="_blank">源码</a></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-hd"><span class="sec-num">04</span><h2>其他实践</h2></div>
+    <p class="sec-sub">早期版本与方法迁移实验。保留是为了说明「同一套方法能跨域用」，不作为主打。</p>
+    <div class="other-list">
+            <div class="other">
+        <div class="n">03</div><div class="t">法律 AI 工作流编排</div>
+        <div class="d">Skill 契约 + 声明式 DAG + 失败降级</div><div class="q">10 Skill / 3 流程</div>
+      </div>
+      <div class="other">
+        <div class="n">08</div><div class="t">律所办案工作台</div>
+        <div class="d">4 类诉讼程序期限推算 + 文书生成</div><div class="q">15+ 条期间规则</div>
+      </div>
+      <div class="other">
+        <div class="n">09</div><div class="t">商品页诊断器</div>
+        <div class="d">搜索覆盖 / 转化要素 / 广告法合规三类检查</div><div class="q">召回 93.5% · F1 96.7%</div>
+      </div>
+      <div class="other">
+        <div class="n">10</div><div class="t">内容选题工作流</div>
+        <div class="d">主题+人群+痛点 → 5 条可执行选题卡</div><div class="q">25 选题 · 通过率 90%</div>
+      </div>
+      <div class="other">
+        <div class="n">07</div><div class="t">法条检索选型实验</div>
+        <div class="d">BM25 基线 / 语义鸿沟量化 / 混合检索增益</div><div class="q">+30pp 至 73.3%</div>
+      </div>
+      <div class="other">
+        <div class="n">01</div><div class="t">合同条款风险审查（早期）</div>
+        <div class="d">ContractAgent 的前身，15 条规则版</div><div class="q">召回 76.2%</div>
+      </div>
+      <div class="other">
+        <div class="n">02</div><div class="t">法律 AI 回答评测（早期）</div>
+        <div class="d">四维体检：引用/推理/立场/越权</div><div class="q">8/8 回归</div>
+      </div>
+      <div class="other">
+        <div class="n">06</div><div class="t">大模型回答审计（早期）</div>
+        <div class="d">给豆包/DeepSeek 做金额与引用质检</div><div class="q">零误报</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="contact">
+      <div><span>姓名</span>李成业</div>
+      <div><span>学历</span>北京农学院 · 法学本科（2027 届）</div>
+      <div><span>电话</span>19103999136</div>
+      <div><span>邮箱</span>2910428628@qq.com</div>
+      <div><span>GitHub</span><a href="https://github.com/yeyocy" target="_blank">github.com/yeyocy</a></div>
+    </div>
+    <p class="fineprint">
+      所有数字均可用仓库中的命令复现；数据集与判定口径在各自 README 里写清。
+      项目为个人独立完成，用于展示工程与评测能力，不构成法律意见。
+    </p>
+  </div>
+</footer>
+</body>
+</html>
