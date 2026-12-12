@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>李成业 - AI 评测与研究 - 简历</title><style>
+  @page { size: A4; margin: 9.5mm 11.5mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif;
+    font-size: 8.4pt; line-height: 1.38; color: #111;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  h1 { font-size: 18.5pt; margin: 0 0 2px; letter-spacing: 3px; font-weight: 700; }
+  .target { font-size: 10.2pt; font-weight: 700; color: #0b4f9e; margin: 0 0 2px; }
+  .meta { font-size: 8.6pt; color: #333; margin: 0 0 4px; }
+  .meta span { display: inline-block; margin-right: 7px; white-space: nowrap; }
+  .meta a { color: #0b4f9e; text-decoration: none; font-weight: 600; }
+  .intro {
+    font-size: 9.2pt; color: #222; margin: 0 0 1px; text-align: justify;
+    padding: 4px 8px; background: #f4f7fb; border-left: 3px solid #0b4f9e;
+  }
+  h2 {
+    font-size: 10.5pt; margin: 6.5px 0 3px; padding-bottom: 1px;
+    border-bottom: 1.2px solid #0b4f9e; color: #0b4f9e;
+    letter-spacing: 1px; font-weight: 700;
+  }
+  h2 .en { font-size: 7.6pt; color: #7a9ac0; font-weight: 400; letter-spacing: 0; margin-left: 6px; }
+  .item { margin: 0 0 3px; }
+  .row { display: flex; align-items: baseline; }
+  .org { font-weight: 700; font-size: 9.9pt; }
+  .role { color: #333; margin-left: 6px; font-size: 9.4pt; }
+  .plink { margin-left: 6px; font-size: 8.2pt; font-weight: 600; }
+  .plink a { color: #0b4f9e; text-decoration: none; }
+  .date { margin-left: auto; color: #555; font-size: 9pt; white-space: nowrap; padding-left: 8px; }
+  ul { margin: 1px 0 0; padding-left: 13px; }
+  li { margin: 0 0 1px; text-align: justify; }
+  li::marker { color: #0b4f9e; }
+  .sub { font-size: 9pt; color: #555; margin: 0; }
+  .todo { color: #c00000; font-weight: 700; }
+  .skills p { margin: 0 0 1px; text-align: justify; }
+  .skills b { color: #0b4f9e; }
+</style></head><body><h1>李成业</h1><p class="target">求职意向：AI 评测 / 内容质量 / AI 策略评估（2027 届 · 实习 / 校招）</p><p class="meta"><span>男 · 2004.12</span><span>北京</span><span>19103999136</span><span>2910428628@qq.com</span><span>微信：yeyocy</span><span>作品集：<a href="https://yeyocy.github.io">yeyocy.github.io</a></span><span>GitHub：<a href="https://github.com/yeyocy">github.com/yeyocy</a></span></p><p class="intro">法学背景，在好未来、高途做过法务实习。独立搭建并开源多套带标注集、Holdout 泛化集与双端对齐校验的 AI 评测体系（11 个项目 / 300+ 单测）：引证校验 gold 98.5% / holdout 91.2%、标注一致性 Kappa 0.836、短剧留存 ρ 0.828。习惯先定口径再跑数据，并把「核不了」和「是错的」严格分开。求职 AI 评测与研究。</p><h2>教育背景<span class="en">EDUCATION</span></h2><div class="item"><div class="row"><span class="org">北京农学院</span><span class="role">法学（法学学士）</span><span class="date">2023.09 – 2027.06</span></div></div><h2>项目经历<span class="en">PROJECTS</span></h2><div class="item"><div class="row"><span class="org">cite-guard · 法条引证校验（五类判定 + 双数据集分开报）</span><span class="role">独立完成</span><span class="plink">[<a href="https://yeyocy.github.io/15-cite-guard/web/index.html">在线试玩</a>]</span><span class="date">2026.12</span></div><ul><li><b>cite-guard · 法条引证校验（问题：模型引的法条到底存不存在）</b>：定五类判定口径并区分「确定错误」与「无法核验」——只有条号超出该法现行总条数才判编造，范围内但本地无全文一律转人工，避免误判真实条文。132 条受控集准确率 <b>98.5%</b>，34 条手写 holdout <b>91.2%</b>（95%CI 82.3–100%，不参与调参），问题样本拦截 <b>97.9%</b>、干净样本误伤 0%；Python↔JS 166/166 一致，44 项单测。</li></ul></div><div class="item"><div class="row"><span class="org">eval-set-builder · 评测集工坊（一致性 / 分歧 / 泄漏）</span><span class="role">独立完成</span><span class="plink">[<a href="https://yeyocy.github.io/16-eval-set-builder/web/index.html">在线试玩</a>]</span><span class="date">2026.12</span></div><ul><li><b>eval-set-builder · 评测集工坊（问题：怎么保证标注标准可执行）</b>：把 rubric 做成可校验规格（8 项检查含「每级必须有反例」「必须划清不适用范围」），双人交叉标注 72 条、四维平均 Kappa <b>0.836</b>，自动定位 25 处分歧并保留分歧理由（最弱维度 risk 0.740 即下一步要改的地方）；带注入验证的泄漏检查、分层切分与标注任务单导出，45 项单测。</li><li><b>法条幻觉榜（问题：真实模型的实际引证表现）</b>：33 个真实法律咨询问题 × 8 个模型，原样留存回答后用自研引擎逐条核引证，按「确定错误 / 疑似 / 无法核验 / 通过」四档统计——不把无法核验算成错误，否则模型越老实给法条越被冤枉。</li></ul></div><div class="item"><div class="row"><span class="org">在线可玩评测矩阵（破绽法庭 / PolicyWar / HookLab）</span><span class="role">独立完成</span><span class="plink">[<a href="https://yeyocy.github.io/11-courtroom-bluff/web/index.html">破绽法庭</a> · <a href="https://yeyocy.github.io/12-policy-war/web/index.html">PolicyWar</a> · <a href="https://yeyocy.github.io/14-hook-lab/web/index.html">HookLab</a>]</span><span class="date">2026.12</span></div><ul><li><b>破绽法庭 · 非聊天框范式 + 人设评测</b>：物证手牌 + 心理防线 + 证言时间线冲突三栏博弈；36 轨迹 216 轮实跑，人设漂移/时间线矛盾/提前剧透全降 <b>0%</b>，证据击穿响应 25%→<b>100%</b>。</li><li><b>PolicyWar · 策略取舍算账</b>：6 类灰产变异 + 120 条标注集，网格搜索 <b>3,864 组</b>参数，召回 31.7%→<b>100%</b>、误杀 61.7%→<b>1.7%</b>、净 GMV -34.7 万→<b>+52 万/天</b>。</li><li><b>HookLab · 短剧 0–30 秒逐秒留存预测</b>：60 集标注 + 12 集 holdout，准确率 <b>91.7%</b>、排序相关性 ρ <b>0.828</b>（holdout 0.911）、断崖流失召回 <b>94.4%</b>，输出可直接用于可灵/即梦的分镜格式。</li></ul></div><div class="item"><div class="row"><span class="org">ContractAgent v4 · 离线评测集与 RAG 检索落地</span><span class="role">独立完成</span><span class="plink">[<a href="https://github.com/yeyocy/ContractAgent">GitHub</a>]</span><span class="date">2026.11 – 至今</span></div><ul><li><b>评测体系与迭代流程</b>：定义定位准确、引用可溯、等级恰当、不越权四维标准；从早期 CLI 版（21 标注点，召回 76.2%）迭代至跨 6 类合同的离线评测集（12 份合同含 4 份强负样本、7 项干扰词用例），精确风险规则<b>准确率 100%、召回 96.15%、强负样本零误报、原文定位 100%</b>；刻意保留 1 处自然语言月度付款漏检作为真实边界样本。</li><li><b>结构化推理与 RAG 检索落地</b>：829 条法条逐条对账，按「请求权 → 构成要件 → 举证责任 → 金额」确定性算钱（22/22 自测通过）；针对口语问法与法条术语的「语义鸿沟」（BM25 基线低 60 点），通过<b>领域术语映射 + 混合检索</b>将检索命中率提升 <b>+30pp 至 73.3%</b>（15 条标注验证）。</li></ul></div><h2>实习经历<span class="en">INTERNSHIP</span></h2><div class="item"><div class="row"><span class="org">字节跳动 · 抖音生活服务</span><span class="role">HR 招聘方向实习生</span><span class="date">2026.01 – 2026.03</span></div><ul><li><b>区域招聘执行</b>：参与抖音生活服务 在<b>川渝、广东</b>两地的招聘小组，独立承担初面邀约（日均 6 人）与<b>群面主持</b>（每周 2 场），记录表达、抗压、岗位认知等评价维度；跟进候选人从初面到入职全流程，累计发出 20+ 个 offer，入职率约 80%。</li></ul></div><div class="item"><div class="row"><span class="org">好未来（学而思）</span><span class="role">法务实习生 · AI 产品合规方向</span><span class="date">2025.09 – 2025.12</span></div><ul><li><b>内容权属与 AI 场景检索</b>：就学习机用户上传内容的权属与侵权风险做法律检索，结合 <b>AI 助手等产品场景</b>形成检索报告，涉及训练数据授权、生成内容权属、生成内容标识，供内部合规梳理参考。</li><li><b>个人信息保护</b>：参与学而思网校 App 收集场景梳理，起草上线前合规检查清单（权限与功能对应、告知同意、第三方 SDK 披露、未成年人监护人同意）。</li><li><b>合同初审</b>：完成市场推广、采购类合同初审 <b>80+ 份</b>，整理出审查要点与模板——高频重复风险是后来做审查工具的直接起因。</li></ul></div><div class="item"><div class="row"><span class="org">高途</span><span class="role">法务实习生</span><span class="date">2025.03 – 2025.06</span></div><ul><li>审核多区域主体、多业务线合同，核查条款合规性与履约风险；参与业务风控，输出风险提示与处理建议；参与不同地区主体设立方案的法律论证。</li></ul></div><h2>技能<span class="en">SKILLS</span></h2><div class="skills"><p><b>基础资质：</b><b>CET-4（502 分，可读英文 benchmark 文档）</b> · <b>C1 驾驶证</b> · Excel（透视表/函数）· Python 评测脚本 · 结构化数据清洗</p><p><b>评测体系：</b>评测集与 Holdout 泛化集构建 · 强负样本与对抗样本设计 · Precision/Recall/F1 与卡方检验 · Python↔JS 跨语言对齐 · Bad Case 归因</p><p><b>AI 生态与工具：</b>深度使用 <b>Gemini Pro / ChatGPT Plus / DeepSeek API</b>（300+ 次协作），熟悉多模型能力边界；熟练使用多款 AI Agent 做回归脚本与自动化验证</p></div></body></html>

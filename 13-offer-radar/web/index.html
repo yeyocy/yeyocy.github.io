@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OfferRadar · 27 届反画饼 JD 透视镜 & 投递转化实验室</title>
+<meta name="description" content="18 类高危坑位实时排雷 + 去 AI 味话术诊断 + 90 条脱敏投递样本的 A/B 复盘 + 120 条本科友好校招池。纯静态零后端，双击即开。">
+<style>
+  :root{
+    --bg:#f5f5f7; --card:#ffffff; --ink:#1d1d1f; --ink2:#3a3a3c;
+    --dim:#6e6e73; --faint:#8a8a8f; --line:#e6e6eb; --line2:#f1f1f5;
+    --brand:#0066cc; --brand-h:#0077ed; --brand-soft:#eef5ff; --brand-line:#cfe3ff;
+    --red:#d70015; --red-soft:#fff2f3; --red-line:#ffd5da;
+    --green:#1d7a3f; --green-soft:#f0faf4; --green-line:#c8ecd6;
+    --amber:#9a6200; --amber-soft:#fffaee; --amber-line:#f2e3bf;
+    --gate:#5b4bb8; --gate-soft:#f4f1ff; --gate-line:#ddd6ff;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+    --maxw:1300px;
+    --sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+    --sh2:0 8px 24px rgba(16,24,40,.08),0 2px 6px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{color:var(--brand-h)}
+  button{font-family:inherit}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .hide{display:none !important}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky;top:0;z-index:60;background:rgba(245,245,247,.82);
+    backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;gap:18px;height:58px}
+  .brand{display:flex;align-items:center;gap:10px;flex:none;min-width:0}
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(150deg,#0a74e6,#004b96);color:#fff;font-weight:800;font-size:13px;
+    box-shadow:0 3px 10px rgba(0,102,204,.3);letter-spacing:.2px;
+  }
+  .brand h1{font-size:14.5px;margin:0;font-weight:650;letter-spacing:-.2px;white-space:nowrap}
+  .brand p{margin:0;font-size:10.5px;color:var(--faint);white-space:nowrap}
+  .tabs{display:flex;gap:2px;margin-left:auto;background:#ececf1;padding:3px;border-radius:10px}
+  .tabbtn{
+    border:0;background:transparent;font-size:12.5px;font-weight:600;color:var(--ink2);
+    padding:7px 13px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:all .14s;
+    display:flex;align-items:center;gap:6px;
+  }
+  .tabbtn b{font-family:var(--mono);font-size:10px;color:var(--faint);font-weight:700}
+  .tabbtn:hover{color:var(--ink)}
+  .tabbtn.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .tabbtn.on b{color:var(--brand)}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;flex:none;
+    padding:5px 11px;border-radius:999px;background:var(--green-soft);border:1px solid var(--green-line);
+    color:var(--green);white-space:nowrap;cursor:pointer;
+  }
+  .badge.fail{background:var(--red-soft);border-color:var(--red-line);color:var(--red)}
+  .dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+
+  /* ---------- hero ---------- */
+  header.hero{padding:44px 0 26px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:650;color:var(--brand);
+    background:var(--brand-soft);border:1px solid var(--brand-line);padding:4px 12px;border-radius:999px;
+    margin-bottom:15px;
+  }
+  h2.hero{font-size:clamp(27px,3.2vw,38px);line-height:1.2;margin:0 0 12px;letter-spacing:-1.1px;font-weight:700;max-width:940px}
+  h2.hero em{font-style:normal;color:var(--brand)}
+  .lede{font-size:15px;color:var(--ink2);max-width:860px;margin:0 0 22px}
+  .lede b{color:var(--ink);font-weight:650}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 16px}
+  .stat .k{font-size:11.5px;color:var(--dim);margin-bottom:5px}
+  .stat .v{font-size:26px;font-weight:700;letter-spacing:-1px;line-height:1.1;font-family:var(--mono)}
+  .stat .v small{font-size:12px;font-weight:600;letter-spacing:0;margin-left:2px;color:var(--dim)}
+  .stat .s{font-size:11px;color:var(--faint);margin-top:4px}
+  .stat.r .v{color:var(--red)} .stat.g .v{color:var(--green)} .stat.b .v{color:var(--brand)}
+
+  /* ---------- layout ---------- */
+  main{padding:10px 0 40px}
+  .panel{padding:22px 0 8px}
+  .split{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+  .card-hd{display:flex;align-items:center;gap:9px;padding:12px 15px;border-bottom:1px solid var(--line2)}
+  .card-hd .t{font-size:13.5px;font-weight:650}
+  .card-hd .s{font-size:11.5px;color:var(--faint)}
+  .card-hd .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .card-bd{padding:15px}
+  .sec-hd{display:flex;align-items:flex-end;gap:14px;margin:0 0 14px;flex-wrap:wrap}
+  .sec-hd .t{font-size:20px;font-weight:700;letter-spacing:-.4px;margin:0}
+  .sec-hd .n{font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;background:var(--brand);padding:2px 7px;border-radius:5px;margin-right:8px;vertical-align:middle}
+  .sec-hd .d{font-size:13px;color:var(--dim);margin:0}
+  .sec-hd .sp{margin-left:auto;font-size:12px;color:var(--faint)}
+
+  /* ---------- controls ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    font-size:11.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+    background:#fff;color:var(--ink2);cursor:pointer;transition:all .13s;line-height:1.5;
+  }
+  .chip:hover{border-color:var(--brand-line);color:var(--brand);background:var(--brand-soft)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;
+    padding:9px 15px;border-radius:9px;border:1px solid transparent;cursor:pointer;transition:all .14s;white-space:nowrap;
+  }
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-primary:hover{background:var(--brand-h)}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink2)}
+  .btn-ghost:hover{border-color:var(--brand-line);color:var(--brand);background:var(--brand-soft)}
+  .btn-sm{padding:6px 11px;font-size:12px;border-radius:8px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  textarea{
+    width:100%;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:11px 12px;
+    font-size:13.5px;line-height:1.7;font-family:inherit;color:var(--ink);background:#fcfcfd;outline:none;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  textarea:focus{border-color:var(--brand-line);box-shadow:0 0 0 3px rgba(0,102,204,.07);background:#fff}
+  textarea.jd{min-height:300px;font-size:13px}
+  textarea.smell{min-height:170px}
+  textarea.jdsrc{min-height:70px;font-size:12.5px}
+  input[type=text],select{
+    border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13px;font-family:inherit;
+    color:var(--ink);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  input[type=text]:focus,select:focus{border-color:var(--brand-line);box-shadow:0 0 0 3px rgba(0,102,204,.07)}
+  .lbl{font-size:12px;font-weight:600;color:var(--ink2);margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+  .lbl em{font-style:normal;font-weight:400;font-size:11px;color:var(--faint)}
+
+  /* ---------- verdict ---------- */
+  .verdict{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:16px 18px;border-radius:13px;border:1px solid}
+  .verdict.red{background:var(--red-soft);border-color:var(--red-line)}
+  .verdict.amber{background:var(--amber-soft);border-color:var(--amber-line)}
+  .verdict.green{background:var(--green-soft);border-color:var(--green-line)}
+  .vlight{width:4px;height:46px;border-radius:2px;background:currentColor}
+  .verdict.red .vlight{color:var(--red)} .verdict.amber .vlight{color:var(--amber)} .verdict.green .vlight{color:var(--green)}
+  .vtag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .verdict.red .vtag{color:var(--red)} .verdict.amber .vtag{color:var(--amber)} .verdict.green .vtag{color:var(--green)}
+  .vhead{font-size:16px;font-weight:700;letter-spacing:-.2px;margin:1px 0 3px}
+  .vbody{font-size:12.5px;color:var(--ink2);line-height:1.6}
+  .vscore{text-align:right}
+  .vscore .n{font-family:var(--mono);font-size:30px;font-weight:700;letter-spacing:-1.5px;line-height:1}
+  .vscore .l{font-size:10.5px;color:var(--faint);margin-top:3px}
+  .verdict.red .vscore .n{color:var(--red)} .verdict.amber .vscore .n{color:var(--amber)} .verdict.green .vscore .n{color:var(--green)}
+
+  /* ---------- highlight ---------- */
+  .srcbox{
+    font-size:13px;line-height:2;white-space:pre-wrap;word-break:break-word;
+    background:#fcfcfd;border:1px solid var(--line2);border-radius:11px;padding:13px 14px;max-height:340px;overflow:auto;
+  }
+  mark{margin:0;padding:1.5px 2px;border-radius:3px;background:transparent;border-bottom:2px solid currentColor;font-weight:600;color:inherit}
+  mark.m-red{color:var(--red);background:var(--red-soft);border-bottom-color:var(--red)}
+  mark.m-amber{color:var(--amber);background:var(--amber-soft);border-bottom-color:var(--amber)}
+  mark.m-gate{color:var(--gate);background:var(--gate-soft);border-bottom-color:var(--gate)}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--dim);margin-top:8px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+
+  /* ---------- hits ---------- */
+  .hit{border:1px solid var(--line2);border-radius:11px;padding:11px 13px;margin-bottom:8px;background:#fff;transition:border-color .15s}
+  .hit:hover{border-color:var(--line)}
+  .hit.red{border-left:3px solid var(--red)}
+  .hit.amber{border-left:3px solid var(--amber)}
+  .hit.gate{border-left:3px solid var(--gate)}
+  .hit-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hit-hd .code{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--faint);background:#f4f4f7;padding:1px 5px;border-radius:4px}
+  .hit-hd .name{font-size:13px;font-weight:650}
+  .hit-hd .w{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .hit-ev{font-size:12.5px;color:var(--ink2);margin:6px 0 0;padding:5px 9px;background:#fafafc;border-radius:6px;border-left:2px solid var(--line);word-break:break-all}
+  .hit-why{font-size:12px;color:var(--dim);margin:6px 0 0;line-height:1.6}
+  .hit-ask{font-size:12px;color:var(--ink2);margin:5px 0 0;line-height:1.6}
+  .hit-ask b{color:var(--brand);font-weight:650}
+  .tag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap}
+  .tag.red{background:var(--red-soft);color:var(--red);border:1px solid var(--red-line)}
+  .tag.amber{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-line)}
+  .tag.green{background:var(--green-soft);color:var(--green);border:1px solid var(--green-line)}
+  .tag.gate{background:var(--gate-soft);color:var(--gate);border:1px solid var(--gate-line)}
+  .tag.neu{background:#f4f4f7;color:var(--dim);border:1px solid var(--line)}
+
+  /* ---------- radar ---------- */
+  .radarwrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;align-items:center}
+  #radar{display:block;width:100%;height:auto}
+  .dimbar{margin-bottom:9px}
+  .dimbar .k{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+  .dimbar .k b{font-family:var(--mono);font-size:11.5px;color:var(--brand)}
+  .bar{height:6px;border-radius:3px;background:#eef0f4;overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3d8bfd,#0066cc);transition:width .35s ease}
+  .bar.warm>i{background:linear-gradient(90deg,#f0b429,#d98b00)}
+  .bar.cool>i{background:linear-gradient(90deg,#7a6bdd,#5b4bb8)}
+
+  /* ---------- resume card ---------- */
+  .resume{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .resume .pick{background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:11px;padding:12px 13px}
+  .resume .pick .t{font-size:10.5px;font-weight:700;color:var(--brand);letter-spacing:.04em;text-transform:uppercase}
+  .resume .pick .v{font-size:14px;font-weight:700;margin:3px 0 4px;letter-spacing:-.2px}
+  .resume .pick .w{font-size:12px;color:var(--ink2);line-height:1.55}
+  .li{list-style:none;margin:0;padding:0}
+  .li li{font-size:12px;color:var(--ink2);padding-left:15px;position:relative;margin-bottom:3px;line-height:1.55}
+  .li li::before{content:"";position:absolute;left:3px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--faint)}
+  .li.keep li::before{background:var(--green)}
+  .li.drop li::before{background:#d0d0d6}
+
+  /* ---------- openings ---------- */
+  .open{border:1px solid var(--line2);border-radius:11px;padding:11px 12px;margin-bottom:8px;background:#fff}
+  .open .hd{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .open .hd .t{font-size:11px;font-weight:700;color:var(--brand);background:var(--brand-soft);border:1px solid var(--brand-line);padding:1px 7px;border-radius:5px}
+  .open .hd .sc{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .open .tx{font-size:12.5px;color:var(--ink2);line-height:1.7}
+  .note{font-size:11.5px;color:var(--faint);line-height:1.6;margin-top:8px}
+
+  /* ---------- gauge ---------- */
+  .gaugewrap{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+  #gauge{display:block;width:150px;height:150px}
+  .gscore{font-family:var(--mono);font-size:34px;font-weight:700;letter-spacing:-2px;line-height:1}
+  .gpart{display:grid;grid-template-columns:78px 1fr 30px;gap:8px;align-items:center;margin-bottom:6px;font-size:11.5px;color:var(--dim)}
+  .gpart .n{font-family:var(--mono);text-align:right;color:var(--ink2)}
+  .gpart .bar{height:5px}
+
+  /* ---------- funnel ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+  .kpi .k{font-size:11px;color:var(--dim);margin-bottom:4px}
+  .kpi .v{font-size:25px;font-weight:700;font-family:var(--mono);letter-spacing:-1px;line-height:1.1}
+  .kpi .d{font-size:11px;color:var(--faint);margin-top:3px;font-family:var(--mono)}
+  .funnel{display:flex;flex-direction:column;gap:5px}
+  .fstage{display:grid;grid-template-columns:104px 1fr 92px;gap:10px;align-items:center}
+  .fstage .lab{font-size:12px;color:var(--ink2)}
+  .fstage .track{height:30px;background:#f6f7f9;border-radius:7px;overflow:hidden;position:relative}
+  .fstage .fill{height:100%;border-radius:7px;background:linear-gradient(90deg,#3d8bfd,#0066cc);transition:width .4s ease}
+  .fstage .meta{font-family:var(--mono);font-size:11.5px;color:var(--dim);text-align:right}
+  .fdrop{margin-left:114px;font-size:11px;color:var(--faint);padding:2px 0 2px 6px;border-left:1px dashed var(--line)}
+
+  .ab{border:1px solid var(--line);border-radius:13px;padding:14px 15px;background:#fff}
+  .ab-hd{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}
+  .ab-hd .t{font-size:14px;font-weight:700;letter-spacing:-.2px}
+  .ab-hd .v{margin-left:auto;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:5px}
+  .ab-hd .v.sig{background:var(--green-soft);color:var(--green);border:1px solid var(--green-line)}
+  .ab-hd .v.ns{background:#f4f4f7;color:var(--dim);border:1px solid var(--line)}
+  .ab-hyp{font-size:11.5px;color:var(--faint);margin-bottom:10px;line-height:1.55}
+  .abrow{margin-bottom:9px}
+  .abrow .top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+  .abrow .top b{font-family:var(--mono);font-size:12.5px}
+  .abrow .track{height:11px;border-radius:6px;background:#f2f3f6;position:relative;overflow:visible}
+  .abrow .fill{height:100%;border-radius:6px;transition:width .45s ease}
+  .abrow.a .fill{background:linear-gradient(90deg,#c9ccd4,#9fa4ae)}
+  .abrow.b .fill{background:linear-gradient(90deg,#3d8bfd,#0059b3)}
+  .ci{position:absolute;top:-2px;height:15px;border-left:1px solid rgba(0,0,0,.28);border-right:1px solid rgba(0,0,0,.28)}
+  .ci::before{content:"";position:absolute;left:-1px;right:-1px;top:7px;border-top:1px solid rgba(0,0,0,.28)}
+  .abfoot{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.6;border-top:1px solid var(--line2);padding-top:8px}
+  .abfoot .p{font-family:var(--mono)}
+  .abgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+  .ins{border:1px solid var(--line2);border-radius:11px;padding:11px 13px;margin-bottom:8px;background:#fff}
+  .ins.good{border-left:3px solid var(--green)}
+  .ins.warn{border-left:3px solid var(--amber)}
+  .ins.info{border-left:3px solid var(--brand)}
+  .ins .h{font-size:12.5px;font-weight:650;margin-bottom:3px}
+  .ins .b{font-size:12px;color:var(--ink2);line-height:1.62}
+
+  /* ---------- campus ---------- */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .clist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .job{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fff;transition:box-shadow .16s,border-color .16s}
+  .job:hover{border-color:var(--brand-line);box-shadow:var(--sh2)}
+  .job-hd{display:flex;align-items:baseline;gap:8px;margin-bottom:3px}
+  .job-hd .co{font-size:13.5px;font-weight:700;letter-spacing:-.2px}
+  .job-hd .nat{font-size:10px;color:var(--faint);border:1px solid var(--line);padding:0 5px;border-radius:4px}
+  .job-hd .sc{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+  .job .roles{font-size:12.5px;color:var(--ink2);line-height:1.55;margin-bottom:6px;min-height:38px}
+  .job .metaline{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+  .pil{font-size:10.5px;color:var(--ink2);background:#f6f6f9;border:1px solid var(--line2);padding:1px 6px;border-radius:4px}
+  .pil.g{background:var(--green-soft);border-color:var(--green-line);color:var(--green)}
+  .pil.b{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand)}
+  .job-ft{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line2);padding-top:8px}
+  .job-ft .dl{font-size:11px;color:var(--faint);font-family:var(--mono)}
+  .job-ft .sp{margin-left:auto}
+  .empty{padding:34px 14px;text-align:center;font-size:12.5px;color:var(--faint)}
+
+  /* ---------- drawer ---------- */
+  .mask{position:fixed;inset:0;background:rgba(15,18,24,.42);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
+  .mask.on{opacity:1;pointer-events:auto}
+  .drawer{
+    position:fixed;top:0;right:0;bottom:0;width:min(620px,92vw);background:#fff;z-index:81;
+    transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;
+    box-shadow:-12px 0 40px rgba(0,0,0,.12);
+  }
+  .drawer.on{transform:none}
+  .drawer .hd{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .drawer .hd .t{font-size:14px;font-weight:700}
+  .drawer .bd{padding:16px 18px;overflow:auto;flex:1}
+  .drawer .ft{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+  .rrow{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-bottom:7px}
+  .rrow .t{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650}
+  .rrow .t .code{font-family:var(--mono);font-size:10.5px;color:var(--faint);background:#f4f4f7;padding:1px 5px;border-radius:4px}
+  .rrow .a{font-size:12px;color:var(--dim);margin-top:4px;line-height:1.6}
+
+  footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:11.5px;color:var(--faint)}
+  footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  footer b{color:var(--ink2);font-weight:600}
+
+  @media (max-width:1080px){
+    .split{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .abgrid{grid-template-columns:1fr}
+    .clist{grid-template-columns:1fr}
+    .radarwrap{grid-template-columns:1fr}
+  }
+  @media (max-width:720px){
+    nav .wrap{height:auto;padding:8px 16px;flex-wrap:wrap;gap:10px}
+    .tabs{width:100%;overflow:auto;margin-left:0}
+    .wrap{padding:0 16px}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .resume{grid-template-columns:1fr}
+    .gaugewrap{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark">OR</div>
+      <div>
+        <h1>OfferRadar</h1>
+        <p>27 届反画饼 JD 透视镜 · 投递转化实验室</p>
+      </div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tabbtn on" data-tab="1"><b>01</b>JD 透视镜</button>
+      <button class="tabbtn" data-tab="2"><b>02</b>去 AI 味诊断台</button>
+      <button class="tabbtn" data-tab="3"><b>03</b>投递漏斗与 A/B</button>
+      <button class="tabbtn" data-tab="4"><b>04</b>27 届校招雷达</button>
+    </div>
+    <div class="badge" id="parityBadge" title="浏览器里的 JS 引擎与 Python 引擎逐字段比对"><span class="dot"></span>自检中…</div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker">真实 Dogfooding · 9,561 条校招数据筛选 · 90 次投递复盘</span>
+    <h2 class="hero">先看清这份 JD 想让你干什么，<em>再决定要不要投</em>。</h2>
+    <p class="lede">
+      市面上的求职 AI 都在教你把简历写好看，但应届生真正的痛点是<b>信息不对称</b>：JD 里「现场走访 + 回款提成」
+      其实是催收，「管培生 + 提成 + 地推」其实是销售。这个工具做四件事——
+      把 JD 拆成<b>硬门槛、18 类高危坑位、5 维能力权重</b>；把你准备发出去的话术算出<b>AI 味浓度</b>；
+      用<b>90 条脱敏投递样本</b>回答「换话术到底有没有用」；再从<b>120 条本科友好校招池</b>里一键送去体检。
+    </p>
+    <div class="stats">
+      <div class="stat b"><div class="k">投递样本（脱敏）</div><div class="v" id="s1">90</div><div class="s">3 组 A/B · 每组 45 条</div></div>
+      <div class="stat r"><div class="k">高危坑位规则</div><div class="v">18<small>类</small></div><div class="s">+ 10 项硬门槛</div></div>
+      <div class="stat g"><div class="k">坑位召回（40 条评测集）</div><div class="v" id="s3">—</div><div class="s">优质岗误报 <span id="s4">—</span></div></div>
+      <div class="stat b"><div class="k">本科友好校招池</div><div class="v">120<small>条</small></div><div class="s">4 条赛道各 30</div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= TAB 1 ================= -->
+  <section class="panel" id="panel-1">
+    <div class="sec-hd">
+      <h3 class="t"><span class="n">01</span>JD 反画饼透视镜</h3>
+      <p class="d">粘贴任意 BOSS / 官网 JD，出一份红黄绿体检报告：原文高亮、硬门槛、能力雷达、简历选版。</p>
+      <span class="sp" id="jdLatency">—</span>
+    </div>
+
+    <div class="split">
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">JD 原文</span>
+            <span class="s">支持粘贴全文</span>
+            <span class="sp"><button class="btn btn-ghost btn-sm" id="jdClear">清空</button></span>
+          </div>
+          <div class="card-bd">
+            <div class="chips" id="presetChips" style="margin-bottom:10px"></div>
+            <textarea class="jd" id="jdInput" placeholder="把 JD 原文整段粘进来（保留编号、薪资、任职要求，别只粘标题）…"></textarea>
+            <div class="row" style="margin-top:10px">
+              <button class="btn btn-primary" id="jdRun">开始体检</button>
+              <button class="btn btn-ghost" id="jdRules">查看 18 类规则</button>
+              <span class="num" style="margin-left:auto;font-size:11px;color:var(--faint)" id="jdChips">0 字</span>
+            </div>
+            <p class="note">输入即时报废（防抖 160ms）；所有计算都在浏览器里完成，JD 不会离开这台机器。</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card-hd"><span class="t">怎么读这份报告</span></div>
+          <div class="card-bd">
+            <ul class="li">
+              <li><b>红灯</b>：命中一票否决级信号（无薪试岗、培训费、纯提成…），先把问题问清楚再投。</li>
+              <li><b>黄灯</b>：没有致命伤，但有需要当面核实的点（抗压话术、劳务派遣、学历门槛）。</li>
+              <li><b>硬门槛（紫）</b>：不是坑，是「你大概率过不了初筛」，用来省投递次数。</li>
+              <li><b>误报边界</b>：规则只认写出来的东西。JD 里不写「无底薪」，它不会凭空猜。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="jdReport">
+        <div class="card"><div class="empty">左边粘一段 JD，或点上面任意一个案例。</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2 ================= -->
+  <section class="panel hide" id="panel-2">
+    <div class="sec-hd">
+      <h3 class="t"><span class="n">02</span>去 AI 味话术诊断台</h3>
+      <p class="d">把准备发出去的打招呼 / 回复粘进来，算出 0–100 的 AI 味浓度，并给出改写骨架。</p>
+      <span class="sp" id="smellLatency">—</span>
+    </div>
+
+    <div class="split">
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">你的话术</span>
+            <span class="sp"><button class="btn btn-ghost btn-sm" id="smellClear">清空</button></span>
+          </div>
+          <div class="card-bd">
+            <div class="chips" id="smellChips" style="margin-bottom:10px"></div>
+            <textarea class="smell" id="smellInput" placeholder="例如：您好，非常荣幸能与您沟通，贵司的业务闭环与我的方法论高度契合…"></textarea>
+            <p class="lbl" style="margin-top:12px">（可选）把对应的 JD 粘进来 <em>粘了就能算「复读 JD」的重合率</em></p>
+            <textarea class="jdsrc" id="smellJd" placeholder="岗位职责 / 任职要求原文，用于检测整句复读…"></textarea>
+            <div class="row" style="margin-top:10px">
+              <button class="btn btn-primary" id="smellRun">诊断</button>
+              <span class="num" style="margin-left:auto;font-size:11px;color:var(--faint)" id="smellChars">0 字</span>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <div class="card-hd"><span class="t">分值怎么来的</span></div>
+          <div class="card-bd" id="smellLegend"></div>
+        </div>
+      </div>
+      <div id="smellReport">
+        <div class="card"><div class="empty">左边粘一段准备发出去的话，或者点一个案例。</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3 ================= -->
+  <section class="panel hide" id="panel-3">
+    <div class="sec-hd">
+      <h3 class="t"><span class="n">03</span>真实投递漏斗与 A/B 复盘</h3>
+      <p class="d">90 条脱敏投递样本：三组对照实验，每一组都带 95% 区间和卡方 p 值——够显著才敢说结论。</p>
+      <span class="sp" id="funnelNote">—</span>
+    </div>
+
+    <div class="kpis" id="funnelKpis"></div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span class="t">转化漏斗</span>
+        <span class="s">投递 / 打招呼 → 已读 → 要简历 → 约面 / 换微信</span>
+        <span class="sp"><span class="tag neu" id="funnelN">90 条</span></span>
+      </div>
+      <div class="card-bd">
+        <div class="funnel" id="funnelChart"></div>
+        <div class="note" id="funnelFoot"></div>
+      </div>
+    </div>
+
+    <div class="sec-hd" style="margin-top:24px">
+      <h3 class="t" style="font-size:16px">三组 A/B 对照</h3>
+      <div class="chips" id="stageChips" style="margin-left:auto"></div>
+    </div>
+    <div class="abgrid" id="abGrid"></div>
+
+    <div class="sec-hd" style="margin-top:24px"><h3 class="t" style="font-size:16px">复盘结论</h3></div>
+    <div id="insights"></div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-hd"><span class="t">数据是怎么来的（以及它不能证明什么）</span></div>
+      <div class="card-bd" id="funnelDisclaim"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 4 ================= -->
+  <section class="panel hide" id="panel-4">
+    <div class="sec-hd">
+      <h3 class="t"><span class="n">04</span>27 届本科友好校招雷达</h3>
+      <p class="d">从本人 9,561 条校招登记里清洗出的 120 条精选（4 条赛道各 30），支持城市 / 赛道 / 关键词筛选，一键送去体检。</p>
+      <span class="sp" id="campusNote">—</span>
+    </div>
+
+    <div class="card">
+      <div class="card-bd" style="padding-bottom:12px">
+        <div class="filters" style="margin-bottom:8px">
+          <div class="chips" id="trackChips"></div>
+        </div>
+        <div class="filters" style="margin-bottom:0">
+          <select id="citySel"></select>
+          <input type="text" id="kwInput" placeholder="公司 / 岗位关键词，比如「法务」「AI」" style="width:240px;max-width:100%">
+          <label class="chip" id="directOnly" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+            <input type="checkbox" id="directChk" style="margin:0"> 只看官方直投
+          </label>
+          <button class="btn btn-ghost btn-sm" id="campusReset">重置</button>
+          <span style="margin-left:auto;font-size:12px;color:var(--dim)">命中 <b class="num" id="campusCount">0</b> 条</span>
+        </div>
+        <div class="row" style="font-size:12px;color:var(--dim);margin-top:8px">
+          <span style="color:var(--faint)">点击卡片右下角「送去体检」会把这条岗位信息带进 Tab 1（注意：带过去的是结构化字段拼装的岗位信息，不是 JD 正文）</span>
+          <span style="margin-left:auto;color:var(--faint)" id="campusHint"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="clist" id="campusList" style="margin-top:12px"></div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn btn-ghost" id="campusMore">加载更多</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><b>OfferRadar</b> · 李成业 · 13 号作品集项目</span>
+    <span>纯静态零后端 · file:// 双击可开</span>
+    <span>跨语言自检 <b id="ftParity">—</b></span>
+    <span>评测报告 <b id="ftReport">—</b></span>
+    <span style="margin-left:auto">数据均为脱敏 / 公开信息，无身份证号、手机号、真实 HR 姓名</span>
+  </div>
+</footer>
+
+<div class="mask" id="mask"></div>
+<div class="drawer" id="drawer">
+  <div class="hd">
+    <span class="t" id="drawerTitle">18 类高危坑位规则</span>
+    <button class="btn btn-ghost btn-sm" id="drawerClose" style="margin-left:auto">关闭</button>
+  </div>
+  <div class="bd" id="drawerBody"></div>
+  <div class="ft"><span style="font-size:11px;color:var(--faint);margin-right:auto" id="drawerFoot"></span></div>
+</div>
+
+<script src="rules_data.js"></script>
+<script src="smell_engine.js"></script>
+<script src="xray_engine.js"></script>
+<script src="bundle_data.js"></script>
+<script src="eval_report.js"></script>
+<script src="engine_parity.js"></script>
+<script>
+(function () {
+  'use strict';
+  var RULES = window.__OR_RULES__, DATA = window.__OR_DATA__, REPORT = window.__OR_REPORT__, PARITY = window.__OR_PARITY__;
+  var Xray = window.XrayEngine, Smell = window.SmellEngine;
+  var DIMS = RULES.xray.dim_order, DIMLAB = RULES.xray.dim_label, DIMSHORT = RULES.xray.dim_short;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function pct(x, d) { return (x * 100).toFixed(d == null ? 1 : d) + '%'; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function debounce(fn, ms) { var t; return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { fn.apply(s, a); }, ms); }; }
+
+  // ------------------------------------------------------------ 复制（file:// 下 clipboard 会受限）
+  function copyText(text, btn) {
+    function done(ok) {
+      if (!btn) return;
+      var old = btn.textContent;
+      btn.textContent = ok ? '已复制' : '复制失败';
+      setTimeout(function () { btn.textContent = old; }, 1200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta); done(ok);
+      } catch (e) { done(false); }
+    }
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-copy]');
+    if (b) { ev.preventDefault(); copyText(b.getAttribute('data-copy'), b); }
+  });
+
+  // ------------------------------------------------------------ Tab 切换
+  var current = '1';
+  function switchTab(id) {
+    current = id;
+    ['1', '2', '3', '4'].forEach(function (k) {
+      $('panel-' + k).classList.toggle('hide', k !== id);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tabbtn'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === id);
+    });
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tabbtn'), function (b) {
+    b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+  });
+  if (location.hash && /#[1-4]/.test(location.hash)) switchTab(location.hash.slice(1));
+
+  // ------------------------------------------------------------ 高亮渲染
+  function highlight(text, marks, cls) {
+    if (!text) return '<span style="color:var(--faint)">（空）</span>';
+    var list = (marks || []).filter(function (m) { return m.e > m.s; })
+      .sort(function (a, b) { return a.s - b.s || b.e - a.e; });
+    var out = '', pos = 0, i = 0;
+    while (i < list.length) {
+      var m = list[i];
+      if (m.s < pos) { m = { s: pos, e: m.e, sev: m.sev }; }
+      if (m.e <= m.s) { i++; continue; }
+      out += esc(text.slice(pos, m.s));
+      out += '<mark class="m-' + (m.sev || cls || 'red') + '">' + esc(text.slice(m.s, m.e)) + '</mark>';
+      pos = m.e;
+      // 跳过同一区间内的其他 mark，避免嵌套
+      while (i < list.length && list[i].s < pos) i++;
+    }
+    out += esc(text.slice(pos));
+    return out;
+  }
+
+  // ------------------------------------------------------------ Tab 1
+  var presets = DATA.presets;
+  function buildPresetChips() {
+    $('presetChips').innerHTML = presets.map(function (p) {
+      return '<button class="chip" data-preset="' + p.id + '" title="' + esc(p.tag) + '">' + esc(p.title) + '</button>';
+    }).join('') + '<button class="chip" data-preset="blank">清空重来</button>';
+  }
+  $('presetChips').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-preset]');
+    if (!b) return;
+    var id = b.getAttribute('data-preset');
+    if (id === 'blank') { $('jdInput').value = ''; $('jdReport').innerHTML = '<div class="card"><div class="empty">左边粘一段 JD，或点上面任意一个案例。</div></div>'; return; }
+    var p = presets.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    $('jdInput').value = p.text;
+    runJD();
+  });
+
+  function runJD() {
+    var text = $('jdInput').value;
+    $('jdChips').textContent = text.replace(/\s/g, '').length + ' 字';
+    if (!text.trim()) {
+      $('jdReport').innerHTML = '<div class="card"><div class="empty">输入为空。粘一段 JD 进来，或点上面任意一个案例。</div></div>';
+      $('jdLatency').textContent = '—';
+      return;
+    }
+    var t0 = performance.now();
+    var res = Xray.inspect(text);
+    var ms = performance.now() - t0;
+    $('jdLatency').innerHTML = '<span class="num" style="color:var(--green)">' + ms.toFixed(1) + ' ms</span> · 本地计算';
+    renderJD(res);
+  }
+  var runJDDebounced = debounce(runJD, 160);
+  $('jdInput').addEventListener('input', runJDDebounced);
+  $('jdRun').addEventListener('click', runJD);
+  $('jdClear').addEventListener('click', function () { $('jdInput').value = ''; runJD(); });
+  $('jdRules').addEventListener('click', function () { openRules(); });
+
+  function renderJD(res) {
+    var v = res.verdict;
+    var hits = res.hits, gates = res.gates;
+    var html = '';
+
+    html += '<div class="card"><div class="card-bd" style="padding:14px">';
+    html += '<div class="verdict ' + v + '"><div class="vlight"></div><div>' +
+      '<div class="vtag">' + (v === 'red' ? 'RED · 高危' : v === 'amber' ? 'AMBER · 留意' : 'GREEN · 可投') + '</div>' +
+      '<div class="vhead">' + esc(res.verdict_text) + '</div>' +
+      '<div class="vbody">' + esc(res.summary) + '</div></div>' +
+      '<div class="vscore"><div class="n">' + res.score + '</div><div class="l">风险分 / 100</div></div></div>';
+    if (res.positives.length) {
+      html += '<div class="row" style="margin-top:10px">' + res.positives.map(function (p) {
+        return '<span class="tag green" title="' + esc(p.evidence) + '">✓ ' + esc(p.label) + '</span>';
+      }).join('') + '</div>';
+    }
+    html += '</div></div>';
+
+    // 原文高亮
+    html += '<div class="card" style="margin-top:12px"><div class="card-hd"><span class="t">原文证据高亮</span>' +
+      '<span class="s">红色=高危 · 黄色=留意 · 紫色=硬门槛</span></div><div class="card-bd">' +
+      '<div class="srcbox">' + highlight(res.text, res.marks.map(function (m) { return { s: m.s, e: m.e, sev: m.sev }; })) + '</div>' +
+      '<div class="legend"><span><i style="background:var(--red)"></i>高危坑位</span>' +
+      '<span><i style="background:var(--amber)"></i>留意项</span>' +
+      '<span><i style="background:var(--gate)"></i>硬门槛</span>' +
+      '<span style="color:var(--faint)">共 ' + res.marks.length + ' 处标记</span></div></div></div>';
+
+    // 命中清单
+    html += '<div class="card" style="margin-top:12px"><div class="card-hd"><span class="t">命中明细</span>' +
+      '<span class="s">' + hits.length + ' 条坑位 · ' + gates.length + ' 项硬门槛</span></div><div class="card-bd">';
+    if (!hits.length && !gates.length) {
+      html += '<div class="empty">18 类规则一条都没命中——这份 JD 的写法是干净的。</div>';
+    }
+    hits.forEach(function (h) {
+      html += '<div class="hit ' + h.severity + '">' +
+        '<div class="hit-hd"><span class="code">' + h.code + '</span>' +
+        '<span class="name">' + esc(h.label) + '</span>' +
+        '<span class="tag ' + h.severity + '">' + (h.severity === 'red' ? '高危' : '留意') + '</span>' +
+        '<span class="w">权重 ' + h.weight + '</span></div>' +
+        '<div class="hit-ev">「' + esc(h.evidence) + '」' +
+        (h.spans.length > 1 ? ' 等 ' + h.spans.length + ' 处' : '') + '</div>' +
+        (h.advice ? '<div class="hit-why">' + esc(h.advice) + '</div>' : '') +
+        (h.ask ? '<div class="hit-ask"><b>该问：</b>' + esc(h.ask) + '</div>' : '') +
+        '</div>';
+    });
+    gates.forEach(function (g) {
+      html += '<div class="hit gate"><div class="hit-hd"><span class="code">' + g.code + '</span>' +
+        '<span class="name">' + esc(g.label) + '</span>' +
+        '<span class="tag gate">' + (g.level === 'hard' ? '硬门槛' : '倾向') + '</span>' +
+        '<span class="w">权重 ' + g.weight + '</span></div>' +
+        '<div class="hit-ev">「' + esc(g.evidence) + '」</div>' +
+        '<div class="hit-why">' + esc(g.note) + '</div></div>';
+    });
+    html += '</div></div>';
+
+    // 5 维雷达 + 简历选版
+    html += '<div class="card" style="margin-top:12px"><div class="card-hd"><span class="t">5 维能力权重</span>' +
+      '<span class="s">岗位族：' + esc(res.dims.family.label) + '</span></div><div class="card-bd">' +
+      '<div class="radarwrap"><div id="radarHost">' + radarSVG(res.dims.pct) + '</div><div>' +
+      DIMS.map(function (d) {
+        var p = res.dims.pct[d];
+        return '<div class="dimbar"><div class="k"><span>' + esc(DIMLAB[d]) + '</span><b>' + p + '%</b></div>' +
+          '<div class="bar' + (d === res.dims.top ? '' : ' cool') + '"><i style="width:' + p + '%"></i></div></div>';
+      }).join('') + '</div></div></div></div>';
+
+    var R = res.resume;
+    html += '<div class="card" style="margin-top:12px"><div class="card-hd"><span class="t">简历选版建议</span>' +
+      '<span class="s">按岗位族 + 5 维权重自动判断</span></div><div class="card-bd"><div class="resume">' +
+      '<div class="pick"><div class="t">推荐投这一版</div><div class="v">' + esc(R.version) + '</div>' +
+      '<div class="w">' + esc(R.why) + '</div></div>' +
+      '<div><div class="lbl">保住这些内容</div><ul class="li keep">' +
+      R.keep.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+      '<div class="lbl" style="margin-top:8px">砍掉这些</div><ul class="li drop">' +
+      R.drop.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+      '</div></div></div>';
+
+    // 开场建议
+    html += '<div class="card" style="margin-top:12px"><div class="card-hd"><span class="t">按这份 JD 生成的开场建议</span>' +
+      '<span class="s">每条都已经过一遍 AI 味检测</span></div><div class="card-bd">';
+    (res.openings || []).forEach(function (o, i) {
+      var sc = res.opening_scores[i];
+      html += '<div class="open"><div class="hd"><span class="t">' + esc(o.tag) + '</span>' +
+        '<span class="sc">AI 味 ' + sc + ' 分</span>' +
+        '<button class="btn btn-ghost btn-sm" data-copy="' + esc(o.text) + '">复制</button></div>' +
+        '<div class="tx">' + esc(o.text) + '</div></div>';
+    });
+    html += '<p class="note">建议本身只有 8–20 分，是因为它还没写进你自己的数字。<b>把中间那句换成你真实做过的事</b>，它才是你的话。</p>' +
+      '</div></div>';
+
+    $('jdReport').innerHTML = html;
+  }
+
+  function radarSVG(p) {
+    var order = DIMS, cx = 150, cy = 150, R = 92, n = order.length;
+    var ang = order.map(function (_, i) { return (-90 + i * 360 / n) * Math.PI / 180; });
+    function pt(i, r) { return [cx + Math.cos(ang[i]) * r, cy + Math.sin(ang[i]) * r]; }
+    var s = '<svg id="radar" viewBox="-42 -12 384 328" role="img" aria-label="5 维能力权重雷达图">';
+    [0.25, 0.5, 0.75, 1].forEach(function (k) {
+      var pts = order.map(function (_, i) { var q = pt(i, R * k); return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
+      s += '<polygon points="' + pts + '" fill="none" stroke="#e9e9ef" stroke-width="1"/>';
+    });
+    order.forEach(function (_, i) {
+      var q = pt(i, R);
+      s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="#ececf1"/>';
+    });
+    // 直接按百分比取半径：78% 就该接近外圈，不做相对归一，避免「一根独大」被读成满格
+    var poly = order.map(function (d, i) {
+      var q = pt(i, R * clamp((p[d] || 0) / 100, 0.03, 1));
+      return q[0].toFixed(1) + ',' + q[1].toFixed(1);
+    }).join(' ');
+    s += '<polygon points="' + poly + '" fill="rgba(0,102,204,.13)" stroke="#0066cc" stroke-width="2" stroke-linejoin="round"/>';
+    order.forEach(function (d, i) {
+      var q = pt(i, R * clamp((p[d] || 0) / 100, 0.03, 1));
+      s += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3.2" fill="#0066cc"/>';
+      var lp = pt(i, R + 30);
+      var anchor = Math.abs(lp[0] - cx) < 14 ? 'middle' : (lp[0] > cx ? 'start' : 'end');
+      s += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 2).toFixed(1) + '" font-size="10.5" fill="#6e6e73" text-anchor="' + anchor + '">' +
+        esc(DIMSHORT[d]) + '</text>';
+      s += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 14).toFixed(1) + '" font-size="9.5" fill="#0066cc" text-anchor="' + anchor + '" font-family="ui-monospace,monospace">' + (p[d] || 0) + '%</text>';
+    });
+    s += '</svg>';
+    return s;
+  }
+
+  // ------------------------------------------------------------ Tab 2
+  var SMELL_PRESETS = [
+    { name: '模板话术（72 分）', text: '您好，非常荣幸能与您沟通。贵司的业务闭环与我的方法论高度契合，希望能有机会为您赋能，期待您的回复。', jd: '' },
+    { name: '1.2.3. 分点（67 分）', text: '1. 我具备扎实的数据分析能力；2. 我拥有良好的跨部门协同经验；3. 我对贵司的业务有深入理解。期待与您进一步沟通！', jd: '' },
+    { name: '每轮喊老师好（67 分）', text: '老师好，我是应聘运营岗的同学。老师好，我的优势是执行力强、抗压能力强。老师好，希望老师能看一下我的简历。', jd: '' },
+    { name: '硬复读 JD', text: '岗位要求熟悉 SQL、具备良好的沟通能力、有较强的数据分析能力，我完全符合。同时我能独立完成从需求到落地的全链路闭环。', jd: '任职要求：熟练使用 SQL 与 Excel；具备良好的沟通能力与跨部门协作能力；有较强的数据分析能力与业务理解能力。' },
+    { name: '自然口语（8 分）', text: '您好，看到岗位要写投放日报。我实习时用 Excel 做过三个渠道的日报，把出表时间从两小时压到二十分钟。方便的话想问问现在主要看哪几个指标？', jd: '' }
+  ];
+
+  function buildSmellChips() {
+    $('smellChips').innerHTML = SMELL_PRESETS.map(function (p, i) {
+      return '<button class="chip" data-smell="' + i + '">' + esc(p.name) + '</button>';
+    }).join('') + '<button class="chip" data-smell="blank">清空</button>';
+  }
+  $('smellChips').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-smell]');
+    if (!b) return;
+    var k = b.getAttribute('data-smell');
+    if (k === 'blank') { $('smellInput').value = ''; $('smellJd').value = ''; runSmell(); return; }
+    var p = SMELL_PRESETS[+k];
+    $('smellInput').value = p.text; $('smellJd').value = p.jd || '';
+    runSmell();
+  });
+
+  function runSmell() {
+    var text = $('smellInput').value, jd = $('smellJd').value;
+    $('smellChars').textContent = text.replace(/\s/g, '').length + ' 字';
+    if (!text.trim()) {
+      $('smellReport').innerHTML = '<div class="card"><div class="empty">粘一段准备发出去的话，或者点一个案例。</div></div>';
+      $('smellLatency').textContent = '—';
+      return;
+    }
+    var t0 = performance.now();
+    var d = Smell.diagnose(text, jd);
+    $('smellLatency').innerHTML = '<span class="num" style="color:var(--green)">' + (performance.now() - t0).toFixed(1) + ' ms</span> · 本地计算';
+    renderSmell(d, text);
+  }
+  var runSmellDebounced = debounce(runSmell, 160);
+  $('smellInput').addEventListener('input', runSmellDebounced);
+  $('smellJd').addEventListener('input', runSmellDebounced);
+  $('smellRun').addEventListener('click', runSmell);
+  $('smellClear').addEventListener('click', function () { $('smellInput').value = ''; $('smellJd').value = ''; runSmell(); });
+
+  function renderSmell(d, raw) {
+    var col = d.color;
+    var html = '';
+    html += '<div class="card"><div class="card-bd" style="padding:15px">' +
+      '<div class="gaugewrap">' + gaugeSVG(d.score, col) +
+      '<div><div id="smellLevel" style="font-size:15px;font-weight:700;color:' + col + ';letter-spacing:-.2px">AI 味：' + esc(d.level) + '</div>' +
+      '<div style="font-size:12px;color:var(--faint);margin-top:4px"><b id="smellScore" class="num" style="color:' + col + ';font-size:13px">' + d.score + '</b> 分 · ' + d.chars + ' 字 · 命中 ' + d.hits.length + ' 处</div>' +
+      '<div style="font-size:12.5px;color:var(--ink2);margin-top:6px;line-height:1.6">' + esc(d.advice) + '</div>' +
+      (d.echo_ratio ? '<div style="font-size:11.5px;color:var(--faint);margin-top:6px">与 JD 原文二字组重合 <b class="num">' + pct(d.echo_ratio, 1) + '</b></div>' : '') +
+      '</div></div></div></div>';
+
+    var PN = { buzz: '套话浓度', structure: '结构僵硬', echo: 'JD 复读', salute: '过度敬称', empty: '空洞无物', length: '长度异常' };
+    html += '<div class="card" style="margin-top:12px"><div class="card-hd"><span class="t">六项分解</span>' +
+      '<span class="s">原始合计 ' + d.raw_score + ' 分，短消息密度校准 ×' + d.boost + '</span></div><div class="card-bd">' +
+      Object.keys(PN).map(function (k) {
+        var v = d.parts[k] || 0, w = Math.min(100, v * 2.2);
+        return '<div class="gpart"><span>' + PN[k] + '</span><div class="bar' + (v >= 20 ? ' warm' : '') + '"><i style="width:' + w + '%"></i></div><span class="n">' + v + '</span></div>';
+      }).join('') + '</div></div>';
+
+    html += '<div class="card" style="margin-top:12px"><div class="card-hd"><span class="t">被扣分的地方</span>' +
+      '<span class="s">' + d.hits.length + ' 处</span></div><div class="card-bd">' +
+      '<div class="srcbox" style="max-height:190px;margin-bottom:10px">' +
+      highlight(raw, d.hits.reduce(function (acc, h) { return acc.concat((h.spans || []).map(function (s) { return { s: s[0], e: s[1], sev: 'red' }; })); }, [])) + '</div>';
+    if (!d.hits.length) html += '<div class="empty">没有命中任何扣分项。</div>';
+    d.hits.forEach(function (h) {
+      html += '<div class="hit ' + (h.penalty >= 10 ? 'red' : 'amber') + '"><div class="hit-hd">' +
+        '<span class="code">-' + h.penalty + '</span><span class="name">' + esc(h.term) + '</span>' +
+        '<span class="tag ' + (h.penalty >= 10 ? 'red' : 'amber') + '">' + (PN[h.part] || h.part) + '</span></div>' +
+        '<div class="hit-why">' + esc(h.why) + '</div>' +
+        (h.suggest ? '<div class="hit-ask"><b>改法：</b>' + esc(h.suggest) + '</div>' : '') + '</div>';
+    });
+    html += '</div></div>';
+
+    var rw = d.rewrite;
+    html += '<div class="card" style="margin-top:12px"><div class="card-hd"><span class="t">改写骨架</span>' +
+      '<span class="s">三句话：问好在做什么 → 你的一条事实 → 一个具体问题</span>' +
+      '<span class="sp"><button class="btn btn-primary btn-sm" data-copy="' + esc(rw.skeleton) + '">复制骨架</button></span></div>' +
+      '<div class="card-bd">' +
+      (rw.role ? '<div style="font-size:11.5px;color:var(--faint);margin-bottom:6px">识别到的岗位：<b>' + esc(rw.role) + '</b></div>' : '') +
+      '<div id="skeletonOut" style="font-size:13.5px;line-height:1.85;background:var(--green-soft);border:1px solid var(--green-line);border-radius:10px;padding:11px 13px">' + esc(rw.skeleton) + '</div>' +
+      (rw.facts.length ? '<div class="lbl" style="margin-top:12px">从你原文里捞出来的证据句 <em>这些是你自己的，不用改</em></div>' +
+        '<ul class="li keep">' + rw.facts.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' :
+        '<p class="note" style="margin-top:10px">你这段话里没有可用的证据句（没有数字、没有工具名），所以骨架中间留了空位——<b>那里必须你自己填</b>。</p>') +
+      (rw.text ? '<div class="lbl" style="margin-top:12px">去掉套话后剩下的 <em>可以直接用，也可以不管它</em></div>' +
+        '<div style="font-size:12.5px;color:var(--ink2);line-height:1.7;background:#fcfcfd;border:1px solid var(--line2);border-radius:9px;padding:10px 12px">' + esc(rw.text) + '</div>' : '') +
+      (rw.changes.length ? '<div class="lbl" style="margin-top:12px">改动清单</div><div class="row">' +
+        rw.changes.map(function (c) {
+          return '<span class="pil">' + esc(c.from) + ' <span style="color:var(--faint)">→</span> ' + esc(c.to) + '</span>';
+        }).join('') + '</div>' : '') +
+      '<p class="note">' + esc(rw.note) + '</p>' +
+      '</div></div>';
+
+    $('smellReport').innerHTML = html;
+  }
+
+  function gaugeSVG(score, color) {
+    var r = 62, c = 2 * Math.PI * r, on = clamp(score, 0, 100) / 100 * c;
+    return '<svg viewBox="0 0 150 150" aria-label="AI 味浓度 ' + score + ' 分">' +
+      '<circle cx="75" cy="75" r="' + r + '" fill="none" stroke="#eef0f4" stroke-width="11"/>' +
+      '<circle cx="75" cy="75" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="11" stroke-linecap="round"' +
+      ' stroke-dasharray="' + on.toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 75 75)"/>' +
+      '<text x="75" y="82" text-anchor="middle" font-size="26" font-weight="700" fill="' + color + '" font-family="ui-monospace,monospace">' + score + '</text>' +
+      '<text x="75" y="98" text-anchor="middle" font-size="9" fill="#8a8a8f">AI 味浓度</text></svg>';
+  }
+
+  function renderSmellLegend() {
+    $('smellLegend').innerHTML = '<ul class="li">' +
+      '<li><b>套话浓度</b>：赋能 / 闭环 / 沉淀 / 方法论 / 贵司 / 非常荣幸…每个词按「HR 的疲劳程度」扣分。</li>' +
+      '<li><b>结构僵硬</b>：1.2.3. 分点、首先其次最后、超长不分句、感叹号堆砌。</li>' +
+      '<li><b>JD 复读</b>：整句抄岗位要求。粘了 JD 就按二字组重合率算，没粘就按 JD 黑话密度估。</li>' +
+      '<li><b>过度敬称</b>：已经聊上了还每轮喊「老师好」、一段话里三次「XX 老师」。</li>' +
+      '<li><b>空洞无物</b>：没有数字、没有工具名、只有「认真负责」这类形容词。</li>' +
+      '<li><b>长度异常</b>：打招呼写成小作文，或短到没有信息量。</li>' +
+      '</ul><p class="note">短消息有密度校准：同样两个套话，出现在 40 字里比出现在 200 字里更刺眼。</p>';
+  }
+
+  // ------------------------------------------------------------ Tab 3
+  var FUN = REPORT.funnel, STAGES = FUN.stages, stage = 'read';
+  function renderFunnel() {
+    var o = FUN.overall;
+    $('funnelNote').textContent = '样本 ' + FUN.n + ' 条 · 脱敏重建';
+    $('funnelN').textContent = FUN.n + ' 条';
+    $('funnelKpis').innerHTML = [
+      ['投递 / 打招呼', o.counts.greeted, '100%', '基线'],
+      ['已读', o.counts.read, pct(o.rates.read), '第一步的真实门槛'],
+      ['要简历', o.counts.resume_req, pct(o.rates.resume_req), '对方开始认真看'],
+      ['约面 / 换微信', o.counts.interview, pct(o.rates.interview), '真正的转化']
+    ].map(function (k) {
+      return '<div class="kpi"><div class="k">' + k[0] + '</div><div class="v">' + k[1] + '</div>' +
+        '<div class="d">' + k[2] + ' · ' + k[3] + '</div></div>';
+    }).join('');
+
+    var max = o.counts.greeted || 1;
+    $('funnelChart').innerHTML = STAGES.map(function (s, i) {
+      var c = o.counts[s.key], w = Math.max(4, c / max * 100);
+      var drop = i === 0 ? '' : '<div class="fdrop">↓ 通过率 ' + pct(o.step[s.key]) + '　流失 ' + (o.counts[STAGES[i - 1].key] - c) + ' 条</div>';
+      return '<div class="fstage"><span class="lab">' + s.label + '</span>' +
+        '<div class="track"><div class="fill" style="width:' + w + '%;opacity:' + (1 - i * 0.13).toFixed(2) + '"></div></div>' +
+        '<span class="meta">' + c + ' · ' + pct(o.rates[s.key]) + '</span></div>' + drop;
+    }).join('');
+    $('funnelFoot').textContent = '读法：漏斗每一层都按「投递总数」做分母，所以 已读 32.2% 是「90 条里有多少条被点开」，而 ↓ 后面的通过率是「上一层里有多少进入下一层」。';
+
+    $('stageChips').innerHTML = STAGES.slice(1).map(function (s) {
+      return '<button class="chip' + (s.key === stage ? ' on' : '') + '" data-stage="' + s.key + '">' + s.label + '</button>';
+    }).join('');
+    renderAB();
+
+    $('insights').innerHTML = FUN.insights.map(function (i) {
+      return '<div class="ins ' + i.tone + '"><div class="h">' + esc(i.head) + '</div><div class="b">' + esc(i.body) + '</div></div>';
+    }).join('');
+
+    $('funnelDisclaim').innerHTML = '<ul class="li">' +
+      '<li><b>隐私处理</b>：' + esc(DATA.funnel.meta.privacy) + '</li>' +
+      '<li><b>分组设计</b>：' + esc(DATA.funnel.meta.design) + '</li>' +
+      '<li><b>生成方式</b>：固定种子（' + DATA.funnel.meta.seed + '）的确定性重建，' +
+      '<span class="num">tools/build_funnel.py</span> 可复现；模型参数写死在脚本里，不是为了凑结论改的。</li>' +
+      '<li><b>它不能证明什么</b>：90 条、每组 45 条，只能支撑效应量最大的那一组结论；' +
+      '另外它是我的个人样本，不代表任何行业基准。</li></ul>';
+  }
+
+  function renderAB() {
+    $('abGrid').innerHTML = FUN.comparisons.map(function (c) {
+      var row = FUN.stage_matrix.filter(function (m) { return m.key === c.key; })[0];
+      var pick = row.rows.filter(function (r) { return r.stage === stage; })[0] || c;
+      var a = pick.a, b = pick.b;
+      var scale = Math.max(a.rate, b.rate, 0.1);
+      function bar(side, o) {
+        var w = o.rate / scale * 100;
+        var lo = (o.ci[0] / scale * 100), hi = (o.ci[1] / scale * 100);
+        return '<div class="abrow ' + side + '"><div class="top"><span>' + esc(o.label) + '</span>' +
+          '<b>' + pct(o.rate) + ' <span style="color:var(--faint);font-weight:400">(' + o.hit + '/' + o.n + ')</span></b></div>' +
+          '<div class="track"><div class="fill" style="width:' + w.toFixed(1) + '%"></div>' +
+          '<div class="ci" style="left:' + lo.toFixed(1) + '%;width:' + Math.max(0.5, hi - lo).toFixed(1) + '%"></div></div></div>';
+      }
+      return '<div class="ab"><div class="ab-hd"><span class="t">' + esc(c.title) + '</span>' +
+        '<span class="v ' + (pick.significant ? 'sig' : 'ns') + '">' + (pick.significant ? 'p<0.05 显著' : 'p=' + pick.p.toFixed(3) + ' 未达显著') + '</span></div>' +
+        '<div class="ab-hyp">' + esc(c.hypothesis) + '</div>' +
+        bar('a', a) + bar('b', b) +
+        '<div class="abfoot">差值 <b class="num">' + (pick.diff >= 0 ? '+' : '') + (pick.diff * 100).toFixed(1) + 'pp</b>' +
+        '，95% 区间 [' + (pick.diff_ci[0] * 100).toFixed(1) + ', ' + (pick.diff_ci[1] * 100).toFixed(1) + ']pp' +
+        '，提升 ' + (pick.lift ? pick.lift.toFixed(2) + '×' : '—') + '<br>' +
+        (pick.stage !== c.stage ? '<span class="tag neu" style="margin-right:6px">建议看「' + esc(stageLabel(c.stage)) + '」</span>' : '') +
+        esc(pick.why_stage) + ' 当前看的是「' + stageLabel(pick.stage) + '」这一层。</div></div>';
+    }).join('');
+  }
+  function stageLabel(k) {
+    for (var i = 0; i < STAGES.length; i++) if (STAGES[i].key === k) return STAGES[i].label;
+    return k;
+  }
+  $('stageChips').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-stage]');
+    if (!b) return;
+    stage = b.getAttribute('data-stage');
+    Array.prototype.forEach.call($('stageChips').children, function (x) { x.classList.toggle('on', x === b); });
+    renderAB();
+  });
+
+  // ------------------------------------------------------------ Tab 4
+  var CAM = DATA.campus.samples, PAGE = 20, shown = PAGE, filters = { track: 'all', city: 'all', kw: '', direct: false };
+
+  function initCampus() {
+    var tracks = DATA.campus.track_labels;
+    $('trackChips').innerHTML = '<button class="chip on" data-track="all">全部赛道</button>' +
+      Object.keys(tracks).map(function (k) {
+        return '<button class="chip" data-track="' + k + '">' + esc(tracks[k]) + '</button>';
+      }).join('');
+    var cities = {};
+    CAM.forEach(function (s) { s.cities.forEach(function (c) { cities[c] = (cities[c] || 0) + 1; }); });
+    var keys = Object.keys(cities).filter(function (c) { return c.indexOf('等 ') !== 0; })
+      .sort(function (a, b) { return cities[b] - cities[a]; });
+    $('citySel').innerHTML = '<option value="all">全部城市</option>' +
+      keys.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '（' + cities[c] + '）</option>'; }).join('');
+    $('campusNote').textContent = CAM.length + ' 条 · 4 赛道各 30';
+    renderCampus();
+  }
+
+  function filtered() {
+    return CAM.filter(function (s) {
+      if (filters.track !== 'all' && s.track !== filters.track) return false;
+      if (filters.city !== 'all' && s.cities.indexOf(filters.city) < 0) return false;
+      if (filters.direct && !s.is_direct) return false;
+      if (filters.kw) {
+        var hay = (s.company + ' ' + s.roles_short + ' ' + s.industry + ' ' + s.major).toLowerCase();
+        if (hay.indexOf(filters.kw.toLowerCase()) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderCampus() {
+    var list = filtered();
+    $('campusCount').textContent = list.length;
+    $('campusHint').textContent = list.length > shown ? '显示前 ' + shown + ' 条' : '已全部显示';
+    $('campusMore').classList.toggle('hide', list.length <= shown);
+    if (!list.length) {
+      $('campusList').innerHTML = '<div class="card"><div class="empty">没有命中的岗位，放宽一点筛选条件试试。</div></div>';
+      return;
+    }
+    $('campusList').innerHTML = list.slice(0, shown).map(function (s) {
+      return '<div class="job">' +
+        '<div class="job-hd"><span class="co">' + esc(s.company) + '</span>' +
+        '<span class="nat">' + esc(s.nature) + '</span>' +
+        '<span class="sc" title="飞书校招库里的匹配分，是我当初筛选时按赛道关键词算的，仅供参考">库内分 ' + s.score + '</span></div>' +
+        '<div class="roles">' + esc(s.roles_short) + '</div>' +
+        '<div class="metaline">' +
+        '<span class="pil b">' + esc(s.track_label) + '</span>' +
+        '<span class="pil">' + esc(s.cities.slice(0, 3).join(' / ')) + '</span>' +
+        '<span class="pil">' + esc(s.edu_label) + '</span>' +
+        (s.is_direct ? '<span class="pil g">官方直投</span>' : '') +
+        (s.is_big ? '<span class="pil">大厂</span>' : '') +
+        '</div>' +
+        '<div class="job-ft"><span class="dl">' + esc(s.deadline) + ' · ' + esc(s.platform) + '</span>' +
+        '<span class="sp"><button class="btn btn-ghost btn-sm" data-send="' + s.id + '">送去体检 →</button></span></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  $('trackChips').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-track]');
+    if (!b) return;
+    filters.track = b.getAttribute('data-track');
+    Array.prototype.forEach.call($('trackChips').children, function (x) { x.classList.toggle('on', x === b); });
+    shown = PAGE; renderCampus();
+  });
+  $('citySel').addEventListener('change', function () { filters.city = $('citySel').value; shown = PAGE; renderCampus(); });
+  $('kwInput').addEventListener('input', debounce(function () { filters.kw = $('kwInput').value; shown = PAGE; renderCampus(); }, 140));
+  $('directChk').addEventListener('change', function () {
+    filters.direct = $('directChk').checked;
+    $('directOnly').classList.toggle('on', filters.direct);
+    shown = PAGE; renderCampus();
+  });
+  $('campusReset').addEventListener('click', function () {
+    filters = { track: 'all', city: 'all', kw: '', direct: false };
+    $('citySel').value = 'all'; $('kwInput').value = ''; $('directChk').checked = false;
+    $('directOnly').classList.remove('on');
+    Array.prototype.forEach.call($('trackChips').children, function (x, i) { x.classList.toggle('on', i === 0); });
+    shown = PAGE; renderCampus();
+  });
+  $('campusMore').addEventListener('click', function () { shown += PAGE; renderCampus(); });
+  $('campusList').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-send]');
+    if (!b) return;
+    var id = b.getAttribute('data-send');
+    var s = CAM.filter(function (x) { return x.id === id; })[0];
+    if (!s) return;
+    $('jdInput').value = s.jd_text;
+    switchTab('1');
+    runJD();
+  });
+
+  // ------------------------------------------------------------ 规则抽屉
+  function openRules() {
+    var rules = RULES.xray.rules;
+    $('drawerTitle').textContent = '18 类高危坑位规则（权重 = 风险分贡献）';
+    $('drawerBody').innerHTML = rules.map(function (r) {
+      return '<div class="rrow"><div class="t"><span class="code">' + r.code + '</span>' + esc(r.label) +
+        '<span class="tag ' + r.severity + '" style="margin-left:auto">' + (r.severity === 'red' ? '高危 ' + r.weight : '留意 ' + r.weight) + '</span></div>' +
+        '<div class="a">' + esc(r.advice || '') + '</div></div>';
+    }).join('') + '<div class="rrow"><div class="t"><span class="code">G01–G10</span>硬门槛（不计入坑位判据）</div>' +
+      '<div class="a">' + RULES.xray.hard_gates.map(function (g) { return esc(g.label); }).join(' · ') + '</div></div>';
+    $('drawerFoot').textContent = '规则是数据不是 if-else：同一张表同时被 Python 与 JS 引擎读取。';
+    $('mask').classList.add('on'); $('drawer').classList.add('on');
+  }
+  $('drawerClose').addEventListener('click', closeDrawer);
+  $('mask').addEventListener('click', closeDrawer);
+  function closeDrawer() { $('mask').classList.remove('on'); $('drawer').classList.remove('on'); }
+
+  // ------------------------------------------------------------ 跨语言自检（浏览器侧）
+  function runSelftest() {
+    var checks = 0, fails = 0;
+    function eq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+    function cmp(got, want) { checks++; if (!eq(got, want)) fails++; }
+    PARITY.xray_cases.forEach(function (c, i) {
+      var want = PARITY.golden.xray[i].expect, got;
+      try { got = Xray.inspect(c.text); } catch (e) { checks++; fails++; return; }
+      cmp(got.verdict, want.verdict); cmp(got.score, want.score);
+      cmp(got.red_weight, want.red_weight); cmp(got.amber_weight, want.amber_weight);
+      cmp(got.gate_weight, want.gate_weight); cmp(got.red_count, want.red_count);
+      cmp(got.hits.map(function (h) { return { code: h.code, spans: h.spans }; }), want.hits);
+      cmp(got.gates.map(function (g) { return { code: g.code, spans: g.spans }; }), want.gates);
+      cmp(got.marks.length, want.marks);
+      cmp(got.positives.map(function (p) { return p.code; }), want.positives);
+      cmp(got.dims.raw, want.dims_raw); cmp(got.dims.pct, want.dims_pct);
+      cmp(got.dims.top, want.dims_top); cmp(got.dims.family.key, want.family);
+      cmp(got.resume.code, want.resume); cmp(got.summary, want.summary);
+      cmp(got.openings.map(function (o) { return o.tag; }), want.openings);
+      cmp(got.opening_scores, want.opening_scores);
+    });
+    PARITY.smell_cases.forEach(function (c, i) {
+      var want = PARITY.golden.smell[i].expect, got;
+      try { got = Smell.diagnose(c.text, c.jd); } catch (e) { checks++; fails++; return; }
+      cmp(got.score, want.score); cmp(got.raw_score, want.raw_score); cmp(got.boost, want.boost);
+      cmp(got.level, want.level); cmp(got.parts, want.parts); cmp(got.chars, want.chars);
+      cmp(got.hits.map(function (h) { return { part: h.part, term: h.term, penalty: h.penalty, spans: h.spans }; }), want.hits);
+      cmp(got.rewrite.text, want.rewrite_text); cmp(got.rewrite.skeleton, want.rewrite_skeleton);
+      cmp(got.rewrite.facts, want.facts);
+    });
+    return { checks: checks, fails: fails };
+  }
+
+  // ------------------------------------------------------------ 初始化
+  buildPresetChips();
+  buildSmellChips();
+  renderSmellLegend();
+  initCampus();
+  renderFunnel();
+
+  // 首屏：默认展开第一个案例，让页面一打开就有东西看
+  $('jdInput').value = presets[1].text;   // 默认给红灯案例，先证明它真的能抓坑
+  runJD();
+  $('smellInput').value = SMELL_PRESETS[0].text;
+  $('smellJd').value = SMELL_PRESETS[0].jd || '';
+  runSmell();
+
+  $('s1').textContent = DATA.funnel.meta.n;
+  $('s3').textContent = pct(REPORT.jd.main.recall, 0);
+  $('s4').textContent = pct(REPORT.jd.main.fp_rate, 0);
+  $('ftReport').textContent = REPORT.generated_at;
+
+  try {
+    var st = runSelftest();
+    var badge = $('parityBadge');
+    badge.innerHTML = '<span class="dot"></span>' + (st.fails ? '自检 FAIL ' : '跨语言自检 ') +
+      (st.checks - st.fails) + '/' + st.checks;
+    badge.classList.toggle('fail', st.fails > 0);
+    badge.title = '浏览器 JS 引擎 vs Python 黄金轨迹：' + st.checks + ' 项字段比对';
+    $('ftParity').textContent = (st.fails ? 'FAIL ' : 'PASS ') + (st.checks - st.fails) + '/' + st.checks;
+  } catch (err) {
+    var b2 = $('parityBadge');
+    if (b2) { b2.textContent = '自检异常'; b2.classList.add('fail'); }
+    console.error(err);
+  }
+}());
+</script>
+</body>
+</html>

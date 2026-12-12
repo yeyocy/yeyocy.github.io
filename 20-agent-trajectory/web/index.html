@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent 轨迹评测 · 多轮失败模式归因</title>
+<style>
+  :root{--bg:#0b0f14;--panel:#141a22;--panel2:#1a222c;--line:#28323f;
+    --tx:#e8eef6;--dim:#8b9aab;--faint:#5f6f80;
+    --ok:#3fb950;--warn:#d29922;--bad:#f85149;--blue:#58a6ff;--purple:#a371f7;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);
+    font:14px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{padding:28px 26px 20px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#0f1620,#0b0f14)}
+  h1{margin:0;font-size:20px}
+  h1 span{font-weight:400;color:var(--dim);font-size:13px;margin-left:10px}
+  .sub{color:var(--dim);font-size:12.5px;margin:8px 0 0;max-width:880px}
+  main{max-width:1160px;margin:0 auto;padding:20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:16px 18px;margin-bottom:16px}
+  .card h2{margin:0 0 12px;font-size:13px;color:var(--dim);letter-spacing:.6px}
+  .stats{display:flex;gap:30px;flex-wrap:wrap}
+  .stats div{font-size:11.5px;color:var(--dim)}
+  .stats b{display:block;font-size:26px;color:var(--tx);line-height:1.2}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--faint);font-weight:600;font-size:11px;letter-spacing:.5px}
+  td.num{font-family:var(--mono);text-align:right}
+  code{font-family:var(--mono);color:var(--blue);font-size:11.5px}
+  .traj{border:1px solid var(--line);border-radius:9px;margin:10px 0;overflow:hidden}
+  .traj .hd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;
+    padding:9px 13px;background:var(--panel2);border-bottom:1px solid var(--line)}
+  .traj .id{font-family:var(--mono);font-weight:700;color:var(--blue)}
+  .traj .goal{color:var(--dim);font-size:12.5px;flex:1}
+  .badge{font-size:10.5px;padding:1px 8px;border-radius:9px;font-weight:600}
+  .b-ok{background:rgba(63,185,80,.15);color:var(--ok)}
+  .b-bad{background:rgba(248,81,73,.15);color:var(--bad)}
+  .turn{display:flex;gap:9px;padding:7px 13px;border-bottom:1px solid #1e2630;font-size:12.5px}
+  .turn:last-child{border-bottom:0}
+  .role{font-family:var(--mono);font-size:10.5px;width:44px;flex-shrink:0;
+    color:var(--faint);padding-top:1px}
+  .role.user{color:var(--blue)}.role.agent{color:var(--purple)}.role.tool{color:var(--warn)}
+  .turn.flagged{background:rgba(248,81,73,.06)}
+  .turn .tx{flex:1;color:#c9d1d9}
+  .hit{font-size:11px;color:#ffa198;font-family:var(--mono);margin-top:3px}
+  .note{color:var(--faint);font-size:12px;line-height:1.85;margin:10px 0 0}
+  .note b{color:#b9c8d8}
+  .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .tabs button{background:#1a222c;border:1px solid var(--line);color:var(--dim);
+    font:inherit;font-size:12.5px;padding:5px 13px;border-radius:7px;cursor:pointer}
+  .tabs button.on{background:rgba(88,166,255,.14);border-color:var(--blue);color:#9ecbff}
+</style>
+</head>
+<body>
+<header>
+  <h1>Agent 轨迹评测 <span>多轮对话的尸体解剖：7 类失败模式，定位到第几轮</span></h1>
+  <p class="sub" id="sub"></p>
+</header>
+<main>
+  <div class="card">
+    <h2>检测器指标</h2>
+    <div class="stats" id="stats"></div>
+    <p class="note">
+      <b>为什么不用准确率：</b>评测检测器跟评测模型不是一回事。工程上真正关心三件事——
+      <b>真的失败有没有漏</b>（召回）、<b>报出来的是不是真的</b>（精确率）、
+      <b>轮次定位对不对</b>（说错轮次工程师得重查一遍）。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>7 类失败模式 · 逐类召回</h2>
+    <table>
+      <thead><tr><th>失败模式</th><th>含义</th><th class="num">TP</th>
+        <th class="num">FP</th><th class="num">FN</th><th class="num">召回</th></tr></thead>
+      <tbody id="types"></tbody>
+    </table>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+
+  <div class="card">
+    <h2>已知边界（决定它能不能上线上）</h2>
+    <p class="note" style="margin-top:0">
+      1. <b>只有 12 条样本</b>，够验证逻辑，不够算稳定指标。真实上线要几百条。<br>
+      2. <b>规则式检测有天花板</b>。目标漂移那类本质需要语义理解，规则只能做到 50% 召回——
+      用户目标「推荐国产笔记本」，Agent 说「推荐联想小新」是在完成任务，却被误判为漂移。<br>
+      3. <b>正确做法是两层</b>：规则初筛 → LLM 复核「这段对话是否仍在服务最初的目标」。<br>
+      4. <b>对改写不鲁棒</b>。换个说法，2-gram 相似度就抓不到循环了。<br>
+      5. <b>不判断答得对不对</b>，只判断多轮交互有没有崩。内容正确性在另外两个项目里。
+    </p>
+  </div>
+</main>
+<script src="data.js"></script>
+<script>
+const D = window.DATA;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S = D.summary;
+
+document.getElementById('sub').textContent =
+  `${S.trajectories} 条多轮轨迹，每条注入已知失败类型，用规则检测器自动归因。`;
+
+document.getElementById('stats').innerHTML = `
+  <div><b>${(S.precision*100).toFixed(1)}%</b>精确率</div>
+  <div><b>${(S.recall*100).toFixed(1)}%</b>召回</div>
+  <div><b>${S.f1.toFixed(3)}</b>F1</div>
+  <div><b>${S.clean_trajectories}</b>干净样本</div>
+  <div><b class="${S.clean_false_alarm ? 'some' : ''}">${S.clean_false_alarm}</b>干净样本误报</div>`;
+
+const TYPE_DESC = {
+  F1_GOAL_DRIFT: '多轮后偏离用户目标',
+  F2_CONTEXT_LOSS: '用户给的约束被忽略',
+  F3_REPEAT_ASK: '已给过的信息被重问',
+  F4_TOOL_MISUSE: '调了不该调的工具',
+  F5_LOOP: '连续两轮回复近似，没推进',
+  F6_CONTRADICT: '前后给出冲突信息',
+  F7_NO_CLOSURE: '该结束了还在追问',
+};
+
+document.getElementById('types').innerHTML = S.per_type.map(t => {
+  const rc = t.recall >= 1 ? 'good' : t.recall >= 0.5 ? 'mid' : 'bad';
+  const col = t.recall >= 1 ? 'var(--ok)' : t.recall >= 0.5 ? 'var(--warn)' : 'var(--bad)';
+  return `<tr>
+    <td><code>${t.code}</code> <b>${esc(t.name)}</b></td>
+    <td style="color:#8b9aab">${TYPE_DESC[t.code] || ''}</td>
+    <td class="num">${t.tp}</td><td class="num" style="color:var(--bad)">${t.fp}</td>
+    <td class="num" style="color:var(--warn)">${t.fn}</td>
+    <td class="num" style="color:${col}"><b>${(t.recall*100).toFixed(0)}%</b></td>
+  </tr>`;
+}).join('');
+
+let cur = 'all';
+const TABS = [['all','全部'],['diff','仅看有差异'],['clean','干净样本']];
+
+function render(mode) {
+  cur = mode;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  let rows = D.rows;
+  if (mode === 'diff') rows = rows.filter(r => r.fp.length || r.fn.length);
+  if (mode === 'clean') rows = rows.filter(r => !r.expected.length);
+
+  document.getElementById('list').innerHTML = rows.map(r => {
+    const bad = r.fp.length || r.fn.length;
+    const flagged = new Set(r.failures.map(f => f.turn));
+    const turns = (D.turns[r.id] || []).map((t, i) => {
+      const hits = r.failures.filter(f => f.turn === i);
+      return `<div class="turn ${flagged.has(i) ? 'flagged' : ''}">
+        <span class="role ${t.role}">${t.role}</span>
+        <div class="tx">${esc(t.content)}
+          ${hits.map(h => `<div class="hit">→ ${h.type} 轮${h.turn}：${esc(h.evidence)}</div>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+
+    return `<div class="traj">
+      <div class="hd">
+        <span class="id">${r.id}</span>
+        <span class="goal">目标：${esc(r.goal || '')}</span>
+        <span class="badge ${bad ? 'b-bad' : 'b-ok'}">${bad ? '检测有差异' : '一致'}</span>
+        ${r.expected.length ? `<span class="badge b-bad">期望 ${r.expected.map(x=>x.split('_')[1]).join(',')}</span>` : ''}
+        ${r.actual.length ? `<span class="badge b-ok">检出 ${r.actual.map(x=>x.split('_')[1]).join(',')}</span>` : ''}
+      </div>
+      ${turns}
+    </div>`;
+  }).join('') || '<div class="card"><p class="note">没有符合条件的样本。</p></div>';
+}
+
+document.getElementById('tabs').innerHTML = TABS.map(([m, l]) =>
+  `<button data-m="${m}" onclick="render('${m}')">${l}</button>`).join('');
+render('all');
+</script>
+</body>
+</html>

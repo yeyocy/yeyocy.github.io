@@ -1,0 +1,1455 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HookLab · 黄金 3 秒实验室｜逐秒留存诊断 & A/B 开篇改装 & AIGC 分镜导出</title>
+<meta name="description" content="把一条短视频脚本拆成 4 个时间窗，逐秒推演 0–30s 留存曲线，定位流失断崖，一键做 4 种开篇 A/B 改装并导出可灵/即梦分镜 Prompt。纯静态零后端，双击即开。">
+<style>
+  :root{
+    --bg:#f5f5f7; --card:#ffffff; --ink:#1d1d1f; --ink2:#3a3a3c;
+    --dim:#6e6e73; --faint:#8a8a8f; --line:#e6e6eb; --line2:#f1f1f5;
+    --brand:#0066cc; --brand-h:#0077ed; --brand-soft:#eef5ff; --brand-line:#cfe3ff;
+    --red:#d70015; --red-soft:#fff2f3; --red-line:#ffd5da;
+    --green:#1d7a3f; --green-soft:#f0faf4; --green-line:#c8ecd6;
+    --amber:#b08420; --amber-deep:#8a6412; --amber-soft:#fffaee; --amber-line:#f0e0b8;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+    --maxw:1320px;
+    --sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+    --sh2:0 8px 24px rgba(16,24,40,.08),0 2px 6px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:70px}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 26px}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{color:var(--brand-h)}
+  button{font-family:inherit}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .hide{display:none !important}
+  /* 所有参与 flex 排版的卡片/标签一律不许被压缩变形 */
+  .brand,.badge,.anchors>a,.chip,.btn,.stat,.kpi,.card,.strategy,.assert,.verdict,
+  .vscore,.win,.cliff,.badcase,.legend>span,.tag,.pill,.shotrow>div,.kpirow>div,
+  .row>*,.card-hd>*,.promptbox-hd>*,.win-hd>*,.cliff-hd>*,.strategy-hd>*,
+  .badcase-hd>*,.sec-hd>*,.anchors>*,.shotrow>*{flex-shrink:0}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky;top:0;z-index:60;background:rgba(245,245,247,.84);
+    backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;gap:16px;height:58px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+    background:linear-gradient(150deg,#0a74e6,#004b96);color:#fff;font-weight:800;font-size:13px;
+    box-shadow:0 3px 10px rgba(0,102,204,.3);letter-spacing:.2px;
+  }
+  .brand h1{font-size:14.5px;margin:0;font-weight:650;letter-spacing:-.2px;white-space:nowrap}
+  .brand p{margin:0;font-size:10.5px;color:var(--faint);white-space:nowrap}
+  .anchors{display:flex;gap:2px;margin-left:auto;background:#ececf1;padding:3px;border-radius:10px}
+  .anchors a{
+    font-size:12.5px;font-weight:600;color:var(--ink2);padding:6px 12px;border-radius:8px;
+    white-space:nowrap;transition:all .14s;display:flex;align-items:center;gap:6px;
+  }
+  .anchors a b{font-family:var(--mono);font-size:10px;color:var(--faint);font-weight:700}
+  .anchors a:hover{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .anchors a.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .anchors a.on b{color:var(--brand)}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+    padding:5px 11px;border-radius:999px;background:var(--green-soft);border:1px solid var(--green-line);
+    color:var(--green);white-space:nowrap;cursor:pointer;
+  }
+  .badge.wait{background:#f4f4f7;border-color:var(--line);color:var(--dim)}
+  .badge.fail{background:var(--red-soft);border-color:var(--red-line);color:var(--red)}
+  .dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+
+  /* ---------- hero ---------- */
+  header.hero{padding:42px 0 22px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:650;color:var(--amber-deep);
+    background:var(--amber-soft);border:1px solid var(--amber-line);padding:4px 12px;border-radius:999px;
+    margin-bottom:15px;
+  }
+  h2.hero{font-size:clamp(27px,3.1vw,37px);line-height:1.2;margin:0 0 12px;letter-spacing:-1.1px;font-weight:700;max-width:960px}
+  h2.hero em{font-style:normal;color:var(--brand)}
+  h2.hero i{font-style:normal;color:var(--red)}
+  .lede{font-size:15px;color:var(--ink2);max-width:900px;margin:0 0 20px}
+  .lede b{color:var(--ink);font-weight:650}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 16px}
+  .stat .k{font-size:11.5px;color:var(--dim);margin-bottom:5px;display:flex;align-items:center;gap:5px}
+  .stat .v{font-size:25px;font-weight:700;letter-spacing:-1px;line-height:1.1;font-family:var(--mono)}
+  .stat .v small{font-size:12px;font-weight:600;letter-spacing:0;margin-left:2px;color:var(--dim)}
+  .stat .s{font-size:11px;color:var(--faint);margin-top:4px}
+  .stat.r .v{color:var(--red)} .stat.g .v{color:var(--green)} .stat.b .v{color:var(--brand)} .stat.a .v{color:var(--amber-deep)}
+
+  /* ---------- layout ---------- */
+  main{padding:8px 0 30px}
+  .panel{padding:26px 0 10px;border-top:1px solid var(--line);margin-top:14px}
+  .panel:first-of-type{border-top:0;margin-top:0}
+  .split{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:16px;align-items:start}
+  .split2{display:grid;grid-template-columns:minmax(0,352px) minmax(0,1fr);gap:16px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+  .card+.card{margin-top:14px}
+  .card-hd{display:flex;align-items:center;gap:9px;padding:12px 15px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+  .card-hd .t{font-size:13.5px;font-weight:650}
+  .card-hd .s{font-size:11.5px;color:var(--faint)}
+  .card-hd .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .card-bd{padding:15px}
+  .sec-hd{display:flex;align-items:flex-end;gap:14px;margin:0 0 16px;flex-wrap:wrap}
+  .sec-hd .t{font-size:20px;font-weight:700;letter-spacing:-.4px;margin:0}
+  .sec-hd .n{font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;background:var(--brand);padding:2px 7px;border-radius:5px;margin-right:8px;vertical-align:middle}
+  .sec-hd .d{font-size:13px;color:var(--dim);margin:0;max-width:760px}
+  .sec-hd .sp{margin-left:auto;font-size:12px;color:var(--faint)}
+
+  /* ---------- controls ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    font-size:11.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+    background:#fff;color:var(--ink2);cursor:pointer;transition:all .13s;line-height:1.5;
+  }
+  .chip:hover{border-color:var(--brand-line);color:var(--brand);background:var(--brand-soft)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .chip.on:hover{background:var(--brand-h);color:#fff}
+  .chip.warm{border-color:var(--amber-line);background:var(--amber-soft);color:var(--amber-deep)}
+  .chip.warm:hover{background:#fff6e0}
+  .chip.warm.on{background:var(--amber);border-color:var(--amber);color:#fff}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;
+    padding:8px 14px;border-radius:9px;border:1px solid transparent;cursor:pointer;transition:all .14s;white-space:nowrap;
+  }
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-primary:hover{background:var(--brand-h)}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink2)}
+  .btn-ghost:hover{border-color:var(--brand-line);color:var(--brand);background:var(--brand-soft)}
+  .btn-sm{padding:5px 10px;font-size:11.5px;border-radius:8px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  textarea{
+    width:100%;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:11px 12px;
+    font-size:13.5px;line-height:1.75;font-family:inherit;color:var(--ink);background:#fcfcfd;outline:none;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  textarea:focus{border-color:var(--brand-line);box-shadow:0 0 0 3px rgba(0,102,204,.07);background:#fff}
+  textarea.script{min-height:286px;font-size:13px}
+  .lbl{font-size:12px;font-weight:600;color:var(--ink2);margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+  .lbl em{font-style:normal;font-weight:400;font-size:11px;color:var(--faint)}
+  .note{font-size:11.5px;color:var(--faint);line-height:1.6;margin-top:8px}
+  .note b{color:var(--dim);font-weight:600}
+
+  /* ---------- verdict ---------- */
+  .verdict{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:15px 17px;border-radius:13px;border:1px solid}
+  .verdict.high{background:var(--green-soft);border-color:var(--green-line)}
+  .verdict.low{background:var(--red-soft);border-color:var(--red-line)}
+  .vlight{width:4px;height:44px;border-radius:2px;background:currentColor}
+  .verdict.high .vlight{color:var(--green)} .verdict.low .vlight{color:var(--red)}
+  .vtag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .verdict.high .vtag{color:var(--green)} .verdict.low .vtag{color:var(--red)}
+  .vhead{font-size:15.5px;font-weight:700;letter-spacing:-.2px;margin:1px 0 3px}
+  .vbody{font-size:12.5px;color:var(--ink2);line-height:1.6}
+  .vscore{text-align:right}
+  .vscore .n{font-family:var(--mono);font-size:29px;font-weight:700;letter-spacing:-1.5px;line-height:1}
+  .vscore .l{font-size:10.5px;color:var(--faint);margin-top:3px}
+  .verdict.high .vscore .n{color:var(--green)} .verdict.low .vscore .n{color:var(--red)}
+
+  /* ---------- kpi ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .kpi{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fff}
+  .kpi .k{font-size:11px;color:var(--dim);margin-bottom:3px;white-space:nowrap}
+  .kpi .v{font-size:23px;font-weight:700;font-family:var(--mono);letter-spacing:-1px;line-height:1.1}
+  .kpi .d{font-size:10.5px;color:var(--faint);margin-top:3px;font-family:var(--mono)}
+  .kpi.up .v{color:var(--green)} .kpi.dn .v{color:var(--red)} .kpi.n .v{color:var(--ink)}
+  .kpi.hl{background:var(--brand-soft);border-color:var(--brand-line)}
+  .kpi.hl .v{color:var(--brand)}
+
+  /* ---------- chart ---------- */
+  .chartwrap{position:relative}
+  #chart,#chart2{display:block;width:100%;height:auto}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--dim);margin-bottom:6px}
+  .legend i{display:inline-block;width:16px;height:0;border-top-width:2px;border-top-style:solid;margin-right:6px;vertical-align:middle}
+  .legend i.dash{border-top-style:dashed}
+  .legend i.box{height:9px;border:0;border-radius:3px;width:12px}
+  .tip{
+    position:absolute;pointer-events:none;z-index:5;background:rgba(29,29,31,.94);color:#fff;
+    border-radius:9px;padding:9px 11px;font-size:11.5px;line-height:1.65;min-width:150px;
+    box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transition:opacity .1s;white-space:nowrap;
+  }
+  .tip.on{opacity:1}
+  .tip b{font-family:var(--mono);font-size:12.5px}
+  .tip .r{color:#ff9a9a}
+  .tip .g{color:#8ce0a8}
+  .tip .m{color:#9cc7ff}
+
+  /* ---------- windows ---------- */
+  .win{border:1px solid var(--line2);border-radius:11px;padding:11px 13px;margin-bottom:8px;background:#fff}
+  .win.bad{border-left:3px solid var(--red)}
+  .win.ok{border-left:3px solid var(--green)}
+  .win-hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .win-hd .t{font-size:12.5px;font-weight:650}
+  .win-hd .tm{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+  .win-hd .sp{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+  .win-tx{font-size:12px;color:var(--ink2);line-height:1.66;margin:6px 0;padding:6px 9px;background:#fafafc;border-radius:6px;
+          max-height:74px;overflow:hidden;word-break:break-word}
+  .win-tags{display:flex;flex-wrap:wrap;gap:5px}
+  .tag{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;white-space:nowrap}
+  .tag.neg{background:var(--red-soft);color:var(--red);border:1px solid var(--red-line)}
+  .tag.pos{background:var(--green-soft);color:var(--green);border:1px solid var(--green-line)}
+  .tag.neu{background:#f4f4f7;color:var(--dim);border:1px solid var(--line)}
+  .tag.warm{background:var(--amber-soft);color:var(--amber-deep);border:1px solid var(--amber-line)}
+  .tag.brand{background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand-line)}
+  .win-goal{font-size:11px;color:var(--faint);margin-top:5px;line-height:1.55}
+
+  /* ---------- cliffs ---------- */
+  .cliff{border:1px solid var(--line2);border-radius:11px;padding:11px 13px;margin-bottom:8px;background:#fff;border-left:3px solid var(--red)}
+  .cliff-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .cliff-hd .t{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--red)}
+  .cliff-hd .c{font-family:var(--mono);font-size:10.5px;background:#f4f4f7;color:var(--faint);padding:1px 5px;border-radius:4px}
+  .cliff-hd .n{font-size:12.5px;font-weight:650}
+  .cliff-hd .p{margin-left:auto;font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--red)}
+  .cliff-why{font-size:11.5px;color:var(--ink2);margin:6px 0 0;line-height:1.6}
+  .cliff-fix{font-size:11.5px;color:var(--ink2);margin:5px 0 0;line-height:1.6}
+  .cliff-fix b{color:var(--brand);font-weight:650}
+
+  /* ---------- strategies ---------- */
+  .strategy{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;background:#fff;cursor:pointer;transition:all .14s}
+  .strategy:hover{border-color:var(--brand-line);box-shadow:var(--sh2)}
+  .strategy.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 1px var(--brand) inset}
+  .strategy-hd{display:flex;align-items:center;gap:7px}
+  .strategy-hd .k{font-family:var(--mono);font-size:10px;font-weight:700;color:#fff;background:var(--brand);width:17px;height:17px;border-radius:5px;display:grid;place-items:center}
+  .strategy-hd .t{font-size:12.5px;font-weight:650}
+  .strategy-hd .d{margin-left:auto;font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--green)}
+  .strategy-hd .d.neg{color:var(--red)}
+  .strategy-tag{font-size:11px;color:var(--dim);margin:4px 0 0;line-height:1.55}
+  .strategy-hook{font-size:11.5px;color:var(--ink2);margin:6px 0 0;padding:5px 8px;background:#fafafc;border-radius:6px;line-height:1.6;border-left:2px solid var(--brand-line)}
+  .strategy.on .strategy-hook{background:#fff}
+
+  /* ---------- storyboard ---------- */
+  .board{display:grid;grid-template-columns:1fr;gap:8px}
+  .shotrow{display:grid;grid-template-columns:42px 84px 104px minmax(0,1fr) minmax(0,1.25fr) 116px;gap:9px;align-items:start;
+           border:1px solid var(--line2);border-radius:11px;padding:10px 12px;background:#fff}
+  .shotrow.hd{background:#fafafc;font-size:10.5px;color:var(--faint);font-weight:600;letter-spacing:.03em;padding:7px 12px}
+  .shotrow>div{font-size:11.5px;line-height:1.6;color:var(--ink2);word-break:break-word}
+  .shotrow .idx{font-family:var(--mono);font-weight:700;color:var(--brand);font-size:12px}
+  .shotrow .tm{font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+  .shotrow .sz b{font-size:12px;color:var(--ink);font-weight:650}
+  .shotrow .sz span{display:block;font-size:10.5px;color:var(--faint)}
+  .shotrow .line{color:var(--ink2)}
+  .shotrow .sfx{font-size:11px;color:var(--faint)}
+  .promptbox{margin-top:10px;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  .promptbox-hd{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#fafafc;border-bottom:1px solid var(--line2)}
+  .promptbox-hd .t{font-size:12px;font-weight:650}
+  .promptbox-hd .sp{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .promptbox pre{
+    margin:0;padding:12px 13px;font-family:var(--mono);font-size:11.5px;line-height:1.75;color:var(--ink2);
+    white-space:pre-wrap;word-break:break-word;max-height:236px;overflow:auto;background:#fff;
+  }
+  .copied{background:var(--green) !important;border-color:var(--green) !important;color:#fff !important}
+
+  /* ---------- eval ---------- */
+  .asserts{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:14px}
+  .assert{border:1px solid var(--line);border-radius:13px;padding:13px 15px;background:#fff}
+  .assert .k{font-size:11.5px;color:var(--dim);margin-bottom:4px}
+  .assert .v{font-size:27px;font-weight:700;font-family:var(--mono);letter-spacing:-1.2px;line-height:1.1}
+  .assert .t{font-size:11px;color:var(--faint);margin-top:3px}
+  .assert.pass{border-left:3px solid var(--green)} .assert.pass .v{color:var(--green)}
+  .assert.fail{border-left:3px solid var(--red)} .assert.fail .v{color:var(--red)}
+  .assert.info{border-left:3px solid var(--brand)} .assert.info .v{color:var(--brand)}
+  .assert.hold{border-left:3px solid var(--amber)} .assert.hold .v{color:var(--amber-deep)}
+  .tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+  .tbl th{text-align:left;font-size:10.5px;color:var(--faint);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .tbl td{padding:6px 8px;border-bottom:1px solid var(--line2);color:var(--ink2);vertical-align:top}
+  .tbl tr:hover td{background:#fafafc}
+  .tbl .ok{color:var(--green);font-weight:700}
+  .tbl .bad{color:var(--red);font-weight:700}
+  .tbl .mono{font-family:var(--mono)}
+  .scroll{max-height:340px;overflow:auto;border:1px solid var(--line2);border-radius:11px}
+  .badcase{border:1px solid var(--line2);border-radius:11px;padding:11px 13px;margin-bottom:8px;background:#fff;border-left:3px solid var(--red)}
+  .badcase-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badcase-hd .id{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--faint);background:#f4f4f7;padding:1px 5px;border-radius:4px}
+  .badcase-hd .t{font-size:12.5px;font-weight:650}
+  .badcase-hd .dir{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--red)}
+  .badcase .why{font-size:11.5px;color:var(--ink2);line-height:1.65;margin:6px 0 0}
+  .badcase .tx{font-size:11px;color:var(--faint);line-height:1.6;margin:5px 0 0;max-height:52px;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+  .limits{list-style:none;margin:0;padding:0}
+  .limits li{font-size:12px;color:var(--ink2);padding-left:16px;position:relative;margin-bottom:7px;line-height:1.65}
+  .limits li::before{content:"";position:absolute;left:3px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--amber)}
+  .formula{font-family:var(--mono);font-size:11.5px;line-height:1.85;color:var(--ink2);background:#fafafc;border:1px solid var(--line2);border-radius:9px;padding:11px 12px;white-space:pre-wrap}
+  details summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--brand);outline:none}
+  details summary:hover{color:var(--brand-h)}
+  .empty{padding:26px 14px;text-align:center;font-size:12px;color:var(--faint)}
+  .seg{font-size:12.5px;line-height:2;white-space:pre-wrap;word-break:break-word;background:#fcfcfd;border:1px solid var(--line2);border-radius:11px;padding:12px 13px;max-height:200px;overflow:auto}
+  .seg mark{margin:0;padding:1px 1px;border-radius:3px;background:transparent;font-weight:600;color:inherit}
+  .seg mark.m-neg{color:var(--red);background:var(--red-soft);border-bottom:2px solid var(--red-line)}
+  .seg mark.m-pos{color:var(--green);background:var(--green-soft);border-bottom:2px solid var(--green-line)}
+
+  footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:11.5px;color:var(--faint);margin-top:16px}
+  footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  footer b{color:var(--ink2);font-weight:600}
+
+  @media (max-width:1180px){
+    .split,.split2{grid-template-columns:1fr}
+    .asserts{grid-template-columns:1fr}
+  }
+  @media (max-width:1080px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .shotrow{grid-template-columns:34px 76px 96px minmax(0,1fr) minmax(0,1.1fr)}
+    .shotrow .sfx{display:none}
+  }
+  @media (max-width:760px){
+    nav .wrap{height:auto;padding:8px 16px;flex-wrap:wrap;gap:8px}
+    .anchors{width:100%;overflow:auto;margin-left:0}
+    .wrap{padding:0 16px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark">HL</div>
+      <div>
+        <h1>HookLab · 黄金 3 秒实验室</h1>
+        <p>逐秒留存诊断 · A/B 开篇改装 · AIGC 分镜导出</p>
+      </div>
+    </div>
+    <div class="anchors">
+      <a href="#m1" data-nav="m1" class="on"><b>01</b>X 光片</a>
+      <a href="#m2" data-nav="m2"><b>02</b>A/B 改装</a>
+      <a href="#m3" data-nav="m3"><b>03</b>分镜导出</a>
+      <a href="#m4" data-nav="m4"><b>04</b>评测区</a>
+    </div>
+    <span class="badge wait" id="parityBadge" title="Python 与 JS 两个引擎在同一批用例上逐字段比对">
+      <i class="dot"></i><span id="parityText">跨语言自检中…</span>
+    </span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">多模态内容增长 · 短剧 / 漫剧 / 数码 / 种草通用</div>
+    <h2 class="hero">90% 的流量生死在前 3 秒。把「开头不够抓人」<em>变成一条可以逐秒对账的曲线</em>，把「靠感觉改」<i>变成四种结构手术 + 一张分镜表</i>。</h2>
+    <p class="lede">
+      粘贴一条脚本，工具会把它拆成 <b>4 个时间窗</b>、按 <b>6 类流失信号 / 6 类留存钩子</b> 打分，
+      在 <b>0–30s 逐秒留存曲线</b> 上标出流失断崖；再一键生成 <b>4 种开篇改装</b>（倒叙高潮 / 反常识提问 / 数字痛点 / 身份反差），
+      同屏对比双曲线并算清 <b>10 万曝光下的有效 VV 与分账增量</b>；最后编译成 <b>4–6 镜 AIGC 分镜</b> 与可灵 / 即梦 / Sora 可用的中英双语 Prompt。
+      纯静态零后端，<b>双击 index.html 就能跑</b>。
+    </p>
+    <div class="stats">
+      <div class="stat b">
+        <div class="k">评测集规模</div>
+        <div class="v" id="statN">60<small>+12</small></div>
+        <div class="s">主集 + 独立 Holdout</div>
+      </div>
+      <div class="stat g">
+        <div class="k">主集分类准确率</div>
+        <div class="v" id="statAcc">—</div>
+        <div class="s">5 垂类 · 30 高 / 30 低</div>
+      </div>
+      <div class="stat a">
+        <div class="k">3s 留存排序 ρ</div>
+        <div class="v" id="statSp">—</div>
+        <div class="s">Spearman（人工预估对照）</div>
+      </div>
+      <div class="stat r">
+        <div class="k">断崖归因召回</div>
+        <div class="v" id="statCliff">—</div>
+        <div class="s">低留存稿标注 vs 引擎定位</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= 模块 1 ================= -->
+  <section class="panel" id="m1">
+    <div class="sec-hd">
+      <h3 class="t"><span class="n">01</span>脚本拆镜与逐秒留存 X 光片</h3>
+      <p class="d">6 个高反差预设 + 自由粘贴 × 4 大平台基准。左改右变，曲线、断崖、归因一起更新。</p>
+      <span class="sp" id="m1Meta">—</span>
+    </div>
+
+    <div class="split">
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">目标平台基准</span>
+            <span class="s">切换只改基准曲线，不改特征权重</span>
+          </div>
+          <div class="card-bd">
+            <div class="chips" id="platformChips"></div>
+            <div class="note" id="platformNote">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">高反差预设</span>
+            <span class="s">4 正 / 2 反</span>
+          </div>
+          <div class="card-bd">
+            <div class="chips" id="presetChips"></div>
+            <div class="note" id="presetNote">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">脚本文本</span>
+            <span class="s">换行 = 新的一拍</span>
+            <span class="sp"><span class="num" id="charCount">0 字</span></span>
+          </div>
+          <div class="card-bd">
+            <textarea class="script" id="scriptInput" spellcheck="false" placeholder="把一条短视频 / 短剧 / 口播脚本粘进来……"></textarea>
+            <div class="row" style="margin-top:9px">
+              <button class="btn btn-ghost btn-sm" id="btnClear">清空</button>
+              <button class="btn btn-ghost btn-sm" id="btnSample">换成反面教材</button>
+              <span class="note" style="margin:0">输入即算，无按钮等待</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-bd" style="padding:13px">
+            <div class="verdict high" id="verdictBox">
+              <div class="vlight"></div>
+              <div>
+                <div class="vtag" id="vTag">—</div>
+                <div class="vhead" id="vHead">等待输入</div>
+                <div class="vbody" id="vBody">—</div>
+              </div>
+              <div class="vscore">
+                <div class="n" id="vScore">—</div>
+                <div class="l">综合留存分</div>
+              </div>
+            </div>
+            <div class="kpis" style="margin-top:11px">
+              <div class="kpi n"><div class="k">3s 留存</div><div class="v" id="k3">—</div><div class="d" id="k3d">—</div></div>
+              <div class="kpi n"><div class="k">8s 留存</div><div class="v" id="k8">—</div><div class="d">冲突升级窗</div></div>
+              <div class="kpi n"><div class="k">15s 留存</div><div class="v" id="k15">—</div><div class="d">悬念留钩窗</div></div>
+              <div class="kpi n"><div class="k">30s 完播</div><div class="v" id="k30">—</div><div class="d">情绪高潮窗</div></div>
+              <div class="kpi hl"><div class="k">钩子分</div><div class="v" id="kHook">—</div><div class="d" id="kHookD">—</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">0–30s 逐秒留存曲线</span>
+            <span class="s">实线 = 脚本预测，虚线 = 平台大盘均值，红点 = 流失断崖</span>
+            <span class="sp"><span class="num" id="chartHint">—</span></span>
+          </div>
+          <div class="card-bd">
+            <div class="legend">
+              <span><i style="border-color:#0066cc"></i>当前脚本</span>
+              <span><i class="dash" style="border-color:#9aa0aa"></i>平台均值基准</span>
+              <span><i class="box" style="background:#d70015"></i>流失断崖</span>
+              <span><i class="box" style="background:#ffe9c9"></i>黄金 3 秒</span>
+            </div>
+            <div class="chartwrap" id="chartWrap">
+              <svg id="chart" viewBox="0 0 940 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="0 到 30 秒逐秒留存曲线"></svg>
+              <div class="tip" id="chartTip"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">四段黄金时间窗拆镜</span>
+            <span class="s">命中标签 = 该窗内的特征证据</span>
+          </div>
+          <div class="card-bd" style="padding:12px 14px">
+            <div id="winList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">流失断崖定位</span>
+            <span class="s">第几秒、掉了多少 pp、因为什么</span>
+          </div>
+          <div class="card-bd" style="padding:12px 14px">
+            <div id="cliffList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">原始脚本染色</span>
+            <span class="s">红 = 流失信号原文，绿 = 留存钩子原文</span>
+          </div>
+          <div class="card-bd">
+            <div class="seg" id="segBox"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 模块 2 ================= -->
+  <section class="panel" id="m2">
+    <div class="sec-hd">
+      <h3 class="t"><span class="n">02</span>A/B 开篇钩子改装台</h3>
+      <p class="d">四种结构手术，只动开场不动正文——这样「涨了多少」才归因得清楚。</p>
+      <span class="sp" id="m2Meta">—</span>
+    </div>
+
+    <div class="split2">
+      <div>
+        <div class="card">
+          <div class="card-hd"><span class="t">改装方案</span><span class="s">点一下即时重算</span></div>
+          <div class="card-bd" style="padding:12px" id="strategyGrid"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><span class="t">透明公式</span><span class="s">可逐位复算</span></div>
+          <div class="card-bd">
+            <details open>
+              <summary>留存推演 & 收益口径</summary>
+              <div class="formula" id="formulaBox" style="margin-top:8px">—</div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-bd" style="padding:13px">
+            <div class="kpis">
+              <div class="kpi up"><div class="k">3s 留存 Δ</div><div class="v" id="d3">—</div><div class="d" id="d3d">—</div></div>
+              <div class="kpi up"><div class="k">15s 留存 Δ</div><div class="v" id="d15">—</div><div class="d" id="d15d">—</div></div>
+              <div class="kpi up"><div class="k">30s 完播 Δ</div><div class="v" id="d30">—</div><div class="d" id="d30d">—</div></div>
+              <div class="kpi hl"><div class="k">有效 VV（10 万曝光）</div><div class="v" id="dvv">—</div><div class="d" id="dvvd">—</div></div>
+              <div class="kpi hl"><div class="k">分账收益增量</div><div class="v" id="drev">—</div><div class="d" id="drevd">—</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">原版 vs 改装版双曲线</span>
+            <span class="s">灰红虚线 = 原版，亮蓝实线 = 改装版</span>
+            <span class="sp"><span class="num" id="chart2Hint">—</span></span>
+          </div>
+          <div class="card-bd">
+            <div class="legend">
+              <span><i class="dash" style="border-color:#d70015"></i>原版脚本</span>
+              <span><i style="border-color:#0066cc"></i>改装版脚本</span>
+              <span><i class="dash" style="border-color:#9aa0aa"></i>平台均值基准</span>
+            </div>
+            <div class="chartwrap" id="chartWrap2">
+              <svg id="chart2" viewBox="0 0 940 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="原版与改装版留存曲线对比"></svg>
+              <div class="tip" id="chartTip2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">改装后的开场 & 正文</span>
+            <span class="s">正文一字未改，只有开场被替换</span>
+            <span class="sp"><button class="btn btn-ghost btn-sm" data-copy="#remixText">复制改写稿</button></span>
+          </div>
+          <div class="card-bd">
+            <div class="strategy-hook" id="remixHook" style="font-size:12.5px">—</div>
+            <pre class="formula" id="remixText" style="margin-top:9px;max-height:180px;overflow:auto">—</pre>
+            <div class="note" id="remixWhy">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 模块 3 ================= -->
+  <section class="panel" id="m3">
+    <div class="sec-hd">
+      <h3 class="t"><span class="n">03</span>AIGC 分镜表 &amp; 视频 Prompt 一键导出</h3>
+      <p class="d">4–6 镜结构化分镜，中英双语 Prompt 专为可灵 / 即梦 / Sora 的图生视频调过：只写画面能拍出来的东西。</p>
+      <span class="sp" id="m3Meta">—</span>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span class="t">分镜表</span>
+        <span class="s" id="boardMeta">—</span>
+        <span class="sp">
+          <span class="tag brand" id="boardRatio">9:16</span>
+          <span class="tag neu" id="boardTotal">—</span>
+        </span>
+      </div>
+      <div class="card-bd" style="padding:12px">
+        <div class="board" id="shotTable"></div>
+      </div>
+    </div>
+
+    <div class="split" style="margin-top:14px">
+      <div class="promptbox" style="margin-top:0">
+        <div class="promptbox-hd">
+          <span class="t">中文 Prompt（逐镜）</span>
+          <span class="sp"><button class="btn btn-primary btn-sm" data-copy="#promptZh">一键复制</button></span>
+        </div>
+        <pre id="promptZh">—</pre>
+      </div>
+      <div class="promptbox" style="margin-top:0">
+        <div class="promptbox-hd">
+          <span class="t">English Prompt（per shot）</span>
+          <span class="sp"><button class="btn btn-primary btn-sm" data-copy="#promptEn">Copy all</button></span>
+        </div>
+        <pre id="promptEn">—</pre>
+      </div>
+    </div>
+    <div class="note" style="margin-top:10px">
+      <b>为什么这么写：</b>Prompt 里只放景别、运镜、主体、情绪、光线、时长六件事；
+      台词交给配音轨、不进画面提示词，否则模型会把字幕烧进画面；同一条视频固定同一 seed 与同一主体描述，否则镜头之间会换人。
+    </div>
+  </section>
+
+  <!-- ================= 模块 4 ================= -->
+  <section class="panel" id="m4">
+    <div class="sec-hd">
+      <h3 class="t"><span class="n">04</span>评测集验收与方法透明区</h3>
+      <p class="d">60 条主集 + 12 条独立 Holdout 的真实跑分，以及每一条漏判的原因。</p>
+      <span class="sp" id="m4Meta">—</span>
+    </div>
+
+    <div class="asserts" id="assertGrid"></div>
+
+    <div class="split" style="margin-top:4px">
+      <div>
+        <div class="card">
+          <div class="card-hd"><span class="t">4 平台稳定性</span><span class="s">换基准不改权重</span></div>
+          <div class="card-bd" style="padding:10px 12px">
+            <table class="tbl" id="platformTable"></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><span class="t">样本分布</span><span class="s">5 垂类 × 高低留存</span></div>
+          <div class="card-bd" style="padding:10px 12px">
+            <table class="tbl" id="verticalTable"></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><span class="t">方法边界（必须说清楚）</span></div>
+          <div class="card-bd">
+            <ul class="limits" id="limits"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">真实 Bad Case</span>
+            <span class="s">引擎判错的每一条都在这里</span>
+            <span class="sp"><span class="num" id="badCount">—</span></span>
+          </div>
+          <div class="card-bd" style="padding:12px 14px" id="badCases"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">72 条评测样本</span>
+            <span class="s">点任意一行 → 送进模块 1 重跑</span>
+            <span class="sp">
+              <select id="sampleFilter" style="font-size:11.5px;padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink2)">
+                <option value="all">全部 72 条</option>
+                <option value="wrong">只看漏判</option>
+                <option value="high">只看高留存</option>
+                <option value="low">只看低留存</option>
+                <option value="holdout">只看 Holdout</option>
+              </select>
+            </span>
+          </div>
+          <div class="card-bd" style="padding:10px 12px">
+            <div class="scroll">
+              <table class="tbl" id="sampleTable">
+                <thead><tr>
+                  <th>ID</th><th>垂类</th><th>人工</th><th>引擎</th><th>质量分</th>
+                  <th>3s%</th><th>预估%</th><th>断崖</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="note">Holdout 行以 <span class="tag warm">H</span> 前缀标注；漏判行整行标红，原因见上方 Bad Case。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>HookLab v1.0 · 黄金 3 秒实验室</span>
+    <span>规则 <b id="fRules">—</b> · 平台基准 <b>4</b> · 评测 <b>60+12</b></span>
+    <span>跨语言引擎：Python <b>hooklab/</b> ↔ JS <b>web/hook_engine.js</b>（<span id="fParity">—</span>）</span>
+    <span style="margin-left:auto">纯静态 · 零后端 · 零外链 · file:// 直开</span>
+  </div>
+</footer>
+
+<script src="rules_data.js"></script>
+<script src="hook_engine.js"></script>
+<script src="bundle_data.js"></script>
+<script src="eval_report.js"></script>
+<script src="engine_parity.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = window.HookEngine;
+  var RULES = window.__HL_RULES__;
+  var DATA = window.__HL_DATA__;
+  var REPORT = window.__HL_REPORT__;
+  var PARITY = window.__HL_PARITY__;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var S = {
+    platform: 'kuaishou', presetId: null, text: '', strategy: 'A',
+    res: null, remix: null, board: null
+  };
+
+  // ---------------------------------------------------------------- 工具
+  function pct(v) { return (v * 100).toFixed(1) + '%'; }
+  function pp(v) { return (v >= 0 ? '+' : '') + v.toFixed(1) + 'pp'; }
+  function money(v) {
+    if (Math.abs(v) >= 10000) return (v / 10000).toFixed(2) + ' 万';
+    return v.toFixed(0);
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function debounce(fn, ms) {
+    var t = null;
+    return function () {
+      if (t) clearTimeout(t);
+      t = setTimeout(fn, ms);
+    };
+  }
+
+  // ---------------------------------------------------------------- 平台 & 预设
+  function renderPlatforms() {
+    var wrap = $('platformChips');
+    wrap.innerHTML = E.platforms.map(function (p) {
+      return '<button class="chip' + (p.key === S.platform ? ' on' : '') +
+        '" data-platform="' + p.key + '">' + esc(p.label) + '</button>';
+    }).join('');
+  }
+
+  function renderPresets() {
+    var wrap = $('presetChips');
+    wrap.innerHTML = DATA.presets.map(function (p) {
+      var warm = p.expect === 'low' ? ' warm' : '';
+      return '<button class="chip' + warm + (p.id === S.presetId ? ' on' : '') +
+        '" data-preset="' + p.id + '" title="' + esc(p.note) + '">' +
+        esc(p.id) + ' ' + esc(p.title) + '</button>';
+    }).join('');
+  }
+
+  function platformInfo() {
+    var out = null;
+    E.platforms.forEach(function (p) { if (p.key === S.platform) out = p; });
+    return out || E.platforms[0];
+  }
+
+  // ---------------------------------------------------------------- 图表
+  var GEO = { W: 940, H: 420, L: 66, T: 46, R: 170, B: 66 };
+
+  function drawChart(svgId, tipId, series, cliffs, hintId) {
+    var svg = $(svgId);
+    var iw = GEO.W - GEO.L - GEO.R;
+    var ih = GEO.H - GEO.T - GEO.B;
+    var all = series[0].pm.slice(0, 31);
+    var minv = 100, maxv = 0;
+    series.forEach(function (s) {
+      for (var i = 0; i <= 30; i++) {
+        if (s.pm[i] < minv) minv = s.pm[i];
+        if (s.pm[i] > maxv) maxv = s.pm[i];
+      }
+    });
+    var ymin = Math.max(0, Math.floor((minv - 120) / 100) * 100);
+    if (ymin > 400) ymin = 400;
+    var ymax = 1000;
+    var X = function (t) { return GEO.L + (t / 30) * iw; };
+    var Y = function (v) { return GEO.T + ih - ((v - ymin) / (ymax - ymin)) * ih; };
+
+    var g = [];
+    // 黄金 3 秒
+    g.push('<rect x="' + X(0) + '" y="' + GEO.T + '" width="' + (X(3) - X(0)) +
+      '" height="' + ih + '" fill="#ffe9c9" opacity="0.42"/>');
+    g.push('<text x="' + (X(0) + 7) + '" y="' + (GEO.T + 15) + '" font-size="10" fill="#b08420">黄金 3 秒</text>');
+    // 网格与 Y 轴
+    for (var k = 0; k <= 5; k++) {
+      var v = ymin + (ymax - ymin) * k / 5;
+      var gy = Y(v);
+      g.push('<line x1="' + GEO.L + '" y1="' + gy.toFixed(1) + '" x2="' + (GEO.L + iw) + '" y2="' + gy.toFixed(1) + '" stroke="#eef0f4" stroke-width="1"/>');
+      g.push('<text x="' + (GEO.L - 10) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#9aa0aa" font-family="ui-monospace,monospace">' + (v / 10).toFixed(0) + '%</text>');
+    }
+    // 时间窗分隔线
+    [3, 8, 15].forEach(function (t) {
+      g.push('<line x1="' + X(t).toFixed(1) + '" y1="' + GEO.T + '" x2="' + X(t).toFixed(1) + '" y2="' + (GEO.T + ih) + '" stroke="#f0e0b8" stroke-width="1" stroke-dasharray="3 4"/>');
+    });
+    // X 轴刻度
+    [0, 3, 8, 15, 20, 25, 30].forEach(function (t) {
+      g.push('<line x1="' + X(t).toFixed(1) + '" y1="' + (GEO.T + ih) + '" x2="' + X(t).toFixed(1) + '" y2="' + (GEO.T + ih + 5) + '" stroke="#d6d6de" stroke-width="1"/>');
+      g.push('<text x="' + X(t).toFixed(1) + '" y="' + (GEO.T + ih + 20) + '" text-anchor="middle" font-size="10.5" fill="#9aa0aa" font-family="ui-monospace,monospace">' + t + 's</text>');
+    });
+    g.push('<line x1="' + GEO.L + '" y1="' + (GEO.T + ih) + '" x2="' + (GEO.L + iw) + '" y2="' + (GEO.T + ih) + '" stroke="#d6d6de" stroke-width="1"/>');
+    g.push('<text x="' + GEO.L + '" y="' + (GEO.T - 16) + '" font-size="10.5" fill="#9aa0aa">留存率（%）</text>');
+    g.push('<text x="' + (GEO.L + iw) + '" y="' + (GEO.H - 8) + '" text-anchor="end" font-size="10.5" fill="#9aa0aa">秒</text>');
+
+    // 曲线
+    var endLabels = [];
+    series.forEach(function (s) {
+      var d = '';
+      for (var i = 0; i <= 30; i++) {
+        d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(s.pm[i]).toFixed(1) + ' ';
+      }
+      if (s.area) {
+        g.push('<path d="' + d + 'L' + X(30).toFixed(1) + ' ' + (GEO.T + ih) + ' L' + X(0).toFixed(1) + ' ' + (GEO.T + ih) + ' Z" fill="' + s.color + '" opacity="0.055"/>');
+      }
+      g.push('<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.width || 2.2) +
+        '"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + ' stroke-linejoin="round" stroke-linecap="round"/>');
+      var last = s.pm[30];
+      g.push('<circle cx="' + X(30).toFixed(1) + '" cy="' + Y(last).toFixed(1) + '" r="3.2" fill="' + s.color + '"/>');
+      if (s.label) {
+        endLabels.push({ y: Y(last), text: s.label, color: s.color, v: last });
+      }
+    });
+
+    // 右端标签防重叠：按 y 排序后强制最小间距，全部落在 R 边距内
+    endLabels.sort(function (a, b) { return a.y - b.y; });
+    for (var li = 1; li < endLabels.length; li++) {
+      if (endLabels[li].y - endLabels[li - 1].y < 14) endLabels[li].y = endLabels[li - 1].y + 14;
+    }
+    var lastY = 0;
+    endLabels.forEach(function (lb) {
+      var y = Math.max(GEO.T + 10, Math.min(GEO.T + ih - 2, lb.y));
+      if (y < lastY + 13) y = lastY + 13;
+      lastY = y;
+      g.push('<text x="' + (X(30) + 9).toFixed(1) + '" y="' + y.toFixed(1) +
+        '" font-size="10.5" fill="' + lb.color + '" font-family="ui-monospace,monospace">' + esc(lb.text) + '</text>');
+    });
+
+    // 断崖标记
+    (cliffs || []).forEach(function (c, idx) {
+      var cx = X(c.t), cy = Y(c.pm);
+      g.push('<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5" fill="#d70015" opacity="0.16"/>');
+      g.push('<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.1" fill="#d70015"/>');
+      var ly = cy - 11;
+      if (ly < GEO.T + 12) ly = cy + 17;
+      var anchor = cx > GEO.L + iw * 0.7 ? 'end' : 'start';
+      var lx = anchor === 'end' ? cx - 7 : cx + 7;
+      g.push('<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor +
+        '" font-size="10" fill="#d70015" font-family="ui-monospace,monospace" ' +
+        'stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">' +
+        c.t.toFixed(1) + 's −' + c.pp.toFixed(1) + 'pp</text>');
+    });
+
+    // 悬停辅助线
+    g.push('<line id="' + svgId + 'Guide" x1="0" y1="' + GEO.T + '" x2="0" y2="' + (GEO.T + ih) + '" stroke="#0066cc" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>');
+    g.push('<g id="' + svgId + 'Hots"></g>');
+    svg.innerHTML = g.join('');
+
+    if (hintId) {
+      $(hintId).textContent = '对齐 ' + series.length + ' 条曲线 · ' + (cliffs ? cliffs.length : 0) + ' 处断崖';
+    }
+    bindHover(svgId, tipId, series, { L: GEO.L, iw: iw, ih: ih, ymin: ymin });
+  }
+
+  var HOVER = {};
+  function bindHover(svgId, tipId, series, geom) {
+    HOVER[svgId] = { series: series, geom: geom, tip: tipId };
+    var svg = $(svgId);
+    svg.onmousemove = function (ev) { hoverAt(svgId, ev.clientX); };
+    svg.onmouseleave = function () { hideTip(svgId); };
+    svg.onclick = function (ev) { hoverAt(svgId, ev.clientX, true); };
+  }
+
+  function hoverAt(svgId, clientX, pin) {
+    var h = HOVER[svgId];
+    if (!h) return;
+    var svg = $(svgId);
+    var rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+    var sx = (clientX - rect.left) / rect.width * GEO.W;
+    var t = Math.round((sx - h.geom.L) / (h.geom.iw / 30));
+    if (t < 0) t = 0;
+    if (t > 30) t = 30;
+    var iw = h.geom.iw;
+    var x = h.geom.L + (t / 30) * iw;
+    var guide = $(svgId + 'Guide');
+    if (guide) { guide.setAttribute('x1', x); guide.setAttribute('x2', x); guide.setAttribute('opacity', '0.6'); }
+    var hots = $(svgId + 'Hots');
+    if (hots) {
+      var dots = '';
+      h.series.forEach(function (s) {
+        var y = GEO.T + h.geom.ih - ((s.pm[t] - h.geom.ymin) / (1000 - h.geom.ymin)) * h.geom.ih;
+        dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="#fff" stroke="' + s.color + '" stroke-width="2"/>';
+      });
+      hots.innerHTML = dots;
+    }
+    var tip = $(h.tip);
+    var rows = h.series.map(function (s) {
+      return '<div><span style="color:' + s.color + '">●</span> ' + esc(s.name || '·') + ' <b>' + (s.pm[t] / 10).toFixed(1) + '%</b></div>';
+    }).join('');
+    var delta = '';
+    if (h.series.length > 1) {
+      var dv = (h.series[1].pm[t] - h.series[0].pm[t]) / 10;
+      delta = '<div class="' + (dv >= 0 ? 'g' : 'r') + '">Δ ' + (dv >= 0 ? '+' : '') + dv.toFixed(1) + 'pp</div>';
+    }
+    tip.innerHTML = '<b>第 ' + t + ' 秒</b>' + rows + delta;
+    tip.classList.add('on');
+    var wrapRect = $(svgId).parentNode.getBoundingClientRect();
+    var left = (rect.left - wrapRect.left) + (x / GEO.W) * rect.width + 14;
+    if (left + 170 > wrapRect.width) left = left - 190;
+    tip.style.left = Math.max(4, left) + 'px';
+    tip.style.top = '16px';
+    window.__HL_TIP = tip.textContent;
+    if (pin) { window.__HL_PINNED = t; }
+  }
+
+  function hideTip(svgId) {
+    var h = HOVER[svgId];
+    if (!h) return;
+    $(h.tip).classList.remove('on');
+    var guide = $(svgId + 'Guide');
+    if (guide) guide.setAttribute('opacity', '0');
+    var hots = $(svgId + 'Hots');
+    if (hots) hots.innerHTML = '';
+  }
+
+  // ---------------------------------------------------------------- 模块 1
+  function renderAnalysis() {
+    var r = S.res;
+    var box = $('verdictBox');
+    box.className = 'verdict ' + r.scores.label;
+    $('vTag').textContent = r.scores.label === 'high' ? 'HIGH RETENTION · 高留存' : 'LOW RETENTION · 低留存';
+    $('vHead').textContent = (r.scores.label === 'high' ? '这条能扛住前 3 秒' : '这条在前 3 秒会掉一大块') +
+      '（' + r.platform.short + '口径）';
+    $('vBody').textContent = r.summary;
+    $('vScore').textContent = r.scores.quality;
+
+    var m = r.metrics;
+    $('k3').textContent = (m.retention_3s * 100).toFixed(1) + '%';
+    $('k3d').textContent = '基准 ' + (m.baseline_3s * 100).toFixed(1) + '%';
+    $('k8').textContent = (m.retention_8s * 100).toFixed(1) + '%';
+    $('k15').textContent = (m.retention_15s * 100).toFixed(1) + '%';
+    $('k30').textContent = (m.completion_30s * 100).toFixed(1) + '%';
+    $('kHook').textContent = r.scores.hook;
+    $('kHookD').textContent = '负 ' + r.scores.pen_total + ' / 正 ' + r.scores.bo_total;
+    $('m1Meta').textContent = r.text_len + ' 字 · ' + m.sentences + ' 句 · 约 ' +
+      m.duration_sec.toFixed(0) + ' 秒';
+
+    drawChart('chart', 'chartTip', [
+      { pm: r.baseline_pm, color: '#9aa0aa', dash: '5 4', width: 1.6, name: '平台基准', label: '基准 ' + (r.baseline_pm[30] / 10).toFixed(1) + '%' },
+      { pm: r.retention_pm, color: '#0066cc', width: 2.4, area: true, name: '当前脚本', label: (r.retention_pm[30] / 10).toFixed(1) + '%' }
+    ], r.cliffs.map(function (c) { return { t: c.t, pm: r.retention_pm[c.t], pp: c.drop_pp }; }), 'chartHint');
+
+    // 四窗
+    $('winList').innerHTML = r.windows.map(function (w) {
+      var bad = w.negatives.length > 0;
+      var tags = w.negatives.map(function (h) {
+        return '<span class="tag neg" title="' + esc(h.advice) + '">' + h.code + ' ' + esc(h.label) + ' −' + h.weight + '</span>';
+      }).concat(w.positives.map(function (h) {
+        return '<span class="tag pos" title="' + esc(h.advice) + '">' + h.code + ' ' + esc(h.label) + ' +' + h.weight + '</span>';
+      })).join('');
+      if (!tags) tags = '<span class="tag neu">本窗无特征命中</span>';
+      return '<div class="win ' + (bad ? 'bad' : 'ok') + '">' +
+        '<div class="win-hd"><span class="t">' + esc(w.label) + '</span>' +
+        '<span class="tm">' + w.t0 + '–' + w.t1 + 's</span>' +
+        '<span class="sp">倍率 ' + (w.mult / 1000).toFixed(2) + '× · ' + w.segs + ' 句</span></div>' +
+        '<div class="win-tx">' + esc(w.text || '（本窗没有台词，只有画面或音乐）') + '</div>' +
+        '<div class="win-tags">' + tags + '</div>' +
+        '<div class="win-goal">' + esc(w.goal) + '</div>' +
+        '</div>';
+    }).join('');
+
+    // 断崖
+    if (!r.cliffs.length) {
+      $('cliffList').innerHTML = '<div class="empty">未命中 6 类流失信号——这条没有可定位的断崖。</div>';
+    } else {
+      $('cliffList').innerHTML = r.cliffs.map(function (c) {
+        return '<div class="cliff">' +
+          '<div class="cliff-hd"><span class="t">' + c.t.toFixed(1) + 's</span>' +
+          '<span class="c">' + c.code + '</span><span class="n">' + esc(c.label) + '</span>' +
+          '<span class="p">−' + c.drop_pp.toFixed(1) + 'pp</span></div>' +
+          '<div class="cliff-why">' + esc(c.reason) + '</div>' +
+          '<div class="cliff-fix"><b>改法：</b>' + esc(c.fix) + '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    // 染色
+    $('segBox').innerHTML = highlight(r.text, r.marks);
+  }
+
+  function highlight(text, marks) {
+    if (!text) return '<span style="color:#8a8a8f">（空）</span>';
+    var out = [];
+    var pos = 0;
+    marks.forEach(function (m) {
+      if (m.s < pos) return;
+      if (m.s > pos) out.push(esc(text.slice(pos, m.s)));
+      var cls = m.kind === 'neg' ? 'm-neg' : 'm-pos';
+      out.push('<mark class="' + cls + '" title="' + esc(m.code + ' ' + m.label) + '">' +
+        esc(text.slice(m.s, m.e)) + '</mark>');
+      pos = m.e;
+    });
+    if (pos < text.length) out.push(esc(text.slice(pos)));
+    return out.join('');
+  }
+
+  // ---------------------------------------------------------------- 模块 2
+  function renderRemix() {
+    var rx = S.remix;
+    var cur = S.cur || rx.variants[0];
+    var selCode = cur.code;
+
+    $('strategyGrid').innerHTML = rx.variants.map(function (v) {
+      var g = v.gains;
+      return '<div class="strategy' + (v.code === selCode ? ' on' : '') + '" data-strategy="' + v.code + '">' +
+        '<div class="strategy-hd"><span class="k">' + v.code + '</span>' +
+        '<span class="t">' + esc(v.label) + '</span>' +
+        '<span class="d' + (g.d3_pp < 0 ? ' neg' : '') + '">' + pp(g.d3_pp) + '</span></div>' +
+        '<div class="strategy-tag">' + esc(v.tagline) + '</div>' +
+        '<div class="strategy-hook">' + esc(v.hook) + '</div>' +
+        '</div>';
+    }).join('');
+
+    var g = cur.gains;
+    var m = cur.after;
+    $('d3').textContent = pp(g.d3_pp);
+    $('d3d').textContent = (cur.before.retention_3s * 100).toFixed(1) + '% → ' + (m.retention_3s * 100).toFixed(1) + '%';
+    $('d15').textContent = pp(g.d15_pp);
+    $('d15d').textContent = (cur.before.retention_15s * 100).toFixed(1) + '% → ' + (m.retention_15s * 100).toFixed(1) + '%';
+    $('d30').textContent = pp(g.d30_pp);
+    $('d30d').textContent = (cur.before.completion_30s * 100).toFixed(1) + '% → ' + (m.completion_30s * 100).toFixed(1) + '%';
+    $('dvv').textContent = money(m.eff_vv);
+    $('dvvd').textContent = (g.d_eff_vv >= 0 ? '+' : '') + money(g.d_eff_vv) + ' 有效播放';
+    $('drev').textContent = (g.d_rev >= 0 ? '+' : '') + money(g.d_rev) + ' 元';
+    $('drevd').textContent = '单价 ' + cur.platform.rev_per_1k + ' 元/千次';
+
+    ['d3', 'd15', 'd30'].forEach(function (id) {
+      var v = parseFloat($(id).textContent);
+      var box = $(id).parentNode;
+      box.className = 'kpi ' + (v >= 0 ? 'up' : 'dn');
+    });
+
+    drawChart('chart2', 'chartTip2', [
+      { pm: S.res.baseline_pm, color: '#9aa0aa', dash: '4 4', width: 1.3, name: '平台基准' },
+      { pm: cur.before.retention_pm, color: '#d70015', dash: '6 4', width: 1.8, name: '原版', label: '原版' },
+      { pm: cur.after.retention_pm, color: '#0066cc', width: 2.4, area: true, name: '改装版', label: '改装版' }
+    ], [], 'chart2Hint');
+
+    $('remixHook').textContent = cur.hook;
+    $('remixText').textContent = cur.text;
+    var head = '';
+    if (g.d3_pp <= 0.05 && cur.before.retention_3s >= 0.8) {
+      head = '<b>已接近天花板：</b>原稿 3s 留存已有 ' + (cur.before.retention_3s * 100).toFixed(1) +
+        '%，本方案没有可回收的增量——这不是失效，是这条开场已经是最优结构。<br>';
+    } else if (g.d3_pp <= 0.05) {
+      head = '<b>本方案对这条不适用：</b>全篇找不到可前置的冲突句 / 可放大的数字，' +
+        '换 B（反常识提问）或 D（身份反差）会更有效。<br>';
+    }
+    $('remixWhy').innerHTML = head + '<b>为什么有效：</b>' + esc(cur.why) +
+      '<br><b>三步操作：</b>' + cur.steps.map(esc).join(' → ');
+    $('m2Meta').textContent = '当前方案 ' + cur.code + ' · ' + cur.label +
+      ' · 正文保留 ' + Math.max(0, cur.text.length - cur.hook.length - 1) + ' 字';
+  }
+
+  // ---------------------------------------------------------------- 模块 3
+  function renderBoard() {
+    var b = S.board;
+    $('shotTable').innerHTML =
+      '<div class="shotrow hd"><div>#</div><div>时间段</div><div>景别 / 运镜</div>' +
+      '<div>画面主体与情绪</div><div>台词 / 字幕节奏</div><div>音效 / BGM</div></div>' +
+      b.shots.map(function (s) {
+        return '<div class="shotrow">' +
+          '<div class="idx">' + s.idx + '</div>' +
+          '<div class="tm">' + esc(s.time_label) + '<br><span style="color:#b8b8bf">' + s.dur + 's</span></div>' +
+          '<div class="sz"><b>' + esc(s.size) + '</b><span>' + esc(s.camera) + '</span></div>' +
+          '<div>' + esc(s.subject) + '<br><span class="tag warm" style="margin-top:3px;display:inline-block">' + esc(s.mood) + '</span></div>' +
+          '<div class="line">' + esc(s.line) + '</div>' +
+          '<div class="sfx">' + esc(s.sfx) + '</div>' +
+          '</div>';
+      }).join('');
+
+    $('promptZh').textContent = b.prompt_zh;
+    $('promptEn').textContent = b.prompt_en;
+    $('boardMeta').textContent = '方案 ' + (S.cur ? S.cur.code : 'A') + ' 改写稿 · ' + b.n +
+      ' 镜 · 覆盖 0–' + b.total_sec + 's';
+    $('boardTotal').textContent = '总时长 ' + b.total_sec + 's';
+    $('m3Meta').textContent = b.n + ' 镜 · ' + b.tool.name;
+  }
+
+  function pickVariant(rx, code) {
+    var out = rx.variants[0];
+    rx.variants.forEach(function (v) { if (v.code === code) out = v; });
+    return out;
+  }
+
+  // ---------------------------------------------------------------- 主渲染
+  function render() {
+    var text = S.text;
+    $('charCount').textContent = text.length + ' 字';
+    if (!text.trim()) {
+      $('vTag').textContent = '等待输入';
+      $('vHead').textContent = '粘一条脚本进来，或点一个预设';
+      $('vBody').textContent = '引擎会把它拆成 4 个时间窗，逐秒推演 0–30s 留存，并定位流失断崖。';
+      $('vScore').textContent = '—';
+      $('winList').innerHTML = '<div class="empty">还没有脚本。</div>';
+      $('cliffList').innerHTML = '<div class="empty">还没有脚本。</div>';
+      $('segBox').innerHTML = '';
+      return;
+    }
+    S.res = E.analyze(text, S.platform);
+    renderAnalysis();
+    S.remix = E.remixAll(text, S.platform);
+    S.cur = pickVariant(S.remix, S.strategy);
+    renderRemix();
+    S.board = E.storyboard(S.cur.text, S.platform);
+    renderBoard();
+    window.__HL_STATE = {
+      platform: S.platform, strategy: S.cur.code, quality: S.res.scores.quality,
+      label: S.res.scores.label, r3: S.res.metrics.retention_3s, d3: S.cur.gains.d3_pp,
+      shots: S.board.n
+    };
+  }
+
+  var renderDebounced = debounce(render, 110);
+
+  // ---------------------------------------------------------------- 事件
+  function bind() {
+    $('platformChips').addEventListener('click', function (ev) {
+      var btn = ev.target.closest('[data-platform]');
+      if (!btn) return;
+      S.platform = btn.getAttribute('data-platform');
+      renderPlatforms();
+      var p = platformInfo();
+      $('platformNote').innerHTML = '<b>' + esc(p.label) + '：</b>' + esc(p.note) +
+        ' 千次有效播放 ' + p.rev_per_1k + ' 元。';
+      render();
+    });
+
+    $('presetChips').addEventListener('click', function (ev) {
+      var btn = ev.target.closest('[data-preset]');
+      if (!btn) return;
+      var id = btn.getAttribute('data-preset');
+      var preset = null;
+      DATA.presets.forEach(function (p) { if (p.id === id) preset = p; });
+      if (!preset) return;
+      S.presetId = id;
+      S.platform = preset.platform;
+      S.text = preset.text;
+      $('scriptInput').value = preset.text;
+      renderPlatforms();
+      renderPresets();
+      $('presetNote').innerHTML = '<b>' + esc(preset.title) + '：</b>' + esc(preset.note);
+      var p = platformInfo();
+      $('platformNote').innerHTML = '<b>' + esc(p.label) + '：</b>' + esc(p.note);
+      render();
+    });
+
+    $('scriptInput').addEventListener('input', function () {
+      S.text = $('scriptInput').value;
+      S.presetId = null;
+      renderPresets();
+      renderDebounced();
+    });
+
+    $('btnClear').addEventListener('click', function () {
+      S.text = '';
+      $('scriptInput').value = '';
+      S.presetId = null;
+      renderPresets();
+      render();
+    });
+
+    $('btnSample').addEventListener('click', function () {
+      var p = DATA.presets[4];
+      S.presetId = p.id;
+      S.platform = p.platform;
+      S.text = p.text;
+      $('scriptInput').value = p.text;
+      renderPlatforms();
+      renderPresets();
+      $('presetNote').innerHTML = '<b>' + esc(p.title) + '：</b>' + esc(p.note);
+      render();
+    });
+    $('strategyGrid').addEventListener('click', function (ev) {
+      var box = ev.target.closest('[data-strategy]');
+      if (!box) return;
+      S.strategy = box.getAttribute('data-strategy');
+      S.cur = pickVariant(S.remix, S.strategy);
+      renderRemix();
+      S.board = E.storyboard(S.cur.text, S.platform);
+      renderBoard();
+    });
+
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('[data-copy]');
+      if (!btn) return;
+      var sel = btn.getAttribute('data-copy');
+      var el = document.querySelector(sel);
+      if (!el) return;
+      var txt = el.textContent || '';
+      copyText(txt, btn);
+    });
+
+    $('sampleFilter').addEventListener('change', function () { renderSamples(); });
+
+    $('sampleTable').addEventListener('click', function (ev) {
+      var tr = ev.target.closest('tr[data-id]');
+      if (!tr) return;
+      var id = tr.getAttribute('data-id');
+      var row = null;
+      ALL_ROWS.forEach(function (r) { if (r.id === id) row = r; });
+      if (!row) return;
+      S.text = row.text;
+      S.presetId = null;
+      $('scriptInput').value = row.text;
+      renderPresets();
+      render();
+      document.getElementById('m1').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.__HL_LOADED = id;
+    });
+
+    // 锚点导航高亮
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY + 90;
+      var cur = 'm1';
+      ['m1', 'm2', 'm3', 'm4'].forEach(function (id) {
+        var el = $(id);
+        if (el && el.offsetTop <= y) cur = id;
+      });
+      document.querySelectorAll('.anchors a').forEach(function (a) {
+        a.classList.toggle('on', a.getAttribute('data-nav') === cur);
+      });
+    }, { passive: true });
+  }
+
+  function copyText(txt, btn) {
+    window.__HL_COPY_CALLS = (window.__HL_COPY_CALLS || 0) + 1;
+    var done = function (ok) {
+      var old = btn.textContent;
+      btn.textContent = ok ? '已复制' : '已全选，Ctrl+C';
+      btn.classList.add('copied');
+      window.__HL_COPIED = (window.__HL_COPIED || 0) + 1;
+      window.__HL_LAST_COPY = txt.slice(0, 80);
+      setTimeout(function () { btn.textContent = old; btn.classList.remove('copied'); }, 1400);
+    };
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        done(ok);
+      } catch (err) { done(false); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  // ---------------------------------------------------------------- 模块 4
+  var ALL_ROWS = [];
+
+  function renderReport() {
+    if (!REPORT) return;
+    var main = REPORT.main, hold = REPORT.holdout;
+    $('statN').innerHTML = main.n + '<small>+' + hold.n + '</small>';
+    $('statAcc').textContent = (main.accuracy * 100).toFixed(1) + '%';
+    $('statSp').textContent = main.spearman.toFixed(3);
+    $('statCliff').textContent = (main.cliff_recall * 100).toFixed(1) + '%';
+
+    var items = [
+      { cls: main.accuracy >= 0.9 ? 'pass' : 'fail', k: '主集分类准确率',
+        v: (main.accuracy * 100).toFixed(1) + '%', t: 'TP ' + main.tp + ' / FP ' + main.fp + ' / FN ' + main.fn + ' / TN ' + main.tn },
+      { cls: main.spearman >= 0.75 ? 'pass' : 'fail', k: '3s 留存排序 Spearman ρ',
+        v: main.spearman.toFixed(3), t: 'MAE ' + main.mae_3s.toFixed(1) + 'pp（vs 人工预估）' },
+      { cls: 'hold', k: 'Holdout 泛化准确率',
+        v: (hold.accuracy * 100).toFixed(1) + '%', t: hold.n + ' 条独立手写 · 未参与调参' },
+      { cls: 'info', k: '断崖归因召回率',
+        v: (main.cliff_recall * 100).toFixed(1) + '%', t: main.cliff_hits + '/' + main.cliff_total + ' 个人工标注的信号被定位到' },
+      { cls: 'info', k: 'Holdout Spearman ρ',
+        v: hold.spearman.toFixed(3), t: '样本量小，只看方向不看精度' },
+      { cls: 'hold', k: 'Holdout 漏判',
+        v: hold.errors.length + ' 条', t: '原因逐条列在下方 Bad Case' }
+    ];
+    $('assertGrid').innerHTML = items.map(function (a) {
+      return '<div class="assert ' + a.cls + '"><div class="k">' + esc(a.k) + '</div>' +
+        '<div class="v">' + esc(a.v) + '</div><div class="t">' + esc(a.t) + '</div></div>';
+    }).join('');
+
+    $('platformTable').innerHTML =
+      '<thead><tr><th>平台基准</th><th>主集准确</th><th>ρ</th><th>Holdout</th></tr></thead><tbody>' +
+      REPORT.per_platform.map(function (p) {
+        return '<tr><td>' + esc(p.label) + '</td>' +
+          '<td class="mono">' + (p.accuracy * 100).toFixed(1) + '%</td>' +
+          '<td class="mono">' + p.spearman.toFixed(3) + '</td>' +
+          '<td class="mono">' + (p.holdout_accuracy * 100).toFixed(1) + '%</td></tr>';
+      }).join('') + '</tbody>';
+
+    $('verticalTable').innerHTML =
+      '<thead><tr><th>垂类</th><th>高留存</th><th>低留存</th><th>准确率</th></tr></thead><tbody>' +
+      REPORT.dataset.main.verticals.map(function (v) {
+        var acc = main.by_vertical[v.key] || { acc: 0, n: 0 };
+        return '<tr><td>' + esc(v.label) + '</td><td class="mono">' + v.high +
+          '</td><td class="mono">' + v.low + '</td><td class="mono">' +
+          (acc.acc * 100).toFixed(1) + '%</td></tr>';
+      }).join('') + '</tbody>';
+
+    $('limits').innerHTML = REPORT.limits.map(function (s) {
+      return '<li>' + esc(s) + '</li>';
+    }).join('');
+
+    var bad = main.errors.map(function (e) { return e; }).concat(hold.errors.map(function (e) {
+      e.holdout = true; return e;
+    }));
+    $('badCount').textContent = bad.length + ' 条 / ' + (main.n + hold.n);
+    $('badCases').innerHTML = bad.map(function (e) {
+      return '<div class="badcase">' +
+        '<div class="badcase-hd"><span class="id">' + esc(e.id) + '</span>' +
+        '<span class="t">' + esc(e.title) + '</span>' +
+        '<span class="tag ' + (e.holdout ? 'warm' : 'neu') + '">' + (e.holdout ? 'Holdout' : '主集') + '</span>' +
+        '<span class="dir">人工 ' + e.label + ' → 引擎 ' + e.pred + '</span></div>' +
+        '<div class="why">' + esc(e.why) + '</div>' +
+        '<div class="note" style="margin:5px 0 0">质量分 ' + e.quality + ' · 3s 预测 ' +
+        e.retention_3s.toFixed(1) + '% vs 人工 ' + e.target_3s.toFixed(1) + '% · 命中 ' +
+        (e.negatives.length ? e.negatives.join('/') : '无负向') +
+        (e.missed_drops.length ? ' · 漏掉 ' + e.missed_drops.join('/') : '') + '</div>' +
+        '<div class="tx">' + esc(e.text) + '</div>' +
+        '</div>';
+    }).join('') || '<div class="empty">没有漏判。</div>';
+
+    ALL_ROWS = main.rows.map(function (r) { r.holdout = false; return r; })
+      .concat(hold.rows.map(function (r) { r.holdout = true; return r; }));
+    renderSamples();
+
+    $('m4Meta').textContent = '生成于 ' + REPORT.generated_at;
+    $('fRules').textContent = REPORT.dataset.rules.negatives + '+' + REPORT.dataset.rules.positives + ' 条规则';
+  }
+
+  function renderSamples() {
+    var mode = $('sampleFilter').value;
+    var rows = ALL_ROWS.filter(function (r) {
+      if (mode === 'wrong') return !r.ok;
+      if (mode === 'high') return r.label === 'high';
+      if (mode === 'low') return r.label === 'low';
+      if (mode === 'holdout') return r.holdout;
+      return true;
+    });
+    var body = $('sampleTable').querySelector('tbody');
+    body.innerHTML = rows.map(function (r) {
+      var cliff = r.cliffs.length ? r.cliffs.map(function (c) { return c.code + '@' + c.t + 's'; }).join(' ') : '—';
+      return '<tr data-id="' + esc(r.id) + '" style="cursor:pointer">' +
+        '<td class="mono">' + (r.holdout ? '<span class="tag warm">H</span> ' : '') + esc(r.id) + '</td>' +
+        '<td>' + esc(r.vertical) + '</td>' +
+        '<td>' + (r.label === 'high' ? '<span class="ok">高</span>' : '<span class="mono">低</span>') + '</td>' +
+        '<td>' + (r.pred === 'high' ? '<span class="ok">高</span>' : '<span class="mono">低</span>') +
+        (r.ok ? '' : ' <span class="bad">✗</span>') + '</td>' +
+        '<td class="mono">' + r.quality + '</td>' +
+        '<td class="mono">' + r.retention_3s.toFixed(1) + '</td>' +
+        '<td class="mono">' + r.target_3s.toFixed(1) + '</td>' +
+        '<td class="mono" style="font-size:10.5px">' + esc(cliff) + '</td>' +
+        '</tr>';
+    }).join('');
+    window.__HL_SAMPLE_ROWS = rows.length;
+  }
+
+  // ---------------------------------------------------------------- 跨语言自检
+  function replayParity() {
+    if (!PARITY) return;
+    var ok = 0, total = 0;
+    var firstFail = '';
+    PARITY.cases.forEach(function (c, i) {
+      total++;
+      var g = PARITY.golden[i];
+      if (!g || g.id !== c.id) { firstFail = c.id + ':golden'; return; }
+      try {
+        var r = E.analyze(c.text, c.platform);
+        var same = JSON.stringify(r.retention_pm) === JSON.stringify(g.expect.retention_pm) &&
+          r.scores.quality === g.expect.quality &&
+          r.scores.label === g.expect.label &&
+          JSON.stringify(r.cliffs.map(function (x) { return [x.t, x.code, x.drop_pm]; })) ===
+          JSON.stringify(g.expect.cliffs.map(function (x) { return [x.t, x.code, x.drop_pm]; }));
+        if (same) ok++;
+        else if (!firstFail) firstFail = c.id + ':field';
+      } catch (err) {
+        if (!firstFail) firstFail = c.id + ':throw';
+      }
+    });
+    var badge = $('parityBadge');
+    if (ok === total) {
+      badge.className = 'badge';
+      $('parityText').textContent = '跨语言自检 PASS · ' + ok + '/' + total;
+      $('fParity').textContent = ok + '/' + total + ' 用例逐字段一致';
+      window.__HL_PARITY_OK = ok;
+      window.__HL_PARITY_TOTAL = total;
+    } else {
+      badge.className = 'badge fail';
+      $('parityText').textContent = '跨语言自检 FAIL · ' + ok + '/' + total + '（' + firstFail + '）';
+      window.__HL_PARITY_OK = ok;
+    }
+  }
+
+  // ---------------------------------------------------------------- 启动
+  function boot() {
+    $('fRules').textContent = RULES.negatives.length + '+' + RULES.positives.length + ' 条规则';
+    renderPlatforms();
+    renderPresets();
+    renderReport();
+
+    var p = platformInfo();
+    $('platformNote').innerHTML = '<b>' + esc(p.label) + '：</b>' + esc(p.note) +
+      ' 千次有效播放 ' + p.rev_per_1k + ' 元。';
+
+    // 默认加载「反面教材 B」：演示的重点是「诊断出问题 → 改装救回来 → 编译成分镜」，
+    // 而不是夸一条本来就很强的稿子（好稿的改装增量本来就接近 0）。
+    var first = DATA.presets[5];
+    S.presetId = first.id;
+    S.platform = first.platform;
+    S.text = first.text;
+    $('scriptInput').value = first.text;
+    $('presetNote').innerHTML = '<b>' + esc(first.title) + '：</b>' + esc(first.note);
+    renderPlatforms();
+    renderPresets();
+    render();
+    $('formulaBox').textContent =
+      '每秒流失 = 当前留存 × 平台该秒相对衰减 × 窗口倍率 + 断崖额外流失\n' +
+      '窗口倍率 = ' + RULES.config.sim.mult_base + ' + ' + RULES.config.sim.mult_pen + '×负向权重 − ' +
+      RULES.config.sim.mult_boost + '×正向权重，夹在 [' + RULES.config.sim.mult_min + ', ' +
+      RULES.config.sim.mult_max + ']‰\n' +
+      '断崖额外流失 = 该窗最重负向权重 × ' + RULES.config.sim.cliff_k + '‰\n' +
+      '钩子分 = ' + RULES.config.score.base + ' + Σ(正向−负向)×' + RULES.config.score.k_num + '//' +
+      RULES.config.score.k_den + '；综合分 = 钩子分 + (留存指数−' + RULES.config.score.idx_ref + ')×' +
+      RULES.config.score.adj_num + '//' + RULES.config.score.adj_den + '（≥' + RULES.config.score.high_cut + ' 判高留存）\n' +
+      DATA.revenue_formula;
+    bind();
+    setTimeout(replayParity, 40);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+}());
+</script>
+</body>
+</html>

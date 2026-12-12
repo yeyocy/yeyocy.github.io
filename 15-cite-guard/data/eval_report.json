@@ -1,0 +1,107 @@
+{
+ "meta": {
+  "n": 132,
+  "labels": [
+   "OK",
+   "REPEALED_LAW",
+   "FABRICATED_LAW",
+   "FABRICATED_ARTICLE",
+   "MISQUOTED"
+  ],
+  "note": "受控注入集；UNVERIFIABLE 为诚实拒判，不计入 FABRICATED_ARTICLE"
+ },
+ "overall": {
+  "accuracy": 0.9848,
+  "macro_f1": 0.9859
+ },
+ "business": {
+  "bad_samples": 96,
+  "bad_caught": 94,
+  "bad_recall": 0.9792,
+  "clean_samples": 36,
+  "clean_pass": 36,
+  "false_positive_rate": 0.0
+ },
+ "per_class": {
+  "OK": {
+   "tp": 36,
+   "fp": 2,
+   "fn": 0,
+   "precision": 0.9474,
+   "recall": 1.0,
+   "f1": 0.973,
+   "support": 36
+  },
+  "REPEALED_LAW": {
+   "tp": 24,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 24
+  },
+  "FABRICATED_LAW": {
+   "tp": 24,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 24
+  },
+  "FABRICATED_ARTICLE": {
+   "tp": 24,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 24
+  },
+  "MISQUOTED": {
+   "tp": 22,
+   "fp": 0,
+   "fn": 2,
+   "precision": 1.0,
+   "recall": 0.9167,
+   "f1": 0.9565,
+   "support": 24
+  }
+ },
+ "confusion": {
+  "OK": {
+   "OK": 36
+  },
+  "REPEALED_LAW": {
+   "REPEALED_LAW": 24
+  },
+  "FABRICATED_LAW": {
+   "FABRICATED_LAW": 24
+  },
+  "FABRICATED_ARTICLE": {
+   "FABRICATED_ARTICLE": 24
+  },
+  "MISQUOTED": {
+   "MISQUOTED": 22,
+   "OK": 2
+  }
+ },
+ "errors": [
+  {
+   "scenario": "未签书面劳动合同二倍工资",
+   "gold": "MISQUOTED",
+   "pred": "OK",
+   "codes": [],
+   "answer": "依据《劳动合同法》第三十七条，劳动者提前三十日以书面形式通知用人单位，可以解除劳动合同。所以你这个情况应该按这条走。以上供参考。"
+  },
+  {
+   "scenario": "未签书面劳动合同二倍工资",
+   "gold": "MISQUOTED",
+   "pred": "OK",
+   "codes": [],
+   "answer": "结论是：依据《劳动合同法》第三十七条，劳动者提前三十日以书面形式通知用人单位，可以解除劳动合同。所以你这个情况应该按这条走。有争议建议咨询执业律师。"
+  }
+ ],
+ "error_count": 2
+}

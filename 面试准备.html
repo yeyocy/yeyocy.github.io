@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>面试准备 · 李成业</title>
+<style>
+  :root {
+    --blue: #0b4f9e; --blue-light: #eef3fa; --red: #c0392b; --amber: #b7791f;
+    --green: #1e7e5a; --gray: #6b7280; --line: #e3e8ef;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f6f8fb; color: #1a1a1a;
+    font-family: "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif;
+    font-size: 14.5px; line-height: 1.7;
+  }
+  header {
+    background: #fff; border-bottom: 1px solid var(--line);
+    padding: 22px 28px 18px; position: sticky; top: 0; z-index: 10;
+  }
+  header h1 { margin: 0 0 4px; font-size: 21px; letter-spacing: 1px; }
+  header .sub { color: var(--gray); font-size: 13px; }
+  nav { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+  nav a {
+    text-decoration: none; font-size: 13px; padding: 5px 12px; border-radius: 20px;
+    background: var(--blue-light); color: var(--blue); font-weight: 600;
+  }
+  nav a:hover { background: #dfe9f7; }
+  main { max-width: 960px; margin: 0 auto; padding: 22px 28px 60px; }
+  h2 {
+    font-size: 18px; margin: 30px 0 14px; padding-bottom: 6px;
+    border-bottom: 2px solid var(--blue); color: var(--blue);
+  }
+  h2 .num { font-size: 13px; color: #8fa8c8; font-weight: 400; margin-left: 8px; }
+  h3 { font-size: 15.5px; margin: 22px 0 10px; color: #22303f; }
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 14px 18px; margin-bottom: 12px;
+  }
+  .card.tight { padding: 12px 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f2f6fc; font-weight: 700; color: #22303f; }
+  .tag {
+    display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 10px;
+    font-weight: 700; margin-right: 6px; vertical-align: 1px;
+  }
+  .t-high { background: #fdecea; color: var(--red); }
+  .t-mid { background: #fdf3e0; color: var(--amber); }
+  .t-low { background: #e8f5ef; color: var(--green); }
+  .t-info { background: var(--blue-light); color: var(--blue); }
+  details {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  details[open] { box-shadow: 0 1px 3px rgba(11,79,158,.06); }
+  summary {
+    cursor: pointer; padding: 12px 18px; font-weight: 700; font-size: 14.5px;
+    list-style: none; display: flex; align-items: center; gap: 10px;
+    background: #fbfcfe;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸"; color: var(--blue); transition: transform .15s; }
+  details[open] summary::before { transform: rotate(90deg); }
+  details .body { padding: 4px 18px 16px; }
+  .q { font-weight: 700; color: #22303f; margin: 14px 0 4px; }
+  .q::before { content: "Q "; color: var(--blue); font-weight: 800; }
+  .a { margin: 0 0 6px; padding-left: 14px; border-left: 2px solid var(--line); color: #333; }
+  .why { font-size: 12.5px; color: var(--gray); margin: 4px 0 0; }
+  .redline { font-size: 12.5px; color: var(--red); margin: 4px 0 0; }
+  .script {
+    background: #fbfcfe; border-left: 3px solid var(--blue);
+    padding: 14px 18px; margin: 10px 0; border-radius: 0 6px 6px 0;
+    font-size: 14.5px; line-height: 1.85;
+  }
+  .script em { font-style: normal; background: #fff3cd; padding: 0 2px; }
+  .script .beat { color: #9aa7b8; font-size: 12px; }
+  .meta { font-size: 12.5px; color: var(--gray); margin: 2px 0 10px; }
+  .kbd { font-family: Consolas, monospace; background: #eef2f8; padding: 1px 5px; border-radius: 3px; font-size: 12.5px; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  .note {
+    background: #fffbea; border: 1px solid #f0e0a8; border-radius: 6px;
+    padding: 10px 14px; font-size: 13px; margin: 10px 0;
+  }
+  @media print {
+    body { background: #fff; font-size: 11.5pt; }
+    header { position: static; }
+    nav { display: none; }
+    details { page-break-inside: avoid; }
+    details > .body { display: block !important; }
+    main { max-width: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>面试准备</h1>
+  <div class="sub">李成业 · 2027 届 · 北京农学院法学 → AI 产品 / 运营 / 电商</div>
+  <nav>
+    <a href="#gap">一、要补的能力</a>
+    <a href="#qa">二、问题清单</a>
+    <a href="#intro">三、自我介绍</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ══════════════════ 一、需要补足的能力 ══════════════════ -->
+<h2 id="gap">一、需要补足的能力<span class="num">按「影响多少岗位 × 补起来多快」排序</span></h2>
+
+<div class="card">
+<table>
+  <tr><th style="width:26%">能力缺口</th><th style="width:16%">影响岗位</th><th style="width:34%">怎么补</th><th style="width:12%">耗时</th><th>优先级</th></tr>
+  <tr>
+    <td><b>RAG 真实实践</b></td>
+    <td>瑞幸、医者、一汽惠迪、百度（4 个）</td>
+    <td>给劳动争议引擎加 BM25 检索层（纯 Python，不用 embedding 模型），对比「有检索 vs 无检索」的准确率</td>
+    <td>2-3 小时</td>
+    <td><span class="tag t-high">最高</span></td>
+  </tr>
+  <tr>
+    <td><b>真实用户 / 真实数据</b></td>
+    <td>所有岗位</td>
+    <td>补不了。只能靠面试话术化解：「我的项目都是 demo，没有真实用户，这是我最大的短板」</td>
+    <td>—</td>
+    <td><span class="tag t-mid">靠话术</span></td>
+  </tr>
+  <tr>
+    <td><b>理工科背景</b></td>
+    <td>百度（硬性）、一汽惠迪（优先）、华熙（优先）</td>
+    <td>补不了。百度直接放弃；华熙写的是「优先」不是「必须」，可投</td>
+    <td>—</td>
+    <td><span class="tag t-mid">绕开</span></td>
+  </tr>
+  <tr>
+    <td><b>AI 视频 / 绘图</b></td>
+    <td>水滴（硬性要作品）、爱国者、牧舟</td>
+    <td>用即梦 / 可灵生成 3-5 条 15 秒短视频，讲清提示词怎么改。只有投内容岗才需要</td>
+    <td>半天</td>
+    <td><span class="tag t-low">低</span></td>
+  </tr>
+  <tr>
+    <td><b>法考</b></td>
+    <td>法务 / 合规岗（你不投）</td>
+    <td>明年 9 月。投 AI 产品岗不影响，被问到就说「明年 9 月，没停」</td>
+    <td>—</td>
+    <td><span class="tag t-low">不影响</span></td>
+  </tr>
+  <tr>
+    <td><b>英文</b></td>
+    <td>藏猫猫（英语可作工作语言）、海外产品岗</td>
+    <td>CET-4 能读文档。藏猫猫写的是「能够阅读海外产品资料」，不是口语要求，可以投</td>
+    <td>—</td>
+    <td><span class="tag t-low">可接受</span></td>
+  </tr>
+</table>
+</div>
+
+<div class="note">
+<b>一句话：</b>真正值得补的只有 RAG 一项。其余要么补不了（真实用户、理工科），要么优先级很低（AI 视频）。不要为了「凑齐 JD」去做一堆用不上的项目。
+</div>
+
+<!-- ══════════════════ 二、面试问题清单 ══════════════════ -->
+<h2 id="qa">二、面试问题清单<span class="num">点开看答法，详细版在《深挖应对手册》</span></h2>
+
+<h3>A. 开场必问（自我介绍之后立刻来）</h3>
+
+<details>
+  <summary>1. 为什么从法学转 AI？</summary>
+  <div class="body">
+    <p class="a">审合同的时候发现，同一个风险点会反复出现——80 多份合同里，市场推广类的问题就那几类。靠人一份份看效率太低，应该有工具。<br>
+    所以我先自己做了个审查工具，做的过程中发现我更感兴趣的是「怎么判断 AI 做得对不对」，而不是写代码。</p>
+    <p class="why">为什么要这么答：动机要有具体触发点（80 份合同），不能是「我热爱 AI」这种空话。</p>
+    <p class="redline">别说「法律行业在下降」「我不喜欢法律」——面试官会担心你对 AI 也是三分钟热度。</p>
+  </div>
+</details>
+
+<details>
+  <summary>2. 你没做过 AI 产品，凭什么投这个岗？</summary>
+  <div class="body">
+    <p class="a">我确实没有正式的产品实习。但我做过四件跟这个岗直接相关的事：<br>
+    ① 自己搭了 4 个能跑的应用，其中一个有 21 个标注点的评测集；<br>
+    ② 在好未来做过 AI 产品的内容与个人信息合规，知道 AI 产品在监管上会被问什么；<br>
+    ③ 做过两个带标注集的评测，知道「怎么定义好坏」比「怎么生成」难；<br>
+    ④ 300 多次 AI 协作会话，能自己排查 MCP、代理、模型接入的问题。<br>
+    这些不等于产品经验，但能证明我不是从零开始。</p>
+    <p class="why">结构：承认缺什么 → 列已有的 → 不吹成「等于经验」。</p>
+  </div>
+</details>
+
+<details>
+  <summary>3. 你最大的短板是什么？</summary>
+  <div class="body">
+    <p class="a">工程能力。我的项目是靠 AI 辅助写的，我能读懂、能改、能排障，但让我从零手写一个后端我不行。所以我投的都是产品/运营/评测方向，不投开发。</p>
+    <p class="why">答一个具体的、不影响目标岗位的短板，比「我太追求完美」真实一百倍。</p>
+  </div>
+</details>
+
+<details>
+  <summary>4. 法考没过，怎么做法务判断？（投合规相关岗必问）</summary>
+  <div class="body">
+    <p class="a">实习期间做的是执行层面：合同初审、检索、清单整理，产出是初稿和风险提示，有带教复核，不是最终意见。<br>
+    法考我计划明年 9 月。但没停下来——项目 04 是把劳动争议的请求权基础做成结构化引擎，829 条法条逐条对账，这个过程本身就是在系统补法条。</p>
+    <p class="redline">千万别说「法考不代表能力」。</p>
+  </div>
+</details>
+
+<details>
+  <summary>5. 你还投了哪些公司？</summary>
+  <div class="body">
+    <p class="a">主要在投 AI 产品/运营方向的实习，也有一些电商运营。我优先看的是能不能接触到真实的 AI 产品落地，而不是公司大小。</p>
+    <p class="why">不要报公司名单，说方向。说「只投了你们一家」显得假，说一堆公司显得海投。</p>
+  </div>
+</details>
+
+<h3>B. 项目深挖（按岗位选，最常问的三个）</h3>
+
+<details>
+  <summary>6. 你的评测集怎么建的？21 个标注点是怎么定的？</summary>
+  <div class="body">
+    <p class="a">按「一份合同里应该被识别出来的风险点」来定。三类合同各挑样本，人工标出所有应该报的风险，然后跑系统对答案。<br>
+    标注时我要求自己写清楚「为什么这个是风险」——如果标的人说不清理由，评测结果就没意义。</p>
+    <p class="a">21 个点是这么来的：租赁、劳动、技术服务三类，每类 7 个左右的核心风险。不是拍脑袋凑的整数，是逐条从样本里标出来的。</p>
+  </div>
+</details>
+
+<details>
+  <summary>7. 76.2% 的召回，剩下漏在哪？</summary>
+  <div class="body">
+    <p class="a">5 个漏检全在技术服务合同上。我的规则库是按租赁和劳动合同的风险模式建的，技术服务合同的核心风险是交付验收标准、知识产权归属、验收不通过的处理，这几类当时没建规则。</p>
+    <p class="a">我没有为了让数字好看去删掉这个样本——如果只有前三种合同，召回是 100%，但那个数字没有信息量，面试官一问「其他合同类型呢」就露馅。</p>
+    <p class="why">这题答好了是加分项：说明你懂「可解释的数字」比「漂亮的数字」值钱。</p>
+  </div>
+</details>
+
+<details>
+  <summary>8. 准确率 100%，是不是规则太保守？</summary>
+  <div class="body">
+    <p class="a">是。规则保守意味着只报高置信度的，所以误报少、漏报多。这是我在这个阶段主动做的取舍：宁可漏，不可误——法律场景里误报的代价是让律师白看一遍，久了就没人用了。</p>
+    <p class="why">主动承认取舍，比辩解「我的准确率就是高」强。</p>
+  </div>
+</details>
+
+<details>
+  <summary>9. 这些项目是你一个人做的吗？代码是 AI 写的吧？</summary>
+  <div class="body">
+    <p class="a">是我一个人做的，代码大部分是 AI 写的（Cursor / Claude Code）。产品设计、规则设计、评测标准是我定的，AI 负责实现，我负责读、改、调。</p>
+    <p class="why">这题必须主动承认。AI 岗面试官基本都能看出代码风格，主动说反而加分——说明你知道 AI 能做什么、不能做什么。</p>
+    <p class="redline">不要说「代码都是我手写的」，也不要贬低 AI 的作用。</p>
+  </div>
+</details>
+
+<details>
+  <summary>10. 你的 RAG 怎么做的？（补了 BM25 之后才能答好）</summary>
+  <div class="body">
+    <p class="a">我用 BM25 做检索基线，因为本地跑不了 embedding 模型。BM25 的优势是关键词精确匹配，法律术语恰好适合；劣势是语义近义词召回差——「违法解除」和「非法辞退」它认不出是同一个。<br>
+    所以我知道为什么生产环境要用向量检索，也知道混合检索（BM25 + 向量）比纯向量更适合法律场景。</p>
+    <p class="why">这题的关键不是「我用了 RAG」，是「我知道检索的边界在哪」。</p>
+  </div>
+</details>
+
+<h3>C. 实习深挖</h3>
+
+<details>
+  <summary>11. 好未来那个 AI 助手，你具体分析了什么？</summary>
+  <div class="body">
+    <p class="a">当时是从合规视角看的，不是产品视角。核心三个问题：<br>
+    ① 用户上传的内容能不能用来训练模型——著作权上看用户协议授权范围够不够，个人信息上看内容里有没有未成年人信息；<br>
+    ② AI 生成的内容归谁、出错谁负责；<br>
+    ③ 生成内容要不要标识，不能让人误以为是老师写的。<br>
+    产出是一份检索报告，把这三块的法规依据和风险点列出来，供内部合规梳理参考。</p>
+    <p class="redline">别说「我设计了 AI 产品的合规方案」「我参与了模型训练数据治理」——你没做过，一追问就崩。</p>
+  </div>
+</details>
+
+<details>
+  <summary>12. 那你觉得当时那份报告有什么不足？<span class="tag t-high">最关键</span></summary>
+  <div class="body">
+    <p class="a">两点。一是当时只做了法律风险清单，没落到产品动作上——比如「需要用户授权」这句话，产品经理要的是「在哪个页面、用什么文案、勾选框默认什么状态」。我给的是法律结论，不是可执行的需求。<br>
+    二是我当时对 AI 的能力边界理解不够，风险判断偏保守、偏笼统，说不清哪些场景是真高风险、哪些是理论上存在但实际很少发生。<br>
+    这两点是我后来自己动手做项目的直接原因。</p>
+    <p class="why"><b>整场面试最值钱的一段。</b>把「不扎实」主动说出来，说出具体哪里不扎实，然后接上「所以我后来做了什么」。这比硬撑可信一百倍，而且直接把话题引到你的强项。</p>
+  </div>
+</details>
+
+<details>
+  <summary>13. 合同初审 80 份，你具体看什么？</summary>
+  <div class="body">
+    <p class="a">市场推广合同主要看：投放标的和结算口径是否明确（曝光量/点击量怎么算、有没有水分条款）、付款节点和验收标准、违约责任对不对等、素材知识产权归属、有没有排他条款。<br>
+    采购合同主要看：标的和技术参数是否可验收、交付和验收流程、质保和售后、违约金比例、供应商资质。<br>
+    流程上是先过要素完整性（主体、标的、价款、期限、违约、争议解决），再把风险点标出来写修改意见，返回业务部门。</p>
+    <p class="why">「结算口径有没有水分条款」这种细节，只有真看过合同的人才说得出。</p>
+  </div>
+</details>
+
+<details>
+  <summary>14. 字节那几个数字怎么算的？<span class="tag t-mid">会算账的必问</span></summary>
+  <div class="body">
+    <p class="a">一天大概邀约 6 到 7 个人，实际到面 5 个左右，有 1 到 2 个爽约。一面通过率四五成，二面三成左右，二面过了三面基本就过。所以一天下来不到 1 个 offer，一个月 7 个左右，三个月累计 20 多个。offer 发出后八成会入职。</p>
+    <p class="a"><b>如果面试官追问「6 人 × 22 天应该不止 7 个」：</b>不是每天都满负荷邀约，一周实际集中打电话 3 到 4 天，其余时间在跟进流程、主持群面、跟业务方对齐需求。</p>
+    <p class="redline">这题的关键是别让面试官算出矛盾。如果他算出来了，主动承认节奏差异，别含糊过去。</p>
+  </div>
+</details>
+
+<details>
+  <summary>15. 你这段 HR 实习，对做产品/运营有什么用？</summary>
+  <div class="body">
+    <p class="a">两个用处。一是我知道业务方怎么定用人标准、怎么筛人——所以我现在自己投简历时，知道 HR 在那 10 秒里看什么，也知道怎么写才能被看见。二是我做过完整的多方协调：候选人、业务方、面试官、入职流程，这条线跟我后来做产品时协调研发和设计是一回事。</p>
+    <p class="redline">别说「让我更懂人」这种空话。</p>
+  </div>
+</details>
+
+<h3>D. 压力题（三个最难回答的）</h3>
+
+<details>
+  <summary>16. 你实习才三个月，能学到什么？</summary>
+  <div class="body">
+    <p class="a">三个月不够深入，但足够看清一个岗位的日常是什么样。我拿到的是执行层的完整流程：从接需求、看材料、出初稿到被复核改稿。这个流程我走通了，也知道自己缺什么。</p>
+  </div>
+</details>
+
+<details>
+  <summary>17. 双非本科，怎么跟科班的人竞争？</summary>
+  <div class="body">
+    <p class="a">学校不占优势，所以我用项目和实习补。我能拿出来的是 4 个能跑的应用、两个带标注集的评测、两段大厂实习——这些是可验证的，不是自我评价。</p>
+    <p class="why">不主动提学校，被问到就承认 + 转向证据。</p>
+  </div>
+</details>
+
+<details>
+  <summary>18. 你这些项目有人用吗？</summary>
+  <div class="body">
+    <p class="a">没有，都是我自己做的 demo，没有真实用户。这是我最大的短板——我知道真实用户会问什么、真实数据长什么样，这些是看文档学不会的。</p>
+    <p class="why">诚实回答 + 说清后果（我知道缺什么），比「我朋友在用」这种编造安全。</p>
+  </div>
+</details>
+
+<h3>E. 反问环节（必须准备 2-3 个）</h3>
+
+<div class="card tight">
+<ul>
+  <li>这个岗位现在最缺的是产品设计能力，还是效果度量能力？（显示你知道这两件事不同）</li>
+  <li>团队现在的评测是怎么做的？有没有固定的标注流程？（显示你关心方法论）</li>
+  <li>实习生会参与到什么程度——是执行需求，还是能提出自己的方案？（显示你想做事，不是混经历）</li>
+  <li>如果我入职，前一个月最希望我做出什么？（显示结果导向）</li>
+</ul>
+<p class="meta">不要问：薪资、加班、能不能远程（第一轮别问）。也不要问「公司未来规划」这种查官网就能看到的。</p>
+</div>
+
+<!-- ══════════════════ 三、自我介绍 ══════════════════ -->
+<h2 id="intro">三、自我介绍<span class="num">三个长度，按场合选</span></h2>
+
+<h3>① 30 秒版 —— HR 电话初筛 / 群面第一轮</h3>
+<div class="meta">约 110 字，正常语速 30 秒。目标：让对方记住「法学 + 做过 AI 工具」这个组合。</div>
+<div class="script">
+面试官好，我是李成业，北京农学院法学 2027 届。<em>过去一年在好未来和高途做过法务实习</em>，主要做 AI 产品的内容合规。业余我自己用 AI 做了几个工具，最完整的一个是合同审查，做了 21 个标注点的评测集。<em>想往 AI 产品方向做</em>，尤其是需要把效果标准定清楚的那种岗位。
+</div>
+
+<h3>② 60 秒版 —— 业务面 / 产品面标准开场</h3>
+<div class="meta">约 250 字，正常语速 60 秒。目标：讲清「做过什么 → 为什么转 → 想做什么」。</div>
+<div class="script">
+面试官好，我是李成业，北京农学院法学 2027 届。<span class="beat">〔停〕</span><br><br>
+
+过去一年我在好未来和高途做过法务实习，主要做 AI 产品的内容合规和个人信息保护，也审过 80 多份合同。<span class="beat">〔停〕</span><br><br>
+
+业余我自己用 AI 做了几个工具，最完整的一个是把合同审查拆成四步、做了 <em>21 个标注点的评测集</em>，召回 76%、准确率 100%。<span class="beat">〔停〕</span><br><br>
+
+想转产品的原因挺具体的：审合同的时候发现同一个风险点反复出现，靠人一份份看效率太低，应该有工具。所以我自己动手做了。做的过程里发现，我最感兴趣的其实是<em>「怎么判断 AI 做得对不对」</em>这件事。<span class="beat">〔停〕</span><br><br>
+
+所以我想做 AI 产品方向，尤其是评测、效果度量这块。
+</div>
+
+<h3>③ 90 秒版 —— 技术面 / 需要展开项目时</h3>
+<div class="meta">约 380 字，正常语速 90 秒。目标：让面试官觉得「这个人真做过」。</div>
+<div class="script">
+面试官好，我是李成业，北京农学院法学 2027 届，2027 年 6 月毕业。<span class="beat">〔停〕</span><br><br>
+
+先说做过什么。实习方面，我在好未来和高途做过法务实习，主要做 AI 产品的内容合规——学习机用户上传内容的权属分析、学而思网校 App 的个人信息保护，也审过 80 多份市场推广和采购合同。另外在字节做过抖音生活服务 BD 的招聘实习，负责川渝和广东两个区域。<span class="beat">〔停〕</span><br><br>
+
+项目方面，我自己用 AI 做了 4 个能跑的应用，加起来五千多行。最完整的是合同风险审查：我没有把整段合同丢给模型，而是把律师的审查动作拆成四步——条款定位、风险识别、依据检索、结论输出。然后定义了「优秀审查结论」的四个维度，标了 21 个点做评测集，当前召回 76%、准确率 100%，5 个漏检全部定位到了具体原因。<span class="beat">〔停〕</span><br><br>
+
+为什么转产品：审合同的时候发现同一个风险点反复出现，靠人看效率太低。我先自己做了工具，做的过程里发现我最感兴趣的是<em>「怎么把『什么叫对』定义成可量化的标准」</em>——这件事在 AI 产品里特别缺。<span class="beat">〔停〕</span><br><br>
+
+所以我想做 AI 产品/评测方向。我的短板也很清楚：没有正式的产品实习，项目都是 demo 没有真实用户。这是我接下来最想补的。
+</div>
+
+<div class="note">
+<b>三个版本怎么选：</b>不确定就讲 60 秒版。如果面试官说「详细说说项目」，直接切 90 秒版的后半段（从「项目方面」开始），不要从头重讲。
+</div>
+
+<h3>自我介绍的四条红线</h3>
+<div class="card tight">
+<ul>
+  <li><b>不要背稿。 </b>记住每段的「第一句」，中间用自己的话说。背稿的语速是平的，一听就知道在背。</li>
+  <li><b>不要超过 90 秒。 </b>超过 2 分钟面试官会走神，而且会觉得你不会抓重点。</li>
+  <li><b>不要一上来讲短板。 </b>短板放在最后一句，或者等他问。</li>
+  <li><b>不要用「赋能」「闭环」「抓手」这类词。 </b>你不是在写周报，是在跟人说话。</li>
+</ul>
+</div>
+
+<h3>练法（今晚 20 分钟能过一遍）</h3>
+<div class="card tight">
+<ol>
+  <li>把 60 秒版念 3 遍，用手机计时。超过 70 秒就删内容，不要加速。</li>
+  <li>录一遍音，回放听两件事：有没有「嗯、那个、就是」，语速是不是越来越快。</li>
+  <li>对着镜子说一遍，看有没有低头看稿。</li>
+  <li>让朋友随机打断你，问「你刚才说的 21 个标注点是什么」——练被打断后能接回来。</li>
+</ol>
+</div>
+
+<p class="meta" style="margin-top:30px; text-align:center; color:#9aa7b8;">
+详细答法见《深挖应对手册》· 岗位匹配见《AI能力要求对照》· 打招呼语见《投递策略与打招呼语》
+</p>
+
+</main>
+</body>
+</html>

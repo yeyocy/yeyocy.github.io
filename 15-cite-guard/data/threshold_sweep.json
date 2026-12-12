@@ -1,0 +1,117 @@
+{
+ "rows": 58,
+ "ok_min": 0.8,
+ "bad_max": 0.5333333333333333,
+ "sweep": [
+  {
+   "threshold": 0.35,
+   "tp": 14,
+   "fp": 0,
+   "tn": 36,
+   "fn": 8,
+   "precision": 1.0,
+   "recall": 0.6364,
+   "f1": 0.7778
+  },
+  {
+   "threshold": 0.4,
+   "tp": 14,
+   "fp": 0,
+   "tn": 36,
+   "fn": 8,
+   "precision": 1.0,
+   "recall": 0.6364,
+   "f1": 0.7778
+  },
+  {
+   "threshold": 0.45,
+   "tp": 20,
+   "fp": 0,
+   "tn": 36,
+   "fn": 2,
+   "precision": 1.0,
+   "recall": 0.9091,
+   "f1": 0.9524
+  },
+  {
+   "threshold": 0.5,
+   "tp": 20,
+   "fp": 0,
+   "tn": 36,
+   "fn": 2,
+   "precision": 1.0,
+   "recall": 0.9091,
+   "f1": 0.9524
+  },
+  {
+   "threshold": 0.55,
+   "tp": 22,
+   "fp": 0,
+   "tn": 36,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  {
+   "threshold": 0.6,
+   "tp": 22,
+   "fp": 0,
+   "tn": 36,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  {
+   "threshold": 0.65,
+   "tp": 22,
+   "fp": 0,
+   "tn": 36,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  {
+   "threshold": 0.7,
+   "tp": 22,
+   "fp": 0,
+   "tn": 36,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  {
+   "threshold": 0.75,
+   "tp": 22,
+   "fp": 0,
+   "tn": 36,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  {
+   "threshold": 0.8,
+   "tp": 22,
+   "fp": 36,
+   "tn": 0,
+   "fn": 0,
+   "precision": 0.3793,
+   "recall": 1.0,
+   "f1": 0.55
+  },
+  {
+   "threshold": 0.85,
+   "tp": 22,
+   "fp": 36,
+   "tn": 0,
+   "fn": 0,
+   "precision": 0.3793,
+   "recall": 1.0,
+   "f1": 0.55
+  }
+ ]
+}

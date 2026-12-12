@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>李成业 - AI 产品经理 - 简历</title><style>
+  @page { size: A4; margin: 9.5mm 11.5mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif;
+    font-size: 9.3pt; line-height: 1.38; color: #111;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  h1 { font-size: 18.5pt; margin: 0 0 2px; letter-spacing: 3px; font-weight: 700; }
+  .target { font-size: 10.2pt; font-weight: 700; color: #0b4f9e; margin: 0 0 2px; }
+  .meta { font-size: 8.6pt; color: #333; margin: 0 0 4px; }
+  .meta span { display: inline-block; margin-right: 7px; white-space: nowrap; }
+  .meta a { color: #0b4f9e; text-decoration: none; font-weight: 600; }
+  .intro {
+    font-size: 9.2pt; color: #222; margin: 0 0 1px; text-align: justify;
+    padding: 4px 8px; background: #f4f7fb; border-left: 3px solid #0b4f9e;
+  }
+  h2 {
+    font-size: 10.5pt; margin: 6.5px 0 3px; padding-bottom: 1px;
+    border-bottom: 1.2px solid #0b4f9e; color: #0b4f9e;
+    letter-spacing: 1px; font-weight: 700;
+  }
+  h2 .en { font-size: 7.6pt; color: #7a9ac0; font-weight: 400; letter-spacing: 0; margin-left: 6px; }
+  .item { margin: 0 0 3px; }
+  .row { display: flex; align-items: baseline; }
+  .org { font-weight: 700; font-size: 9.9pt; }
+  .role { color: #333; margin-left: 6px; font-size: 9.4pt; }
+  .plink { margin-left: 6px; font-size: 8.2pt; font-weight: 600; }
+  .plink a { color: #0b4f9e; text-decoration: none; }
+  .date { margin-left: auto; color: #555; font-size: 9pt; white-space: nowrap; padding-left: 8px; }
+  ul { margin: 1px 0 0; padding-left: 13px; }
+  li { margin: 0 0 1px; text-align: justify; }
+  li::marker { color: #0b4f9e; }
+  .sub { font-size: 9pt; color: #555; margin: 0; }
+  .todo { color: #c00000; font-weight: 700; }
+  .skills p { margin: 0 0 1px; text-align: justify; }
+  .skills b { color: #0b4f9e; }
+</style></head><body><h1>李成业</h1><p class="target">求职意向：e签宝 · AI 产品经理（法律科技方向 · 2027 届校招 · 杭州）</p><p class="meta"><span>男 · 2004.12</span><span>北京</span><span>19103999136</span><span>2910428628@qq.com</span><span>微信：yeyocy</span><span>作品集：<a href="https://yeyocy.github.io">yeyocy.github.io</a></span><span>GitHub：<a href="https://github.com/yeyocy">github.com/yeyocy</a></span></p><p class="intro">法学背景，在好未来、高途做过法务实习（涉及 AI 产品内容与个人信息合规），在字节做过业务招聘实习。业余围绕真实业务痛点独立完成并开源 11 个可运行项目（见作品集与 GitHub），覆盖合同审查桌面端（可逆脱敏上云）、RAG 检索落地、多专员 Agent 与离线评测体系。求职 e签宝 AI 产品经理（法律科技方向），期待将法律实务判断、审查清单与离线评测体系转化为可规模化的 AI 合同产品能力。</p><h2>教育背景<span class="en">EDUCATION</span></h2><div class="item"><div class="row"><span class="org">北京农学院</span><span class="role">法学（法学学士）</span><span class="date">2023.09 – 2027.06</span></div></div><h2>项目经历<span class="en">PROJECTS</span></h2><div class="item"><div class="row"><span class="org">ContractAgent · 企业合同审查台（桌面版 · 可逆脱敏）</span><span class="role">独立完成</span><span class="plink">[<a href="https://github.com/yeyocy/ContractAgent">GitHub</a> · <a href="https://github.com/yeyocy/ContractAgent/releases/tag/v4.0">v4.0桌面版</a>]</span><span class="date">2026.11 – 至今</span></div><ul><li><b>双引擎架构与可逆脱敏上云</b>：将合同审查拆成「条款定位 → <b>112 条本地规则</b>（33 部校验法条，区分法定依据与实务建议）→ 可选云端语义层」；为解企业隐私顾虑，设计<b>本机可逆假名化</b>（动态提取主体/简称/人名/自定义词）+ <b>金额等比缩放</b> + <b>日期随机平移</b> + 发送前对照预览，回传后精确还原原文字符区间，已开源并发布 <b>55.8 MB</b> Windows 桌面便携版（38 项单测全过）。</li><li><b>评测体系与迭代闭环</b>：定义定位准确、引用可溯、等级恰当、不越权四维标准；从早期 CLI 版（21 标注点，召回 76.2%）迭代至跨 6 类合同的离线评测集（12 份合同含 4 份强负样本、7 项干扰词用例），精确风险规则<b>准确率 100%、召回 96.15%、强负样本零误报、原文定位 100%</b>；刻意保留 1 处自然语言月度付款漏检作为真实边界样本。</li></ul></div><div class="item"><div class="row"><span class="org">法律 AI 套件：多专员 Agent / RAG 检索落地 / 回答审计</span><span class="role">独立完成</span><span class="plink">[<a href="https://github.com/yeyocy/yeyocy.github.io">源码</a>]</span><span class="date">2026.11 – 至今</span></div><ul><li><b>多专员案件办理 Agent</b>：拆分为 <b>8 个职责独立专员</b>，通过共享 CaseMemory 协作（避免多 Agent 无效对话），覆盖当事人追问算钱与律师多材料交叉找矛盾双流水线；12 项评测全通过、一致性 <b>100%</b>、7 专员链路耗时 <b>73ms</b>。</li><li><b>结构化推理与 RAG 检索落地</b>：829 条法条逐条对账，按「请求权 → 构成要件 → 举证责任 → 金额」确定性算钱（22/22 自测通过）；针对口语问法与法条术语的「语义鸿沟」（BM25 基线低 60 点），通过<b>领域术语映射 + 混合检索</b>将检索命中率提升 <b>+30pp 至 73.3%</b>（15 条标注验证）。</li><li><b>大模型回答审计与质量评测器</b>：搭建四维回答评分器（引用准确 / 推理可溯 / 立场恰当 / 越权检查，8/8 回归通过），以确定性引擎作标准答案质检豆包、DeepSeek 输出，实现<b>零误报</b>并反向抓出自身精度与时效 2 处 bug。</li></ul></div><h2>实习经历<span class="en">INTERNSHIP</span></h2><div class="item"><div class="row"><span class="org">字节跳动 · 抖音生活服务</span><span class="role">HR 招聘方向实习生</span><span class="date">2026.01 – 2026.03</span></div><ul><li><b>区域招聘执行</b>：参与抖音生活服务 在<b>川渝、广东</b>两地的招聘小组，独立承担初面邀约（日均 6 人）与<b>群面主持</b>（每周 2 场），记录表达、抗压、岗位认知等评价维度；跟进候选人从初面到入职全流程，累计发出 20+ 个 offer，入职率约 80%。</li></ul></div><div class="item"><div class="row"><span class="org">好未来（学而思）</span><span class="role">法务实习生 · AI 产品合规方向</span><span class="date">2025.09 – 2025.12</span></div><ul><li><b>内容权属与 AI 场景检索</b>：就学习机用户上传内容的权属与侵权风险做法律检索，结合 <b>AI 助手等产品场景</b>形成检索报告，涉及训练数据授权、生成内容权属、生成内容标识，供内部合规梳理参考。</li><li><b>个人信息保护</b>：参与学而思网校 App 收集场景梳理，起草上线前合规检查清单（权限与功能对应、告知同意、第三方 SDK 披露、未成年人监护人同意）。</li><li><b>合同初审</b>：完成市场推广、采购类合同初审 <b>80+ 份</b>，沉淀审查要点与模板——高频重复风险是后来做审查工具的直接起因。</li></ul></div><div class="item"><div class="row"><span class="org">高途</span><span class="role">法务实习生</span><span class="date">2025.03 – 2025.06</span></div><ul><li>审核多区域主体、多业务线合同，核查条款合规性与履约风险；参与业务风控，输出风险提示与处理建议；参与不同地区主体设立方案的法律论证。</li></ul></div><h2>校园与其他<span class="en">CAMPUS</span></h2><div class="item"><div class="row"><span class="org">校大学生记者团</span><span class="role">团长</span><span class="date">2024.09 – 2025.02</span></div><ul><li>统筹记者团整体工作，负责学校官微选题策划、内容撰写、排版设计与拍摄——<b>内容生产与选题判断</b>的实际训练。</li></ul></div><h2>技能<span class="en">SKILLS</span></h2><div class="skills"><p><b>基础资质：</b><b>CET-4</b> · <b>C1 驾驶证</b> · Word / Excel / PPT · Python（AI 辅助完成小型应用与评测脚本）</p><p><b>AI 生态与 Agent：</b>深度使用 <b>Gemini Pro / ChatGPT Plus / DeepSeek API</b>，熟悉多模型在推理深度、长文本与成本上的选型边界；长期实战 <b>WorkBuddy / Antigravity / Codex / TRAE / Claude Code</b> 等多款 AI Agent（累计 300+ 次协作），具备 MCP 配置、Chrome CDP 自动化及多模型接入排错能力</p><p><b>AI 产品方法：</b>需求拆解 · PRD · RAG 检索调优 · 多 Agent 边界设计 · 脱敏上云方案 · 评测集构建与 badcase 归因 · Vibe Coding</p></div></body></html>

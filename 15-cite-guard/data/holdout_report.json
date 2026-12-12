@@ -1,0 +1,33 @@
+{
+ "n": 34,
+ "correct": 30,
+ "accuracy": 0.8824,
+ "missed": 0,
+ "false_positive": 1,
+ "per_label": {
+  "OK": {
+   "total": 11,
+   "correct": 10
+  },
+  "REPEALED_LAW": {
+   "total": 6,
+   "correct": 6
+  },
+  "FABRICATED_LAW": {
+   "total": 5,
+   "correct": 5
+  },
+  "FABRICATED_ARTICLE": {
+   "total": 3,
+   "correct": 3
+  },
+  "MISQUOTED": {
+   "total": 5,
+   "correct": 5
+  },
+  "UNVERIFIABLE": {
+   "total": 4,
+   "correct": 1
+  }
+ }
+}

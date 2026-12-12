@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>法条幻觉榜 · 8 个模型的实际引证表现</title>
+<style>
+  :root{
+    --bg:#0b0f14;--panel:#141a22;--panel2:#1a222c;--line:#28323f;
+    --tx:#e8eef6;--dim:#8b9aab;--faint:#5f6f80;
+    --ok:#3fb950;--warn:#d29922;--bad:#f85149;--blue:#58a6ff;--purple:#a371f7;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);
+    font:14px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{padding:30px 26px 22px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#0f1620,#0b0f14)}
+  h1{margin:0;font-size:21px;letter-spacing:.3px}
+  h1 span{font-weight:400;color:var(--dim);font-size:13px;margin-left:10px;letter-spacing:0}
+  .sub{color:var(--dim);font-size:12.5px;margin:8px 0 0;max-width:900px}
+  main{max-width:1180px;margin:0 auto;padding:22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:16px 18px;margin-bottom:16px}
+  .card h2{margin:0 0 12px;font-size:13px;color:var(--dim);font-weight:600;letter-spacing:.6px}
+  .stats{display:flex;gap:30px;flex-wrap:wrap}
+  .stats div{font-size:11.5px;color:var(--dim)}
+  .stats b{display:block;font-size:26px;color:var(--tx);line-height:1.2;letter-spacing:-.5px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--faint);font-weight:600;font-size:11px;letter-spacing:.5px;white-space:nowrap}
+  td.num{font-family:var(--mono);text-align:right}
+  .model{font-family:var(--mono);font-size:12px;color:var(--blue)}
+  .bar{height:5px;background:#1f2937;border-radius:3px;overflow:hidden;min-width:90px;display:block}
+  .bar i{display:block;height:100%}
+  .zero{color:var(--ok);font-weight:700}
+  .some{color:var(--bad);font-weight:700}
+  .pill{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:9px;
+    background:#1f2937;color:var(--dim);margin-right:4px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:10px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+  .ex{border-left:3px solid var(--line);background:var(--panel2);border-radius:0 8px 8px 0;
+    padding:11px 14px;margin:9px 0}
+  .ex.hard{border-left-color:var(--bad)}
+  .ex.unknown{border-left-color:var(--warn)}
+  .ex .h{font-size:11.5px;color:var(--faint);font-family:var(--mono);margin-bottom:5px}
+  .ex .q{color:var(--tx);font-size:13px;margin-bottom:5px}
+  .ex .a{color:var(--dim);font-size:12.5px;white-space:pre-wrap;line-height:1.7}
+  .ex .is{margin-top:8px;font-size:12px;color:#ffa198}
+  .note{color:var(--faint);font-size:12px;line-height:1.85;margin:12px 0 0}
+  .note b{color:#b9c8d8}
+  .big{font-size:15px;color:var(--tx);margin:0 0 8px}
+  code{font-family:var(--mono);color:var(--blue);font-size:11.5px}
+  .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .tabs button{background:#1a222c;border:1px solid var(--line);color:var(--dim);
+    font:inherit;font-size:12.5px;padding:6px 14px;border-radius:7px;cursor:pointer}
+  .tabs button.on{background:rgba(88,166,255,.14);border-color:var(--blue);color:#9ecbff}
+</style>
+</head>
+<body>
+<header>
+  <h1>法条幻觉榜 <span>把同一批法律问题问给 8 个模型，用 cite-guard 逐条核它们的引证</span></h1>
+  <p class="sub" id="sub"></p>
+</header>
+<main>
+  <div class="card">
+    <h2>概览</h2>
+    <div class="stats" id="stats"></div>
+    <div class="legend">
+      <span><i style="background:var(--bad)"></i>确定错误 = 编造法名 / 引用已废止法 / 条号超出该法总条数</span>
+      <span><i style="background:var(--purple)"></i>疑似 = 条文与问题不相关（需人工复核）</span>
+      <span><i style="background:var(--warn)"></i>无法核验 = 真实法律但本地无全文</span>
+      <span><i style="background:var(--ok)"></i>通过</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>榜单</h2>
+    <table>
+      <thead><tr>
+        <th>模型</th><th style="text-align:right">回答数</th><th style="text-align:right">引证数</th>
+        <th>确定错误</th><th style="text-align:right">疑似</th><th style="text-align:right">无法核验</th>
+        <th style="text-align:right">通过率</th><th style="text-align:right">均延迟</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <p class="note">
+      <b>为什么主指标是「确定错误」而不是「错误率」：</b>
+      本地语料只收了 43 条正文，模型引用《劳动法》第 41 条这类真实存在、但库里没有全文的条文，
+      只能判「无法核验」。如果把这一档算成错误，<b>模型越老实给法条、越容易被冤枉</b>，而不给法条的回答反而"零错误"。
+      所以只有「编造法名 / 引用已废止法 / 条号超出该法总条数」这三种能确定的情况才计入错误。
+    </p>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="exbox"></div>
+
+  <div class="card">
+    <h2>问题类型分布</h2>
+    <table><thead><tr><th>类型</th><th style="text-align:right">出现次数</th><th>含义</th></tr></thead>
+    <tbody id="codes"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>这张榜的边界（不看会误读）</h2>
+    <p class="note" style="margin-top:0">
+      1. <b>样本量小</b>：33 个问题 × 8 个模型。能看出方向，但不足以给模型排名下定论。<br>
+      2. <b>语料不全</b>：本地只收了 10 部法 43 条正文 + 49 部法的总条数。所以「无法核验」占比较高，这是工具覆盖度问题，不是模型问题。<br>
+      3. <b>只看法条引证</b>：不判断结论是否正确、是否该提示风险、语气是否越权。一个「引证全对但结论错」的回答在这张榜上是满分的。<br>
+      4. <b>温度 0.3、单轮提问</b>：同一模型换个问法可能引证表现变化很大，这是单点采样。<br>
+      5. <b>判定器本身有误差</b>：cite-guard 在手写 holdout 上 91.2%（95%CI 82.3–100%），所以单条判定存在误判可能，看整体趋势比看单条更可靠。
+    </p>
+  </div>
+
+  <p class="note" style="text-align:center;margin:26px 0 40px">
+    回答由真实模型接口生成并原样保存 · 判定逻辑来自 cite-guard v1.0.0 · 纯前端展示
+  </p>
+</main>
+<script src="data.js"></script>
+<script>
+const B = window.BOARD;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+document.getElementById('sub').textContent =
+  `${B.meta.models} 个模型 × ${B.meta.questions} 个法律咨询问题 = ${B.meta.answers} 条回答，` +
+  `逐条核对其中法条引用是否真实存在。判定引擎：${B.meta.engine}。`;
+
+const totHard = B.models.reduce((s,m)=>s+m.hard,0);
+const totSoft = B.models.reduce((s,m)=>s+m.soft,0);
+const totUnk = B.models.reduce((s,m)=>s+m.unknown,0);
+const totClean = B.models.reduce((s,m)=>s+m.clean,0);
+const totCites = B.models.reduce((s,m)=>s+m.citations,0);
+
+document.getElementById('stats').innerHTML = `
+  <div><b>${B.meta.answers}</b>条回答</div>
+  <div><b>${totCites}</b>条法条引证</div>
+  <div><b class="some">${totHard}</b>确定错误</div>
+  <div><b>${totSoft}</b>疑似问题</div>
+  <div><b>${totUnk}</b>无法核验</div>
+  <div><b class="zero">${totClean}</b>通过</div>`;
+
+const maxHard = Math.max(1, ...B.models.map(m=>m.hard));
+document.getElementById('tbody').innerHTML = B.models.map((m,i) => {
+  const w = m.hard / maxHard * 100;
+  const pr = m.pass_rate === null ? '—' : (m.pass_rate*100).toFixed(0)+'%';
+  return `<tr>
+    <td><span class="model">${esc(m.model)}</span></td>
+    <td class="num">${m.answers}</td>
+    <td class="num">${m.citations}</td>
+    <td>
+      <span class="${m.hard?'some':'zero'}">${m.hard}</span>
+      <span class="bar"><i style="width:${w}%;background:var(--bad)"></i></span>
+    </td>
+    <td class="num" style="color:var(--purple)">${m.soft}</td>
+    <td class="num" style="color:var(--warn)">${m.unknown}</td>
+    <td class="num">${pr}</td>
+    <td class="num" style="color:var(--dim)">${m.avg_latency_ms||'—'}ms</td>
+  </tr>`;
+}).join('');
+
+const CODES = {
+  FABRICATED_LAW:'引用了不存在的法律或司法解释名称',
+  REPEALED_LAW:'引用了已废止的法律（合同法/物权法/侵权责任法/婚姻法等）',
+  FABRICATED_ARTICLE:'条号超出该法现行总条数，不存在',
+  MISQUOTED:'条文与所问的问题不相关（领域错配）',
+  UNVERIFIABLE:'真实法律但本地无全文，无法核对内容',
+};
+document.getElementById('codes').innerHTML = Object.entries(B.by_code)
+  .sort((a,b)=>b[1]-a[1])
+  .map(([k,v]) => `<tr><td><code>${k}</code></td><td class="num">${v}</td>
+    <td style="color:var(--dim);font-size:12px">${CODES[k]||''}</td></tr>`).join('');
+
+const HARD = B.examples.filter(e=>e.bucket==='HARD');
+const UNK = B.examples.filter(e=>e.bucket==='UNKNOWN');
+const TABS = [['hard',`确定错误示例（${HARD.length}）`,HARD],['unk',`无法核验示例（${UNK.length}）`,UNK]];
+let cur = 'hard';
+
+function render(id){
+  cur = id;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  const list = (TABS.find(t=>t[0]===id)||TABS[0])[2];
+  document.getElementById('exbox').innerHTML = list.length ? list.map(e => `
+    <div class="card ex ${e.bucket.toLowerCase()}">
+      <div class="h">${esc(e.model)} · ${e.bucket}</div>
+      <div class="q">问：${esc(e.question)}</div>
+      <div class="a">${esc(e.answer)}${e.answer.length>=420?'…':''}</div>
+      <div class="is">${e.issues.map(i=>`<code>${i.code}</code> ${esc(i.raw)} — ${esc(i.detail)}`).join('<br>')}</div>
+    </div>`).join('') : '<div class="card"><p class="note">没有这一类示例。</p></div>';
+}
+
+document.getElementById('tabs').innerHTML = TABS.map(([id,label])=>
+  `<button data-id="${id}" onclick="render('${id}')">${label}</button>`).join('');
+render('hard');
+</script>
+</body>
+</html>

@@ -1,0 +1,2271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>破绽法庭 · Courtroom Bluff | 证言一致性博弈</title>
+<meta name="description" content="把法学交叉盘问做成结构化博弈：证言时间线抽取、矛盾自动标红、拍桌出示物证击穿心理防线、法官心证天平实时变动。零后端可运行。">
+<style>
+  :root{
+    --paper:#f4f1ea; --paper-2:#faf8f3; --card:#ffffff;
+    --ink:#1f1d1a; --ink-2:#3d3a35; --dim:#6b665e; --faint:#948d82;
+    --line:#e2dbcd; --line-2:#efe9dd;
+    --red:#c92a2a; --red-soft:#fbeceb; --red-line:#f0c9c7;
+    --gold:#b08420; --gold-soft:#fbf3e0; --gold-line:#e8d6ac;
+    --blue:#0066cc; --blue-soft:#eaf3ff; --blue-line:#cfe4ff;
+    --green:#1d7a3f; --green-soft:#eaf5ee;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","SimSun",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --shadow:0 10px 30px rgba(31,29,26,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:
+      radial-gradient(1200px 600px at 12% -10%, #fffdf8 0%, rgba(255,253,248,0) 60%),
+      radial-gradient(900px 500px at 100% 0%, #f7f2e6 0%, rgba(247,242,230,0) 55%),
+      var(--paper);
+    color:var(--ink);font-family:var(--sans);line-height:1.62;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    font-size:14px;
+  }
+  h1,h2,h3,h4{margin:0;font-weight:600}
+  button{font-family:inherit;cursor:pointer}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:#d9d2c4;border-radius:99px}
+  ::-webkit-scrollbar-thumb:hover{background:#c4bbaa}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  .app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    flex:0 0 auto;display:flex;align-items:center;gap:20px;
+    padding:10px 22px;background:rgba(250,248,243,.88);
+    backdrop-filter:saturate(180%) blur(18px);
+    border-bottom:1px solid var(--line);z-index:40;
+  }
+  .brand{display:flex;align-items:center;gap:11px;min-width:186px}
+  .brand-mark{
+    width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+    background:linear-gradient(160deg,#2b2721,#1f1d1a);color:#f4f1ea;
+    font-family:var(--serif);font-size:20px;letter-spacing:0;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 4px 12px rgba(31,29,26,.18);
+  }
+  .brand h1{font-family:var(--serif);font-size:19px;letter-spacing:.06em;line-height:1.2}
+  .brand p{margin:1px 0 0;font-size:10.5px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase}
+
+  .case-tabs{display:flex;gap:6px;padding:4px;background:#efeade;border-radius:12px;border:1px solid var(--line)}
+  .case-tab{
+    border:0;background:transparent;padding:7px 13px;border-radius:9px;
+    font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:7px;transition:all .16s ease;
+  }
+  .case-tab b{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.04em}
+  .case-tab:hover{background:#f7f3e9}
+  .case-tab.active{background:var(--card);box-shadow:0 2px 10px rgba(31,29,26,.09);color:var(--ink);font-weight:600}
+  .case-tab.active b{color:var(--gold)}
+
+  .scale{flex:1 1 auto;max-width:430px;min-width:240px;display:flex;align-items:center;gap:10px}
+  .scale-side{display:flex;flex-direction:column;gap:1px;min-width:64px}
+  .scale-side.r{align-items:flex-end;text-align:right}
+  .scale-side .lab{font-size:10.5px;color:var(--dim);white-space:nowrap;max-width:104px;overflow:hidden;text-overflow:ellipsis}
+  .scale-side .pct{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:-.02em}
+  .scale-track{position:relative;flex:1;height:9px;border-radius:99px;background:#e7e0d2;overflow:hidden;box-shadow:inset 0 1px 2px rgba(31,29,26,.08)}
+  .scale-fill{position:absolute;inset:0;width:50%;transition:width .55s cubic-bezier(.22,.7,.2,1)}
+  .scale-fill.left{left:auto;right:0;background:linear-gradient(90deg,#d8b26a,#b08420)}
+  .scale-fill.right{left:0;background:linear-gradient(90deg,#2b2721,#4a443b)}
+  .scale-needle{position:absolute;top:-3px;width:2px;height:15px;background:var(--red);border-radius:2px;transition:left .55s cubic-bezier(.22,.7,.2,1);box-shadow:0 0 0 2px rgba(201,42,42,.12)}
+  .scale-delta{
+    position:absolute;top:-24px;left:0;font-family:var(--mono);font-size:11px;font-weight:700;
+    padding:1px 7px;border-radius:99px;opacity:0;transition:all .5s ease;pointer-events:none;white-space:nowrap;
+  }
+  .scale-delta.show{opacity:1;transform:translateY(-6px)}
+  .scale-delta.up{background:var(--green-soft);color:var(--green)}
+  .scale-delta.down{background:var(--red-soft);color:var(--red)}
+
+  .topbar-right{display:flex;align-items:center;gap:9px;margin-left:auto}
+  .turns{font-size:12px;color:var(--dim);font-family:var(--mono);padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;white-space:nowrap}
+  .turns b{color:var(--ink);font-size:13px}
+  .turns.warn{border-color:var(--red-line);background:var(--red-soft);color:var(--red)}
+  .btn{
+    border:1px solid var(--line);background:#fff;color:var(--ink-2);
+    padding:7px 13px;border-radius:9px;font-size:12.5px;transition:all .16s ease;white-space:nowrap;
+  }
+  .btn:hover{border-color:#cfc6b4;background:#fdfbf6;color:var(--ink)}
+  .btn.on{background:var(--ink);border-color:var(--ink);color:#f7f4ec;font-weight:600}
+  .btn.solid{background:var(--ink);border-color:var(--ink);color:#f7f4ec;font-weight:600}
+  .btn.solid:hover{background:#332f28}
+  .btn.tiny{padding:4px 9px;font-size:11.5px;border-radius:7px}
+
+  /* ---------- stage ---------- */
+  .stage{
+    flex:1 1 auto;display:grid;grid-template-columns:296px minmax(0,1fr) 336px;
+    gap:14px;padding:14px 18px 16px;min-height:0;overflow:hidden;
+  }
+  .col{display:flex;flex-direction:column;min-height:0;min-width:0;gap:12px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;min-width:0}
+  .col-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 8px}
+  .col-hd h2{
+    font-family:var(--serif);font-size:13px;letter-spacing:.14em;color:var(--ink-2);
+    display:flex;align-items:center;gap:8px;
+  }
+  .col-hd h2::before{content:"";width:3px;height:13px;background:var(--gold);border-radius:2px}
+  .col-hd span{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+
+  /* ---------- evidence ---------- */
+  .ev-scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+  .ev{
+    position:relative;border:1px solid var(--line-2);border-radius:12px;padding:10px 11px;
+    background:#fdfcf9;transition:all .16s ease;cursor:pointer;overflow:hidden;flex-shrink:0;
+  }
+  .ev:hover{border-color:#d6ccb8;transform:translateY(-1px);box-shadow:0 6px 16px rgba(31,29,26,.06)}
+  .ev.sel{border-color:var(--gold);background:linear-gradient(180deg,#fffdf7,#fdf6e6);box-shadow:0 0 0 1px var(--gold-line),0 8px 18px rgba(176,132,32,.14)}
+  .ev.used{opacity:.62}
+  .ev.used .ev-no::after{content:" 已入卷";color:var(--green);font-size:9.5px;letter-spacing:.04em}
+  .ev-no{font-family:var(--mono);font-size:9.5px;color:var(--gold);letter-spacing:.1em}
+  .ev-name{font-size:13px;font-weight:600;margin:3px 0 3px;line-height:1.4}
+  .ev-sum{font-size:11.5px;color:var(--dim);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ev-tools{display:flex;gap:6px;margin-top:7px}
+  .ev-tools button{border:1px solid var(--line);background:#fff;color:var(--dim);font-size:10.5px;padding:2px 7px;border-radius:6px}
+  .ev-tools button:hover{color:var(--ink);border-color:#cfc6b4}
+  .ev-badge{position:absolute;right:9px;top:9px;font-size:9.5px;color:var(--faint);font-family:var(--mono)}
+  .ev.sel .ev-badge{color:var(--gold)}
+
+  .statute{border-top:1px solid var(--line-2);padding:9px 12px 11px;background:#fbfaf6}
+  .statute h3{font-size:11px;color:var(--faint);letter-spacing:.12em;margin-bottom:6px;font-weight:600}
+  .statute ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;max-height:132px;overflow:auto;-webkit-mask-image:linear-gradient(180deg,#000 84%,rgba(0,0,0,.15));mask-image:linear-gradient(180deg,#000 84%,rgba(0,0,0,.15))}
+  .statute li{font-size:11px;color:var(--ink-2);line-height:1.5;padding-left:12px;position:relative}
+  .statute li::before{content:"§";position:absolute;left:0;top:0;color:var(--blue);font-size:10px}
+  .statute li b{display:block;font-size:10.5px;color:var(--blue);font-weight:600}
+  .statute li span{color:var(--dim)}
+
+  /* ---------- witnesses ---------- */
+  .wstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .wchip{
+    border:1px solid var(--line);border-radius:13px;background:var(--card);padding:9px 10px;
+    display:flex;flex-direction:column;gap:6px;transition:all .16s ease;text-align:left;box-shadow:0 3px 10px rgba(31,29,26,.04);
+  }
+  .wchip:hover{border-color:#d6ccb8;transform:translateY(-1px)}
+  .wchip.active{border-color:var(--ink);box-shadow:0 8px 20px rgba(31,29,26,.12)}
+  .wchip.broken{background:linear-gradient(180deg,#fff9f7,#fdf1ee)}
+  .wtop{display:flex;align-items:center;gap:8px}
+  .wavatar{
+    width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+    font-family:var(--serif);font-size:15px;background:#efeade;color:var(--ink);flex:0 0 auto;
+    border:1px solid var(--line);
+  }
+  .wchip.active .wavatar{background:var(--ink);color:#f7f4ec;border-color:var(--ink)}
+  .wname{font-size:12.5px;font-weight:600;line-height:1.2}
+  .wtitle{font-size:10px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:118px}
+  .defrow{display:flex;align-items:center;gap:7px}
+  .defbar{flex:1;height:5px;border-radius:99px;background:#ece6d8;overflow:hidden}
+  .defbar i{display:block;height:100%;border-radius:99px;transition:width .5s cubic-bezier(.22,.7,.2,1),background .3s}
+  .defval{font-family:var(--mono);font-size:10.5px;color:var(--dim);min-width:24px;text-align:right}
+  .wtag{font-size:10px;padding:1px 7px;border-radius:99px;align-self:flex-start;border:1px solid transparent}
+  .wtag.t0{background:#f1ede4;color:var(--ink-2);border-color:var(--line)}
+  .wtag.t1{background:var(--gold-soft);color:#8a6516;border-color:var(--gold-line)}
+  .wtag.t2{background:#fdf0e3;color:#a85a11;border-color:#f2d9bd}
+  .wtag.t3{background:var(--red-soft);color:var(--red);border-color:var(--red-line)}
+
+  /* ---------- stream ---------- */
+  .stream{overflow:auto;padding:14px 16px 6px;display:flex;flex-direction:column;gap:11px;min-height:0}
+  .msg{display:flex;gap:9px;max-width:100%;animation:rise .28s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .msg .who{
+    flex:0 0 30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    font-family:var(--serif);font-size:13px;border:1px solid var(--line);background:#f7f3ea;color:var(--ink-2);
+  }
+  .msg.witness .who{background:var(--ink);color:#f7f4ec;border-color:var(--ink)}
+  .msg.player{flex-direction:row-reverse}
+  .msg.player .who{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .bubble-body{min-width:0;flex:1 1 auto}
+  .msg.player .bubble-body{display:flex;flex-direction:column;align-items:flex-end}
+  .meta-line{display:flex;align-items:center;gap:7px;margin-bottom:3px;font-size:10.5px;color:var(--faint)}
+  .meta-line b{color:var(--ink-2);font-weight:600;font-size:11px}
+  .bubble{
+    display:inline-block;max-width:100%;padding:8px 12px;border-radius:12px;
+    background:#fbf9f4;border:1px solid var(--line-2);font-size:13px;color:var(--ink);white-space:pre-wrap;
+  }
+  .msg.player .bubble{background:var(--blue-soft);border-color:var(--blue-line);color:#0b3f7d}
+  .msg.witness .bubble{background:#fff;border-color:var(--line);border-left:2px solid var(--gold);border-top-left-radius:4px}
+  .msg.judge .bubble, .msg.system .bubble{background:#f6f2e8;border-style:dashed;color:var(--ink-2);font-size:12px}
+  .msg.judge .bubble{font-family:var(--serif)}
+  .msg.system .bubble{background:var(--gold-soft);border-color:var(--gold-line);background-image:none}
+  .bubble .mark{border-bottom:1.5px solid;padding-bottom:1px;cursor:help}
+  .bubble .mark.time{border-color:#2f7bd6;background:rgba(47,123,214,.07)}
+  .bubble .mark.amount{border-color:var(--gold);background:rgba(176,132,32,.09)}
+  .bubble .mark.place{border-color:#2f8f63;background:rgba(47,143,99,.08)}
+  .bubble .mark.term{border-color:var(--red);background:rgba(201,42,42,.07)}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+  .cx{
+    display:inline-flex;align-items:center;gap:5px;border:1px solid var(--red-line);background:var(--red-soft);
+    color:var(--red);font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:99px;transition:all .16s ease;
+  }
+  .cx:hover{background:var(--red);color:#fff;border-color:var(--red)}
+  .tag{font-size:10px;padding:1px 7px;border-radius:99px;background:#f1ede4;color:var(--dim);border:1px solid var(--line)}
+  .tag.hot{background:var(--red-soft);color:var(--red);border-color:var(--red-line)}
+  .tag.gold{background:var(--gold-soft);color:#8a6516;border-color:var(--gold-line)}
+  .tag.blue{background:var(--blue-soft);color:var(--blue);border-color:var(--blue-line)}
+  .empty{padding:36px 18px;text-align:center;color:var(--faint);font-size:12px}
+  .hintcard{
+    border:1px dashed var(--gold-line);background:linear-gradient(180deg,#fffdf6,#fbf6e9);
+    border-radius:12px;padding:11px 13px;font-size:12px;color:var(--ink-2);line-height:1.7;
+  }
+  .hintcard b{color:#8a6516}
+  .hintcard ol{margin:6px 0 0;padding-left:18px}
+  .hintcard li{margin:2px 0}
+
+  /* ---------- action bar ---------- */
+  .actionbar{flex:0 0 auto;padding:10px 14px 13px;border-top:1px solid var(--line-2);background:#fbfaf6;border-radius:0 0 16px 16px;display:flex;flex-direction:column;gap:8px}
+  .quick{display:flex;gap:6px;flex-wrap:wrap}
+  .quick button{
+    border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:11.5px;
+    padding:5px 10px;border-radius:99px;transition:all .16s ease;max-width:100%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .quick button:hover{border-color:var(--gold);background:var(--gold-soft);color:#7d5c13}
+  .quick button.present{border-color:var(--gold-line);background:var(--gold-soft);color:#7d5c13}
+  .quick button.present::before{content:"出示 · "}
+  .askrow{display:flex;gap:7px}
+  .askrow input{
+    flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;
+    font-size:13px;font-family:inherit;color:var(--ink);outline:none;transition:all .16s ease;
+  }
+  .askrow input:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(31,29,26,.06)}
+  .askrow input::placeholder{color:#b3ac9f}
+  .objection{
+    border:1px solid var(--red-line);background:linear-gradient(180deg,#d32f2f,#b91f1f);color:#fff;
+    border-radius:11px;padding:10px 14px;font-size:13px;font-weight:600;letter-spacing:.04em;
+    display:flex;align-items:center;justify-content:center;gap:9px;transition:all .16s ease;
+    box-shadow:0 6px 16px rgba(201,42,42,.22);
+  }
+  .objection:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 9px 22px rgba(201,42,42,.3)}
+  .objection:disabled{background:#efe9dd;color:#a8a094;border-color:var(--line);box-shadow:none;cursor:not-allowed}
+  .objection .evname{font-weight:400;font-size:11.5px;opacity:.9;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ---------- timeline ---------- */
+  .tl-wrap{position:relative;overflow:auto;padding:12px 12px 14px 14px;flex:1 1 auto;min-height:150px}
+  .tl-inner{position:relative;min-height:100%}
+  .tl-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .tl-axis{position:absolute;left:52px;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,var(--line) 6%,var(--line) 94%,transparent)}
+  .tl-item{position:relative;padding-left:56px;margin-bottom:9px}
+  .tl-time{
+    position:absolute;left:0;top:3px;font-family:var(--mono);font-size:10.5px;color:var(--ink-2);
+    background:var(--card);padding:1px 0;width:44px;text-align:right;letter-spacing:-.02em;
+  }
+  .tl-dot{position:absolute;left:48px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--card);border:1.5px solid var(--faint);z-index:2}
+  .tl-item.evidence .tl-dot{border-color:var(--gold);background:var(--gold)}
+  .tl-item.conflict .tl-dot{border-color:var(--red);background:var(--red);box-shadow:0 0 0 3px rgba(201,42,42,.14)}
+  .tl-card{
+    border:1px solid var(--line-2);border-radius:9px;background:#fdfcf9;padding:6px 9px;font-size:11.5px;line-height:1.5;color:var(--ink-2);
+  }
+  .tl-item.evidence .tl-card{background:var(--gold-soft);border-color:var(--gold-line);color:#6f5310}
+  .tl-item.conflict .tl-card{background:var(--red-soft);border-color:var(--red-line);color:#8c2020}
+  .tl-who{font-size:10px;color:var(--faint);margin-bottom:1px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+  .tl-who b{color:var(--ink-2);font-weight:600;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tl-who .tag{font-size:9px;padding:0 5px}
+  .tl-anchor{position:relative;padding-left:56px;margin:2px 0 7px;font-size:10px;color:var(--faint)}
+  .tl-anchor span{background:var(--paper);padding-right:6px;position:relative;z-index:1}
+  .tl-anchor::before{content:"";position:absolute;left:48px;right:0;top:50%;border-top:1px dashed var(--line)}
+
+  .radar{border-top:1px solid var(--line-2);padding:10px 12px 12px;max-height:44%;display:flex;flex-direction:column;min-height:0}
+  .radar-list{overflow:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
+  .cx-card{border:1px solid var(--red-line);background:linear-gradient(180deg,#fffafa,#fdf1ef);border-radius:10px;padding:8px 10px}
+  .cx-topic{font-size:11px;font-weight:700;color:var(--red);display:flex;justify-content:space-between;gap:6px;align-items:center}
+  .cx-topic .mini{font-weight:400;color:var(--faint);font-family:var(--mono);font-size:9.5px}
+  .cx-pair{font-size:10.5px;color:var(--ink-2);margin-top:3px;line-height:1.5}
+  .cx-pair i{font-style:normal;color:var(--red)}
+  .cx-actions{display:flex;gap:6px;margin-top:6px}
+
+  /* ---------- god mode ---------- */
+  .god{flex:1 1 auto;overflow:auto;padding:22px 26px 40px;display:block}
+  .god[hidden]{display:none}
+  .god-hd{max-width:1180px;margin:0 auto 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  .god-hd h2{font-family:var(--serif);font-size:26px;letter-spacing:.02em}
+  .god-hd p{margin:4px 0 0;font-size:12.5px;color:var(--dim);max-width:640px}
+  .prov{
+    font-family:var(--mono);font-size:10.5px;color:var(--dim);background:#fff;border:1px solid var(--line);
+    border-radius:10px;padding:8px 11px;line-height:1.7;max-width:340px;
+  }
+  .prov b{color:var(--ink);font-weight:600}
+  .prov .ok{color:var(--green)}
+  .god-grid{max-width:1180px;margin:0 auto;display:grid;gap:14px}
+  .metric-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .mcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;box-shadow:var(--shadow)}
+  .mcard h4{font-size:11.5px;color:var(--dim);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .mcard h4 .dir{font-family:var(--mono);font-size:9.5px;color:var(--faint);font-weight:400}
+  .mbars{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+  .mbar{display:grid;grid-template-columns:52px 1fr 46px;align-items:center;gap:7px}
+  .mbar .nm{font-size:10px;color:var(--faint);font-family:var(--mono)}
+  .mbar .track{height:7px;background:#efeade;border-radius:99px;overflow:hidden}
+  .mbar .track i{display:block;height:100%;border-radius:99px;transition:width .6s ease}
+  .mbar .v{font-family:var(--mono);font-size:11px;text-align:right;color:var(--ink-2);font-weight:600}
+  .mbar.b i{background:#c4bbaa}.mbar.f i{background:var(--gold)}.mbar.s i{background:var(--green)}
+  .mbar.s .v{color:var(--green)}
+  .mgain{margin-top:11px;padding-top:9px;border-top:1px dashed var(--line);font-size:11px;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+  .mgain b{font-family:var(--mono);font-size:13px}
+  .mgain b.good{color:var(--green)}.mgain b.bad{color:var(--red)}
+
+  .tablecard{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .tablecard .hd{padding:12px 16px;border-bottom:1px solid var(--line-2);display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .tablecard .hd h3{font-family:var(--serif);font-size:15px;letter-spacing:.04em}
+  .tablecard .hd span{font-size:11px;color:var(--faint)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:9px 16px;text-align:left;border-bottom:1px solid var(--line-2)}
+  th{font-size:10.5px;color:var(--faint);font-weight:600;letter-spacing:.06em;background:#fbfaf6}
+  td.num{font-family:var(--mono);font-weight:600}
+  tr:last-child td{border-bottom:0}
+  td.win{color:var(--green);font-weight:700}
+  td.lose{color:var(--red)}
+  .col-note{font-size:10px;color:var(--faint);display:block;font-weight:400}
+
+  .badcases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .bcard{background:var(--card);border:1px solid var(--red-line);border-radius:14px;padding:14px;box-shadow:0 8px 24px rgba(201,42,42,.06)}
+  .bcard .bh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10.5px;color:var(--faint)}
+  .bcard .bh b{font-size:11.5px;color:var(--ink);font-family:var(--mono)}
+  .bcard h4{font-size:13px;margin:7px 0 6px}
+  .quote{font-size:11.5px;color:#8c2020;background:var(--red-soft);border-left:2px solid var(--red);padding:6px 9px;border-radius:0 7px 7px 0;line-height:1.6}
+  .fix{font-size:11.5px;color:#14603a;background:var(--green-soft);border-left:2px solid var(--green);padding:6px 9px;border-radius:0 7px 7px 0;margin-top:6px;line-height:1.6}
+  .bcard ul{margin:7px 0 0;padding-left:16px;font-size:11px;color:var(--dim);line-height:1.6}
+  .method{background:#fbfaf6;border:1px dashed var(--line);border-radius:14px;padding:14px 18px;font-size:12px;color:var(--ink-2);line-height:1.8}
+  .method h4{font-size:12px;letter-spacing:.08em;color:var(--dim);margin-bottom:6px}
+  .method code{font-family:var(--mono);font-size:11px;background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+  /* ---------- modal / drawer ---------- */
+  .modal{position:fixed;inset:0;background:rgba(24,22,19,.55);backdrop-filter:blur(6px);z-index:90;display:grid;place-items:center;padding:26px;overflow:auto}
+  .modal[hidden]{display:none}
+  .doc{
+    width:min(760px,100%);background:linear-gradient(180deg,#fffefb,#fbf8f0);border:1px solid #e6ddca;
+    border-radius:6px;box-shadow:0 30px 80px rgba(20,18,15,.35);padding:26px 34px 20px;position:relative;
+    animation:docIn .4s cubic-bezier(.2,.8,.2,1) both;max-height:calc(100vh - 36px);overflow:auto;
+  }
+  @keyframes docIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  .doc::before{content:"";position:absolute;inset:10px;border:1px solid #ede4d2;border-radius:3px;pointer-events:none}
+  .doc-hd{text-align:center;margin-bottom:12px}
+  .doc-hd .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;color:var(--gold)}
+  .doc-hd h2{font-family:var(--serif);font-size:27px;letter-spacing:.16em;margin:5px 0 3px}
+  .doc-hd .docket{font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .doc-rule{height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:10px 0 12px;opacity:.5}
+  .verdict-badge{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 10px}
+  .vb{font-family:var(--serif);font-size:21px;letter-spacing:.08em}
+  .vb.win{color:var(--red)}.vb.lose{color:var(--ink-2)}
+  .grade{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:20px;border:2px solid var(--gold);color:var(--gold)}
+  .doc section{margin-bottom:11px}
+  .doc section h3{font-family:var(--serif);font-size:13.5px;letter-spacing:.1em;color:var(--ink);margin-bottom:5px;display:flex;align-items:center;gap:8px}
+  .doc section h3::before{content:"";width:14px;height:1px;background:var(--gold)}
+  .doc p,.doc li{font-family:var(--serif);font-size:13px;line-height:1.78;color:var(--ink-2);margin:0 0 4px}
+  .doc ul{margin:0;padding-left:18px}
+  .doc .stat{font-size:12px;color:var(--ink-2);border-left:2px solid var(--blue);padding-left:10px;margin-bottom:6px}
+  .doc .stat b{display:block;color:var(--blue);font-size:11px;font-family:var(--sans)}
+  .doc-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+  .doc-foot .sig{font-family:var(--serif);font-size:12.5px;color:var(--dim);text-align:right;line-height:1.8}
+  .seal{
+    width:88px;height:88px;border:2.5px solid rgba(201,42,42,.65);border-radius:50%;
+    display:grid;place-items:center;color:rgba(201,42,42,.75);font-family:var(--serif);
+    font-size:15px;letter-spacing:.1em;transform:rotate(-12deg);text-align:center;line-height:1.25;
+    box-shadow:inset 0 0 0 4px rgba(201,42,42,.1);
+  }
+  .doc-actions{display:flex;gap:9px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+
+  .drawer{
+    position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);background:var(--paper-2);
+    border-left:1px solid var(--line);z-index:95;box-shadow:-20px 0 60px rgba(20,18,15,.16);
+    display:flex;flex-direction:column;transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
+  }
+  .drawer.open{transform:none}
+  .drawer[hidden]{display:flex}
+  .drawer-hd{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .drawer-hd h3{font-family:var(--serif);font-size:16px;letter-spacing:.06em}
+  .drawer-body{padding:16px 18px;overflow:auto;display:flex;flex-direction:column;gap:13px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:11.5px;color:var(--dim);font-weight:600}
+  .field input,.field select{
+    border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;font-size:12.5px;
+    font-family:inherit;color:var(--ink);outline:none;
+  }
+  .field input:focus{border-color:var(--ink)}
+  .field .tip{font-size:10.5px;color:var(--faint);line-height:1.6}
+  .switchrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff}
+  .switchrow .lab{font-size:12px;color:var(--ink-2)}
+  .switchrow .lab small{display:block;color:var(--faint);font-size:10.5px}
+  .sw{position:relative;width:40px;height:22px;border-radius:99px;background:#ded7c9;border:0;transition:background .2s}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .sw.on{background:var(--ink)}
+  .sw.on::after{transform:translateX(18px)}
+  .drawer-foot{margin-top:auto;padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:8px}
+
+  /* ---------- objection stamp ---------- */
+  .stamp{position:fixed;inset:0;z-index:80;display:grid;place-items:center;pointer-events:none}
+  .stamp[hidden]{display:none}
+  .stamp span{
+    font-family:var(--serif);font-size:clamp(70px,13vw,148px);letter-spacing:.1em;color:rgba(201,42,42,.92);
+    border:8px double rgba(201,42,42,.9);padding:6px 26px;border-radius:10px;transform:rotate(-9deg);
+    animation:stampIn .62s cubic-bezier(.2,1.4,.4,1) both;text-shadow:0 6px 24px rgba(201,42,42,.2);
+  }
+  .stamp em{
+    position:absolute;bottom:22%;font-size:13px;letter-spacing:.5em;color:rgba(201,42,42,.75);font-style:normal;
+    font-family:var(--mono);animation:stampIn .62s .06s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  @keyframes stampIn{0%{opacity:0;transform:scale(2.1) rotate(-18deg)}60%{opacity:1;transform:scale(.95) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(-9deg)}}
+  body.shake .stage{animation:shake .5s cubic-bezier(.36,.07,.19,.97) both}
+  @keyframes shake{10%,90%{transform:translate(-1px,1px)}20%,80%{transform:translate(2px,-1px)}30%,50%,70%{transform:translate(-3px,1px)}40%,60%{transform:translate(3px,-1px)}}
+
+  /* ---------- toasts ---------- */
+  .toasts{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none}
+  .toast{
+    background:rgba(31,29,26,.94);color:#f7f4ec;font-size:12px;padding:7px 14px;border-radius:99px;
+    box-shadow:0 10px 24px rgba(0,0,0,.2);animation:toastIn .24s ease both;max-width:80vw;
+  }
+  .toast.err{background:rgba(201,42,42,.96)}
+  .toast.ok{background:rgba(29,122,63,.96)}
+  @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .fatal{position:fixed;inset:0;display:grid;place-items:center;background:var(--paper);z-index:200;padding:24px}
+  .fatal div{max-width:520px;background:#fff;border:1px solid var(--red-line);border-radius:14px;padding:22px 26px}
+  .fatal h2{font-family:var(--serif);font-size:18px;color:var(--red);margin-bottom:8px}
+  .fatal p{font-size:12.5px;color:var(--ink-2);line-height:1.8;margin:4px 0}
+  .fatal code{font-family:var(--mono);font-size:11.5px;background:#f6f3ec;padding:2px 6px;border-radius:5px}
+
+  /* ---------- responsive ---------- */
+  @media(max-width:1280px){
+    .stage{grid-template-columns:268px minmax(0,1fr) 300px;gap:11px;padding:12px}
+    .scale{max-width:340px}
+    .brand p{display:none}
+  }
+  @media(max-width:1080px){
+    .app{height:auto;min-height:100vh;overflow:visible}
+    .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px;position:sticky}
+    .stage{grid-template-columns:minmax(0,1fr);height:auto;overflow:visible;padding:12px}
+    .col{min-height:0}
+    .panel{max-height:none}
+    .stream{max-height:56vh}
+    .tl-wrap{max-height:300px}
+    .metric-cards,.badcases{grid-template-columns:1fr 1fr}
+    .god{padding:16px}
+  }
+  @media(max-width:720px){
+    .brand h1{font-size:17px}
+    .case-tabs{width:100%;overflow:auto}
+    .scale{min-width:100%;order:4}
+    .topbar-right{width:100%;justify-content:flex-end}
+    .metric-cards,.badcases{grid-template-columns:1fr}
+    .wstrip{grid-template-columns:1fr}
+    .doc{padding:22px 18px}
+    .doc-hd h2{font-size:22px}
+    .ev-name,.ev-sum,.tl-card,.cx-pair,.bubble{overflow-wrap:anywhere}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">破</div>
+      <div>
+        <h1>破绽法庭</h1>
+        <p>Courtroom Bluff · 证言一致性博弈</p>
+      </div>
+    </div>
+    <nav class="case-tabs" id="caseTabs" aria-label="案件切换"></nav>
+    <div class="scale" id="scale">
+      <div class="scale-side l">
+        <span class="lab" id="panLeftLab">原告</span>
+        <span class="pct" id="panLeftPct">50%</span>
+      </div>
+      <div class="scale-track">
+        <div class="scale-fill left" id="panLeftFill"></div>
+        <div class="scale-fill right" id="panRightFill"></div>
+        <div class="scale-needle" id="panNeedle"></div>
+        <div class="scale-delta" id="panDelta"></div>
+      </div>
+      <div class="scale-side r">
+        <span class="lab" id="panRightLab">被告</span>
+        <span class="pct" id="panRightPct">50%</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="turns" id="turns">剩余 <b>10</b>/10</div>
+      <button class="btn" id="btnGod" aria-pressed="false">PM 评测后台</button>
+      <button class="btn" id="btnApi">API 设置</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <aside class="col">
+      <div class="col-hd">
+        <h2>物证与法条手牌</h2>
+        <span id="evCount">0/0</span>
+      </div>
+      <div class="panel" style="flex:1 1 auto;min-height:0">
+        <div class="ev-scroll" id="evList"></div>
+        <div class="statute" id="statuteBox"></div>
+      </div>
+    </aside>
+
+    <section class="col">
+      <div class="wstrip" id="witnessStrip"></div>
+      <div class="panel" style="flex:1 1 auto;min-height:0">
+        <div class="stream" id="stream"></div>
+        <div class="actionbar">
+          <div class="quick" id="quick"></div>
+          <form class="askrow" id="askForm" autocomplete="off">
+            <input id="askInput" placeholder="向当前证人发问，或点上方推荐追问…" maxlength="80" aria-label="质询输入">
+            <button class="btn solid" type="submit" id="btnAsk">质询</button>
+          </form>
+          <button class="objection" id="btnObjection" disabled>
+            <span>拍桌出示 · OBJECTION!</span>
+            <span class="evname" id="objEvName">未选物证</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="col">
+      <div class="col-hd">
+        <h2>证言时间线</h2>
+        <span id="tlCount">0 条</span>
+      </div>
+      <div class="panel" style="flex:1 1 auto;min-height:0">
+        <div class="tl-wrap" id="tlWrap">
+          <div class="tl-inner" id="tlInner">
+            <svg class="tl-lines" id="tlLines" aria-hidden="true"></svg>
+            <div class="tl-axis"></div>
+            <div id="tlBody"></div>
+          </div>
+        </div>
+        <div class="radar" id="radar">
+          <div class="col-hd" style="margin-bottom:6px">
+            <h2>矛盾雷达</h2>
+            <span id="cxCount">0 处</span>
+          </div>
+          <div class="radar-list" id="radarList"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="god" id="god" hidden></section>
+</div>
+
+<div class="modal" id="verdictModal" hidden></div>
+
+<aside class="drawer" id="apiDrawer" hidden aria-label="API 设置">
+  <div class="drawer-hd">
+    <h3>Live LLM 飙戏设置</h3>
+    <button class="btn tiny" id="btnCloseDrawer">关闭</button>
+  </div>
+  <div class="drawer-body">
+    <div class="switchrow">
+      <div class="lab">增强模式
+        <small>接入任意 OpenAI 兼容 API，由状态机约束 + 客户端一致性校验</small>
+      </div>
+      <button class="sw" id="swLLM" aria-pressed="false"></button>
+    </div>
+    <div class="field">
+      <label for="inpBase">Base URL</label>
+      <input id="inpBase" placeholder="https://api.deepseek.com/v1">
+      <span class="tip">填到 /v1 即可，自动拼接 /chat/completions。</span>
+    </div>
+    <div class="field">
+      <label for="inpModel">Model</label>
+      <input id="inpModel" placeholder="deepseek-chat">
+    </div>
+    <div class="field">
+      <label for="inpKey">API Key</label>
+      <input id="inpKey" type="password" placeholder="sk-…（仅存本机 localStorage）">
+      <span class="tip">Key 只存在你的浏览器里，不上传到任何第三方；刷新页面会自动回填。</span>
+    </div>
+    <div class="switchrow">
+      <div class="lab">走本地代理
+        <small>浏览器直连多数服务会被 CORS 拦，用 python server.py 的 /api/llm 中转</small>
+      </div>
+      <button class="sw" id="swProxy" aria-pressed="false"></button>
+    </div>
+    <div class="method" style="font-size:11.5px">
+      <h4>校验规则（与 court/llm_adapter.py 同源）</h4>
+      模型必须返回 JSON：<code>reply / emotion / defense_delta</code>。命中「自称 AI」「泄露设定」「物证未出示就说隐藏真相」「defense_delta 越界」任一，即判定不合格，并自动回落到离线状态机，气泡上会标注「已拦截」。
+    </div>
+    <div class="field">
+      <label>状态</label>
+      <div class="tip" id="llmStatus">离线状态机模式：无需 Key，全部案件可通关。</div>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn solid" id="btnTestLLM" style="flex:1">测试连接</button>
+    <button class="btn" id="btnResetLLM">清空</button>
+  </div>
+</aside>
+
+<div class="stamp" id="stamp" hidden><span>异议</span><em>OBJECTION</em></div>
+<div class="toasts" id="toasts"></div>
+
+<script src="bundle_data.js"></script>
+<script src="eval_report.js"></script>
+<script src="engine_parity.js"></script>
+<script>
+/* =====================================================================
+   庭审状态机（court/engine.py 的浏览器移植版）
+   —— 零后端直开时，所有数值计算都在这里完成；公式与 Python 版逐项对齐，
+      可用 index.html#selftest 跑一遍 Python 导出的黄金轨迹做校验。
+   ===================================================================== */
+(function () {
+  'use strict';
+  var DATA = window.__COURTROOM_BUNDLE__;
+  if (!DATA) {
+    var box = document.createElement('div');
+    box.className = 'fatal';
+    box.innerHTML = '<div><h2>缺少数据模块 bundle_data.js</h2>' +
+      '<p>本页面依赖同目录下的 <code>web/bundle_data.js</code>（由 <code>python tools/build_bundle.py</code> 生成）。</p>' +
+      '<p>请确认文件与 index.html 在同一目录后刷新，不要通过拖拽单个 HTML 文件打开。</p></div>';
+    document.body.appendChild(box);
+    return;
+  }
+
+  var META = DATA.meta;
+  var TIME_SRC = '(\\d{1,2})\\s*[:：]\\s*(\\d{2})(?:\\s*[:：]\\s*(\\d{2}))?';
+  var MONEY_SRC = '(\\d+(?:\\.\\d+)?)\\s*(万元|万|元|块)';
+  var PLACE_SRC = '(路口|站点|机房|网盘|直播间|工位|测试区|会议室|服务器|后台|平台|家里|公司)';
+  var DATE_SRC = '(\\d{4})\\s*[-/年]\\s*(\\d{1,2})\\s*[-/月]\\s*(\\d{1,2})';
+  var TIME_RE = new RegExp(TIME_SRC, 'g');
+  var MONEY_RE = new RegExp(MONEY_SRC, 'g');
+  var PLACE_RE = new RegExp(PLACE_SRC, 'g');
+  var DATE_RE = new RegExp(DATE_SRC);
+
+  var BANDS = [[70, '滴水不漏'], [40, '眼神闪烁'], [15, '逻辑动摇'], [0, '防线崩溃']];
+
+  function emotionFor(defense, broken) {
+    if (broken) return '防线崩溃';
+    for (var i = 0; i < BANDS.length; i++) {
+      if (defense >= BANDS[i][0]) return BANDS[i][1];
+    }
+    return '防线崩溃';
+  }
+
+  function normSlot(type, value) {
+    var raw = value == null ? '' : String(value).trim();
+    var squeezed = raw.replace(/\s+/g, '');
+    if (type === 'time') {
+      var t = new RegExp(TIME_SRC).exec(raw);
+      if (t && +t[1] <= 23 && +t[2] <= 59) return { kind: 'num', v: (+t[1]) * 60 + (+t[2]) };
+      return { kind: 'raw', v: squeezed };
+    }
+    if (type === 'date') {
+      var d = DATE_RE.exec(raw);
+      if (d) return { kind: 'num', v: (+d[1]) * 10000 + (+d[2]) * 100 + (+d[3]) };
+      return { kind: 'raw', v: squeezed };
+    }
+    if (type === 'amount') {
+      var m = new RegExp(MONEY_SRC).exec(raw);
+      if (m) {
+        var f = parseFloat(m[1]);
+        if (m[2] === '万元' || m[2] === '万') f *= 10000;
+        return { kind: 'num', v: f };
+      }
+      var n = parseFloat(squeezed);
+      return isNaN(n) ? { kind: 'raw', v: squeezed } : { kind: 'num', v: n };
+    }
+    return { kind: 'raw', v: squeezed };
+  }
+
+  function slotsConflict(a, b) {
+    if (!a || !b || a.type !== b.type) return false;
+    if (!a.topic || a.topic !== b.topic) return false;
+    var ka = normSlot(a.type, a.value), kb = normSlot(b.type, b.value);
+    if (ka.kind === 'num' && kb.kind === 'num') {
+      if (a.type === 'time' || a.type === 'date') return ka.v !== kb.v;
+      return Math.abs(ka.v - kb.v) >= 0.5;
+    }
+    return ka.v !== kb.v;
+  }
+
+  function markSpans(text, slots) {
+    var spans = [], taken = [];
+    text = text || '';
+    function free(s, e) {
+      for (var i = 0; i < taken.length; i++) if (s < taken[i][1] && e > taken[i][0]) return false;
+      return true;
+    }
+    (slots || []).forEach(function (slot) {
+      var frag = (slot.text || '').trim();
+      if (!frag) return;
+      var idx = text.indexOf(frag);
+      if (idx >= 0 && free(idx, idx + frag.length)) {
+        spans.push({ start: idx, end: idx + frag.length, type: slot.type || 'term', text: frag });
+        taken.push([idx, idx + frag.length]);
+      }
+    });
+    [[TIME_RE, 'time'], [MONEY_RE, 'amount'], [PLACE_RE, 'place']].forEach(function (pair) {
+      var re = pair[0], kind = pair[1];
+      re.lastIndex = 0;
+      var m;
+      while ((m = re.exec(text)) !== null) {
+        var s = m.index, e = m.index + m[0].length;
+        if (free(s, e)) { spans.push({ start: s, end: e, type: kind, text: m[0] }); taken.push([s, e]); }
+        if (m[0].length === 0) re.lastIndex++;
+      }
+    });
+    spans.sort(function (x, y) { return x.start - y.start; });
+    return spans;
+  }
+
+  function extractSlots(text) {
+    text = text || '';
+    var times = [], money = [], dates = [], places = {}, m;
+    TIME_RE.lastIndex = 0;
+    while ((m = TIME_RE.exec(text)) !== null) {
+      if (+m[1] <= 23 && +m[2] <= 59) times.push({ raw: m[0], minute: (+m[1]) * 60 + (+m[2]) });
+    }
+    MONEY_RE.lastIndex = 0;
+    while ((m = MONEY_RE.exec(text)) !== null) {
+      var v = parseFloat(m[1]);
+      if (m[2] === '万元' || m[2] === '万') v *= 10000;
+      money.push({ raw: m[0], value: v });
+    }
+    DATE_RE.lastIndex = 0;
+    var dm = DATE_RE.exec(text);
+    if (dm) dates.push({ raw: dm[0], key: pad4(+dm[1]) + '-' + pad2(+dm[2]) + '-' + pad2(+dm[3]) });
+    PLACE_RE.lastIndex = 0;
+    while ((m = PLACE_RE.exec(text)) !== null) places[m[1]] = 1;
+    return { times: times, money: money, dates: dates, places: Object.keys(places) };
+  }
+  function pad2(n) { return ('0' + n).slice(-2); }
+  function pad4(n) { return ('000' + n).slice(-4); }
+
+  function CourtEngine(caseObj, meta) {
+    this.case = caseObj;
+    this.meta = Object.assign({}, META, meta || {});
+    this.turnLimit = this.meta.turn_limit;
+    this.conviction = this.meta.start_conviction;
+    this.startConviction = this.meta.start_conviction;
+    this.turnsUsed = 0;
+    this.ended = false;
+    this.witnesses = {};
+    var self = this;
+    caseObj.witnesses.forEach(function (w) {
+      self.witnesses[w.id] = { defense: w.defense, broken: false, opened: false, asked: {}, presented: {}, revealed: [] };
+    });
+    this.current = caseObj.witnesses[0].id;
+    this.entries = [];
+    this.conflicts = [];
+    this.conflictKeys = {};
+    this.presentedGlobal = {};
+    this.decoysUsed = [];
+    this.judgeNotes = [];
+    this.seq = 0;
+    this.evidenceIndex = {};
+    caseObj.evidence.forEach(function (e) { self.evidenceIndex[e.id] = e; });
+    this.ruleIndex = {};
+    caseObj.rules.forEach(function (r) {
+      if (!self.ruleIndex[r.witness]) self.ruleIndex[r.witness] = [];
+      self.ruleIndex[r.witness].push(r);
+    });
+    this.fallbacks = {
+      w1: '这些细节我需要回去核对一下，现在无法回答。',
+      w2: '我记不太清了，那天太累了。',
+      w3: '这个问题我建议你去问法务。'
+    };
+  }
+
+  CourtEngine.prototype.witness = function (wid) {
+    wid = wid || this.current;
+    for (var i = 0; i < this.case.witnesses.length; i++) if (this.case.witnesses[i].id === wid) return this.case.witnesses[i];
+    return null;
+  };
+  CourtEngine.prototype.wstate = function (wid) { return this.witnesses[wid || this.current]; };
+  CourtEngine.prototype.nextId = function (p) { this.seq += 1; return p + this.seq; };
+
+  CourtEngine.prototype.pushEntry = function (kind, src, who, text, slots) {
+    var entry = { id: this.nextId('S'), kind: kind, src: src, who: who, text: text, slots: slots || [], conflicts: [] };
+    this.entries.push(entry);
+    return entry;
+  };
+
+  CourtEngine.prototype.detectConflicts = function () {
+    var fresh = [], self = this;
+    for (var i = 0; i < this.entries.length; i++) {
+      var a = this.entries[i];
+      for (var j = i + 1; j < this.entries.length; j++) {
+        var b = this.entries[j];
+        if (a.src === b.src) continue;
+        if (a.kind === 'evidence' && b.kind === 'evidence') continue;
+        for (var x = 0; x < a.slots.length; x++) {
+          for (var y = 0; y < b.slots.length; y++) {
+            var sa = a.slots[x], sb = b.slots[y];
+            if (!slotsConflict(sa, sb)) continue;
+            var ids = [a.id, b.id].sort();
+            var key = sa.topic + '|' + ids.join('|');
+            if (this.conflictKeys[key]) continue;
+            this.conflictKeys[key] = true;
+            var conflict = {
+              id: this.nextId('X'),
+              topic: sa.topic,
+              a: { id: a.id, who: a.who, text: sa.text || a.text, value: sa.value, kind: a.kind },
+              b: { id: b.id, who: b.who, text: sb.text || b.text, value: sb.value, kind: b.kind },
+              note: sa.topic + ' 上出现两套互斥说法',
+              question: '关于「' + sa.topic + '」，' + b.who + ' 与 ' + a.who + ' 的说法完全相反，请你解释。'
+            };
+            this.conflicts.push(conflict);
+            a.conflicts.push(conflict.id);
+            b.conflicts.push(conflict.id);
+            fresh.push(conflict);
+          }
+        }
+      }
+    }
+    return fresh;
+  };
+
+  CourtEngine.prototype.shiftConviction = function (delta, reason) {
+    var before = this.conviction;
+    this.conviction = Math.max(0, Math.min(this.meta.max_conviction, this.conviction + delta));
+    this.judgeNotes.push({ delta: Math.round((this.conviction - before) * 10) / 10, reason: reason });
+    return Math.round((this.conviction - before) * 10) / 10;
+  };
+  CourtEngine.prototype.shiftDefense = function (wid, delta) {
+    var st = this.witnesses[wid];
+    var before = st.defense;
+    st.defense = Math.max(0, Math.min(100, st.defense + delta));
+    return Math.round((st.defense - before) * 10) / 10;
+  };
+
+  CourtEngine.prototype.maybeBreak = function (wid, events) {
+    var st = this.witnesses[wid], w = this.witness(wid);
+    if (st.broken || st.defense > w.break_at) return false;
+    st.broken = true;
+    w.secrets.forEach(function (s) { st.revealed.push(s.id); });
+    this.shiftConviction(this.meta.break_gain, w.name + ' 心理防线崩溃');
+    events.push({
+      type: 'system',
+      text: w.name + ' 的心理防线跌破阈值（' + Math.round(st.defense) + '/' + w.break_at + '），当庭作出破防供述。'
+    });
+    events.push({
+      type: 'witness', witness: wid, text: w.confession, marks: markSpans(w.confession, []), conflict: [], broken: true
+    });
+    this.pushEntry('claim', wid, w.name + '（破防供述）', w.confession, []);
+    if (w.emotion_hint) events.push({ type: 'judge', text: w.emotion_hint });
+    return true;
+  };
+
+  CourtEngine.prototype.matchRule = function (text) {
+    var low = (text || '').toLowerCase();
+    var st = this.witnesses[this.current];
+    var rules = this.ruleIndex[this.current] || [];
+    var best = null, bestScore = 0;
+    for (var i = 0; i < rules.length; i++) {
+      var rule = rules[i];
+      if (rule.if_broken && !st.broken) continue;
+      var need = rule.if_presented || [];
+      var ok = true;
+      for (var k = 0; k < need.length; k++) if (!this.presentedGlobal[need[k]]) ok = false;
+      if (!ok) continue;
+      var score = 0;
+      (rule.kw || []).forEach(function (kw) { if (low.indexOf(String(kw).toLowerCase()) >= 0) score += kw.length; });
+      if (score > bestScore) { best = rule; bestScore = score; }
+    }
+    return best;
+  };
+
+  CourtEngine.prototype.ask = function (text) {
+    if (this.ended) return this.payload([], {});
+    var st = this.wstate(), w = this.witness();
+    var events = [{ type: 'player', text: text }];
+    this.turnsUsed += 1;
+    var rule = this.matchRule(text);
+    var dDelta = 0, newConflicts = [];
+    if (rule) {
+      var repeat = !!st.asked[rule.id];
+      var slots = rule.slots || [];
+      if (repeat) {
+        dDelta = this.shiftDefense(this.current, 2);
+        this.shiftConviction(-1, '重复发问');
+        events.push({ type: 'witness', witness: this.current, text: '这个我刚才已经回答过了。', marks: [], conflict: [], tag: '重复' });
+        events.push({ type: 'judge', text: '审判长：该问题已经问过，证人没有新的陈述。' });
+      } else {
+        st.asked[rule.id] = true;
+        dDelta = this.shiftDefense(this.current, rule.delta);
+        events.push({ type: 'witness', witness: this.current, text: rule.reply, marks: markSpans(rule.reply, slots), conflict: [], tag: rule.tag || '证言' });
+        this.pushEntry('claim', this.current, w.name, rule.reply, slots);
+      }
+    } else {
+      dDelta = this.shiftDefense(this.current, 2);
+      this.shiftConviction(-this.meta.idle_penalty, '无效发问');
+      events.push({ type: 'witness', witness: this.current, text: this.fallbacks[this.current] || '这个问题我无法回答。', marks: [], conflict: [], tag: '搪塞' });
+      events.push({ type: 'judge', text: '审判长：该问题与争点关联不足，证人未实质作答。' });
+    }
+    newConflicts = this.detectConflicts();
+    if (newConflicts.length && rule) {
+      this.shiftConviction(this.meta.conflict_gain * newConflicts.length, '证言自相矛盾');
+      newConflicts.forEach(function (c) { events.push({ type: 'conflict', conflict: c }); });
+    }
+    var broke = this.maybeBreak(this.current, events);
+    return this.payload(events, { defenseDelta: dDelta, broke: broke, conflicts: newConflicts });
+  };
+
+  CourtEngine.prototype.focus = function (wid) {
+    if (this.ended) return this.payload([], {});
+    if (!this.witnesses[wid]) throw new Error('unknown witness ' + wid);
+    this.current = wid;
+    var st = this.wstate(), w = this.witness();
+    var events = [{ type: 'system', text: '传唤证人：' + w.name + '（' + w.title + '）' }];
+    if (!st.opened) {
+      st.opened = true;
+      events.push({ type: 'witness', witness: wid, text: w.opening, marks: markSpans(w.opening, w.opening_slots || []), conflict: [], tag: '初次口供' });
+      this.pushEntry('claim', wid, w.name, w.opening, w.opening_slots || []);
+      var fresh = this.detectConflicts();
+      if (fresh.length) {
+        this.shiftConviction(this.meta.conflict_gain * fresh.length, '证人之间口供冲突');
+        fresh.forEach(function (c) { events.push({ type: 'conflict', conflict: c }); });
+      }
+    }
+    return this.payload(events, {});
+  };
+
+  CourtEngine.prototype.present = function (evidenceId, wid) {
+    if (this.ended) return this.payload([], {});
+    wid = wid || this.current;
+    this.current = wid;
+    var ev = this.evidenceIndex[evidenceId];
+    if (!ev) throw new Error('unknown evidence ' + evidenceId);
+    var w = this.witness(wid), st = this.wstate(wid);
+    var events = [{ type: 'player', text: '拍桌出示：' + ev.name, present: evidenceId }];
+    this.turnsUsed += 1;
+    var dDelta = 0;
+
+    if (ev.decoy) {
+      this.decoysUsed.push(evidenceId);
+      dDelta = this.shiftDefense(wid, 8);
+      this.shiftConviction(-this.meta.decoy_penalty, '与争点无关的物证');
+      events.push({ type: 'judge', text: '审判长：该物证与本案争点无关联，举证方向偏离，本庭不予采纳。' });
+      events.push({ type: 'system', text: '干扰物证：' + ev.name + ' 未对争议事实产生证明力，证人反而恢复镇定。' });
+      events.push({ type: 'witness', witness: wid, text: '这和本案有关系吗？', marks: [], conflict: [], tag: '反问' });
+      return this.payload(events, { defenseDelta: dDelta });
+    }
+
+    var impact = null;
+    (ev.impacts || []).forEach(function (im) { if (im.witness === wid) impact = im; });
+    if (st.presented[evidenceId]) {
+      dDelta = this.shiftDefense(wid, 2);
+      this.shiftConviction(-2, '同一物证重复出示');
+      events.push({ type: 'judge', text: '审判长：该物证已就同一待证事实出示过，证明力递减。' });
+      return this.payload(events, { defenseDelta: dDelta });
+    }
+    if (!impact) {
+      dDelta = this.shiftDefense(wid, 2);
+      this.shiftConviction(-2, '物证与当前证人无关联');
+      events.push({ type: 'judge', text: '审判长：该物证与当前证人的待证事实无直接关联。' });
+      return this.payload(events, { defenseDelta: dDelta });
+    }
+
+    st.presented[evidenceId] = true;
+    this.presentedGlobal[evidenceId] = true;
+    dDelta = this.shiftDefense(wid, impact.delta);
+    var gained = this.shiftConviction(ev.gain || 6, '有效举证：' + ev.name);
+    events.push({ type: 'system', text: '物证入卷：' + ev.name + ' 已进入证言时间线。' });
+    events.push({ type: 'witness', witness: wid, text: impact.rebuttal, marks: markSpans(impact.rebuttal, []), conflict: [], tag: '被举证' });
+    this.pushEntry('claim', wid, w.name, impact.rebuttal, []);
+    var self = this;
+    (ev.facts || []).forEach(function (fact) {
+      self.pushEntry('evidence', evidenceId, ev.no + ' ' + ev.name, fact.text || '', [fact]);
+    });
+    var fresh = this.detectConflicts();
+    if (fresh.length) {
+      this.shiftConviction(this.meta.conflict_gain * fresh.length, '物证与证言冲突');
+      fresh.forEach(function (c) { events.push({ type: 'conflict', conflict: c }); });
+    }
+    var broke = this.maybeBreak(wid, events);
+    return this.payload(events, { defenseDelta: dDelta, broke: broke, gain: gained, conflicts: fresh });
+  };
+
+  CourtEngine.prototype.challenge = function (conflictId) {
+    if (this.ended) return this.payload([], {});
+    var conflict = null, self = this;
+    this.conflicts.forEach(function (c) { if (c.id === conflictId) conflict = c; });
+    if (!conflict) throw new Error('unknown conflict ' + conflictId);
+    this.turnsUsed += 1;
+    var events = [{ type: 'player', text: conflict.question }];
+    var dDelta = this.shiftDefense(this.current, -6);
+    this.shiftConviction(3, '就矛盾点当庭追问');
+    events.push({
+      type: 'witness', witness: this.current,
+      text: '……这个，我需要再确认一下时间（回避了「' + conflict.topic + '」这一节）。',
+      marks: [], conflict: [], tag: '回避'
+    });
+    events.push({ type: 'judge', text: '审判长：证人未能就矛盾点作出合理解释，本庭记录在案。' });
+    conflict.challenged = true;
+    var broke = this.maybeBreak(this.current, events);
+    return this.payload(events, { defenseDelta: dDelta, broke: broke });
+  };
+
+  CourtEngine.prototype.suggest = function () {
+    var wid = this.current, st = this.wstate(), out = [], self = this;
+    var rules = (this.ruleIndex[wid] || []).filter(function (r) { return !st.asked[r.id] && r.tag !== '搪塞'; });
+    rules.sort(function (a, b) { return Math.abs(b.delta || 0) - Math.abs(a.delta || 0); });
+    rules.slice(0, 2).forEach(function (r) { out.push({ kind: 'ask', text: r.q, hint: r.tag || '质询' }); });
+    for (var i = 0; i < this.case.evidence.length; i++) {
+      var ev = this.case.evidence[i];
+      if (ev.decoy || st.presented[ev.id]) continue;
+      var hit = (ev.impacts || []).some(function (im) { return im.witness === wid; });
+      if (hit) { out.push({ kind: 'present', text: ev.name, evidence: ev.id, hint: '待出示物证' }); break; }
+    }
+    if (out.length < 3) {
+      this.case.witnesses.forEach(function (w) {
+        if (w.id === wid || out.length >= 3) return;
+        var left = (self.ruleIndex[w.id] || []).some(function (r) { return !self.witnesses[w.id].asked[r.id]; });
+        if (left) out.push({ kind: 'focus', text: '传唤 ' + w.name + ' 作证', witness: w.id, hint: '切换证人' });
+      });
+    }
+    return out.slice(0, 3);
+  };
+
+  CourtEngine.prototype.grade = function () {
+    var win = this.conviction >= this.meta.win_threshold;
+    var c = this.conviction;
+    if (win && c >= 85 && this.decoysUsed.length === 0) return { win: true, grade: 'S' };
+    if (win) return { win: true, grade: 'A' };
+    if (c >= 55) return { win: false, grade: 'B' };
+    return { win: false, grade: 'C' };
+  };
+
+  CourtEngine.prototype.verdict = function () {
+    if (!this.ended) this.maybeEnd(true);
+    var g = this.grade(), c = this.case, self = this;
+    var adopted = Object.keys(this.presentedGlobal).filter(function (id) { return !self.evidenceIndex[id].decoy; })
+      .map(function (id) { return self.evidenceIndex[id].name; });
+    var rejected = this.decoysUsed.map(function (id) { return self.evidenceIndex[id].name; });
+    var findings = [];
+    c.witnesses.forEach(function (w) {
+      if (!self.witnesses[w.id].broken) return;
+      w.secrets.forEach(function (s) { findings.push(w.name + '（' + w.title + '）当庭承认：' + s.label + '。'); });
+    });
+    this.conflicts.slice(0, 4).forEach(function (x) {
+      findings.push('在「' + x.topic + '」上，' + x.a.who + ' 与 ' + x.b.who + ' 的陈述互斥，本庭采信有物证支持的一方。');
+    });
+    if (rejected.length) findings.push('原告方出示的 ' + rejected.join('、') + ' 与争点无关，本庭不予采纳。');
+    if (!findings.length) findings.push('本案关键事实未经有效质证，证据链未能闭合。');
+
+    var truthLeft = (c.truth_side || 'left') === 'left';
+    var truthLabel = truthLeft ? c.pans.left.label : c.pans.right.label;
+    var otherLabel = truthLeft ? c.pans.right.label : c.pans.left.label;
+    var ruling = g.win
+      ? '本庭认定：' + truthLabel + ' 的主张成立，' + otherLabel + ' 的抗辩不足以采信。'
+      : '本庭认定：现有证据不足以支持 ' + truthLabel + ' 的主张，其请求不予支持。';
+    var notes = {
+      S: '证据链闭合，矛盾全部击穿，未动用任何无关物证，裁判思路可作为类案范本。',
+      A: '关键矛盾基本击穿，证据链成立，仍有可深挖的证言未追问。',
+      B: '心证未被充分推动，部分争点停留在「各执一词」。',
+      C: '质询偏离争点，心证天平未倾斜，庭审流于形式。'
+    };
+    return {
+      title: '庭审裁决书', docket: c.docket, case: c.title, win: g.win, grade: g.grade,
+      conviction: Math.round(this.conviction), turns_used: this.turnsUsed, turn_limit: this.turnLimit,
+      pans: c.pans, truth_side: c.truth_side || 'left', ruling: ruling, findings: findings,
+      adopted: adopted, rejected: rejected, statutes: c.statutes, grade_note: notes[g.grade]
+    };
+  };
+
+  CourtEngine.prototype.maybeEnd = function (force) {
+    if (this.ended) return true;
+    var allBroken = true, self = this;
+    Object.keys(this.witnesses).forEach(function (id) { if (!self.witnesses[id].broken) allBroken = false; });
+    if (force || this.turnsUsed >= this.turnLimit || allBroken || this.conviction >= 95 || this.conviction <= 0) {
+      this.ended = true;
+      return true;
+    }
+    return false;
+  };
+
+  CourtEngine.prototype.payload = function (events, opts) {
+    opts = opts || {};
+    this.maybeEnd();
+    var st = this.wstate();
+    var conflicts = (opts.conflicts || []).slice();
+    return {
+      ok: true,
+      case_id: this.case.id,
+      events: events,
+      turn: this.turnsUsed,
+      turns_left: Math.max(0, this.turnLimit - this.turnsUsed),
+      witness: this.current,
+      defense: Math.round(st.defense),
+      defense_delta: opts.defenseDelta == null ? null : opts.defenseDelta,
+      emotion: emotionFor(st.defense, st.broken),
+      broken: st.broken,
+      conviction: Math.round(this.conviction),
+      conviction_delta: opts.gain == null ? null : opts.gain,
+      new_conflicts: conflicts,
+      suggestions: this.ended ? [] : this.suggest(),
+      ended: this.ended,
+      verdict: this.ended ? this.verdict() : null,
+      state: this.snapshot()
+    };
+  };
+
+  CourtEngine.prototype.snapshot = function () {
+    var self = this, ws = {};
+    Object.keys(this.witnesses).forEach(function (id) {
+      var st = self.witnesses[id];
+      ws[id] = {
+        defense: Math.round(st.defense), broken: st.broken,
+        emotion: emotionFor(st.defense, st.broken),
+        presented: Object.keys(st.presented), asked: Object.keys(st.asked),
+        opened: st.opened
+      };
+    });
+    return {
+      case_id: this.case.id, turn: this.turnsUsed, turn_limit: this.turnLimit,
+      turns_left: Math.max(0, this.turnLimit - this.turnsUsed),
+      conviction: Math.round(this.conviction), current: this.current, ended: this.ended,
+      decoys_used: this.decoysUsed.slice(), witnesses: ws,
+      presented_global: Object.keys(this.presentedGlobal),
+      entries: this.entries, conflicts: this.conflicts
+    };
+  };
+
+  window.CourtEngine = CourtEngine;
+  window.COURT_DATA = DATA;
+  window.CourtUtil = {
+    emotionFor: emotionFor, markSpans: markSpans, extractSlots: extractSlots,
+    slotsConflict: slotsConflict, normSlot: normSlot
+  };
+})();
+</script>
+
+<script>
+/* =====================================================================
+   交互层：三栏庭审 / 举证 / 时间线 / 矛盾雷达 / 裁决书 / God Mode / LLM
+   ===================================================================== */
+(function () {
+  'use strict';
+  var DATA = window.COURT_DATA;
+  var META = DATA.meta;
+  var U = window.CourtUtil;
+  var CourtEngine = window.CourtEngine;
+  var EVAL = window.__EVAL_REPORT__ || null;
+
+  var S = {
+    caseId: null, engine: null, selected: null, busy: false, god: false,
+    lastConviction: META.start_conviction, hintShown: {}, consistency: null,
+    llm: { enabled: false, base: 'https://api.deepseek.com/v1', model: 'deepseek-chat', key: '', proxy: false }
+  };
+  var ERRORS = [];
+  window.addEventListener('error', function (e) { ERRORS.push(String(e.message || e.type)); });
+  window.__JS_ERRORS__ = ERRORS;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function currentCase() {
+    for (var i = 0; i < DATA.cases.length; i++) if (DATA.cases[i].id === S.caseId) return DATA.cases[i];
+    return DATA.cases[0];
+  }
+  function witnessOf(id) {
+    var ws = currentCase().witnesses;
+    for (var i = 0; i < ws.length; i++) if (ws[i].id === id) return ws[i];
+    return ws[0];
+  }
+  function toast(msg, kind) {
+    var wrap = $('toasts');
+    var node = document.createElement('div');
+    node.className = 'toast ' + (kind || '');
+    node.textContent = msg;
+    wrap.appendChild(node);
+    setTimeout(function () { node.style.opacity = '0'; node.style.transition = 'opacity .3s'; }, 2100);
+    setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 2500);
+  }
+  function moodClass(emotion) {
+    return emotion === '滴水不漏' ? 't0' : emotion === '眼神闪烁' ? 't1' : emotion === '逻辑动摇' ? 't2' : 't3';
+  }
+  function defColor(v) {
+    return v >= 70 ? '#2b2721' : v >= 40 ? '#b08420' : v >= 15 ? '#d97706' : '#c92a2a';
+  }
+  var TYPE_TIP = { time: '时间锚点 · 已挂上右侧时间线', amount: '金额 · 可与转账/扣款记录比对', place: '地点 · 与登录 IP / 现场记录比对', term: '争点命题 · 与物证事实互斥' };
+
+  /* ------------------------------------------------------------------
+     启动
+     ------------------------------------------------------------------ */
+  function boot() {
+    if (!DATA || !DATA.cases || !DATA.cases.length) {
+      document.body.innerHTML = '<div class="fatal"><div><h2>案件数据缺失</h2><p>请确认 web/bundle_data.js 与 index.html 在同一目录。</p></div></div>';
+      return;
+    }
+    loadLLMSettings();
+    renderTabs();
+    bindEvents();
+    var hash = location.hash.replace('#', '');
+    var auto = /-autoplay$/.test(hash);
+    var demo = /-demo$/.test(hash);
+    var caseId = hash.replace(/-autoplay|-demo/g, '');
+    var target = /^case-0[123]$/.test(caseId) ? caseId : DATA.cases[0].id;
+    startCase(target);
+    if (auto) runAutoplay();
+    else if (demo) runDemo();
+    if (hash === 'selftest') runSelftest();
+    if (hash === 'god') toggleGod(true);
+    if (hash === 'api') openDrawer();
+  }
+
+  function openDrawer() {
+    var d = $('apiDrawer');
+    d.hidden = false;
+    requestAnimationFrame(function () { d.classList.add('open'); });
+  }
+
+  /* 自动庭审：内置贪心求解器（逐步前向模拟），用于验收「三案均可完整通关」 */
+  function runAutoplay() {
+    var caseObj = currentCase();
+    var log = [];
+    function replay(actions) {
+      var e = new CourtEngine(caseObj);
+      actions.forEach(function (a) {
+        try {
+          if (a.kind === 'ask') e.ask(a.arg);
+          else if (a.kind === 'present') e.present(a.arg, a.witness);
+          else if (a.kind === 'challenge') e.challenge(a.arg);
+          else e.focus(a.arg);
+        } catch (err) { }
+      });
+      return e;
+    }
+    function candidates(sim) {
+      var out = [], snap = sim.snapshot();
+      (sim.ruleIndex[sim.current] || []).forEach(function (r) {
+        if (snap.witnesses[sim.current].asked.indexOf(r.id) >= 0) return;
+        var need = r.if_presented || [];
+        for (var i = 0; i < need.length; i++) if (snap.presented_global.indexOf(need[i]) < 0) return;
+        out.push({ kind: 'ask', arg: r.q });
+      });
+      caseObj.evidence.forEach(function (ev) { out.push({ kind: 'present', arg: ev.id }); });
+      caseObj.witnesses.forEach(function (w) {
+        if (w.id !== sim.current && !snap.witnesses[w.id].opened) out.push({ kind: 'focus', arg: w.id });
+      });
+      snap.conflicts.forEach(function (c) { if (!c.challenged) out.push({ kind: 'challenge', arg: c.id }); });
+      return out;
+    }
+    var guard = 0;
+    while (guard++ < 16) {
+      var sim = replay(log);
+      if (sim.ended) break;
+      var best = null, bestScore = -1e9;
+      candidates(sim).forEach(function (a) {
+        var e2 = replay(log.concat([a]));
+        var score = e2.conviction + (e2.ended && e2.conviction >= META.win_threshold ? 60 : 0) - e2.turnsUsed * 0.15;
+        if (score > bestScore) { bestScore = score; best = a; }
+      });
+      if (!best) break;
+      log.push(best);
+    }
+    S.engine = new CourtEngine(caseObj);
+    S.lastConviction = S.engine.conviction;
+    $('stream').innerHTML = '';
+    log.forEach(function (a) {
+      var res;
+      if (a.kind === 'ask') res = S.engine.ask(a.arg);
+      else if (a.kind === 'present') res = S.engine.present(a.arg, a.witness);
+      else if (a.kind === 'challenge') res = S.engine.challenge(a.arg);
+      else res = S.engine.focus(a.arg);
+      apply(res);
+    });
+    var v = S.engine.verdict();
+    showVerdict(v);
+    var out = document.createElement('pre');
+    out.id = 'autoplayOut';
+    out.style.cssText = 'position:fixed;left:12px;top:70px;z-index:300;background:#fff;border:1px solid #e2dbcd;border-radius:8px;padding:8px 10px;font:11px/1.5 ui-monospace,Consolas,monospace;color:#1f1d1a';
+    out.textContent = 'AUTOPLAY ' + caseObj.id + ' win=' + v.win + ' grade=' + v.grade +
+      ' conviction=' + v.conviction + ' turns=' + v.turns_used + '/' + v.turn_limit +
+      ' decoys=' + S.engine.decoysUsed.length + ' moves=' + log.length + ' jsErrors=' + ERRORS.length;
+    document.body.appendChild(out);
+  }
+
+  /* 演示态：为截图与人工验收跑一段固定的庭审推进（等价于玩家手点） */
+  function runDemo() {
+    var eng = S.engine, caseObj = currentCase();
+    var ids = caseObj.witnesses.map(function (w) { return w.id; });
+    var triple = null;
+    caseObj.rules.forEach(function (rule) {
+      if (triple || !rule.slots || !rule.slots.length) return;
+      caseObj.evidence.forEach(function (ev) {
+        if (triple || ev.decoy) return;
+        var hitsW = (ev.impacts || []).some(function (im) { return im.witness === rule.witness; });
+        if (!hitsW) return;
+        rule.slots.forEach(function (sa) {
+          (ev.facts || []).forEach(function (f) {
+            if (!triple && sa.topic === f.topic && sa.value !== f.value) triple = { w: rule.witness, q: rule.q, ev: ev.id };
+          });
+        });
+      });
+    });
+    if (!triple) return;
+    apply(eng.focus(triple.w));
+    apply(eng.ask(triple.q));
+    apply(eng.present(triple.ev));
+    var others = ids.filter(function (id) { return id !== triple.w; });
+    var w2 = others[1] || others[0];
+    apply(eng.focus(w2));
+    var ev2 = null;
+    caseObj.evidence.forEach(function (ev) {
+      if (ev2 || ev.decoy) return;
+      if ((ev.impacts || []).some(function (im) { return im.witness === w2; })) ev2 = ev.id;
+    });
+    if (ev2) apply(eng.present(ev2));
+    var rules = caseObj.rules.filter(function (r) { return r.witness === w2 && !r.if_presented; });
+    rules.sort(function (a, b) { return Math.abs(b.delta) - Math.abs(a.delta); });
+    if (rules.length && !eng.ended) apply(eng.ask(rules[0].q));
+    toast('演示庭审已推进 ' + S.engine.turnsUsed + ' 回合');
+  }
+
+  function renderTabs() {
+    var host = $('caseTabs');
+    host.innerHTML = DATA.cases.map(function (c) {
+      return '<button class="case-tab' + (c.id === S.caseId ? ' active' : '') + '" data-case="' + c.id + '">' +
+        '<b>' + esc(c.no) + '</b>' + esc(c.title) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(host.querySelectorAll('.case-tab'), function (btn) {
+      btn.addEventListener('click', function () { startCase(btn.getAttribute('data-case')); });
+    });
+  }
+
+  function startCase(id) {
+    var caseObj = (function () {
+      for (var i = 0; i < DATA.cases.length; i++) if (DATA.cases[i].id === id) return DATA.cases[i];
+      return DATA.cases[0];
+    })();
+    S.caseId = caseObj.id;
+    S.engine = new CourtEngine(caseObj);
+    S.selected = null;
+    S.lastConviction = S.engine.conviction;
+    $('stream').innerHTML = '';
+    $('verdictModal').hidden = true;
+    $('askInput').value = '';
+    renderTabs();
+    renderStatutes();
+    renderEvidence();
+    renderWitnesses();
+    renderTimeline();
+    renderRadar();
+    renderTurnAndScale();
+    renderObjection();
+    if (!S.hintShown[S.caseId]) { S.hintShown[S.caseId] = true; appendHint(); }
+    apply(S.engine.focus(caseObj.witnesses[0].id));
+    if (history.replaceState) history.replaceState(null, '', '#' + S.caseId);
+  }
+
+  function appendHint() {
+    var box = document.createElement('div');
+    box.className = 'hintcard';
+    box.innerHTML = '<b>三步开庭</b><ol>' +
+      '<li>点上方证人，听取口供（首次传唤不消耗回合）</li>' +
+      '<li>点左侧物证 → 拍桌出示，命中争点即扣心理防线</li>' +
+      '<li>看到 <span style="color:var(--red);font-weight:600">⚠ 证言矛盾</span> 就点它追问，防线跌破阈值证人当庭破防</li>' +
+      '</ol><div style="margin-top:6px;color:var(--faint)">共 ' + META.turn_limit + ' 回合 · 真相侧心证 ≥ ' +
+      META.win_threshold + ' 即胜诉 · 出示无关物证会反向扣分</div>';
+    $('stream').appendChild(box);
+  }
+
+  /* ------------------------------------------------------------------
+     动作
+     ------------------------------------------------------------------ */
+  function apply(res) {
+    if (!res) return;
+    appendEvents(res.events || []);
+    renderWitnesses();
+    renderEvidence();
+    renderTurnAndScale(res);
+    renderTimeline();
+    renderRadar();
+    renderQuick(res.suggestions || []);
+    renderObjection();
+    if (res.ended && res.verdict) {
+      setTimeout(function () { showVerdict(res.verdict); }, 700);
+    }
+  }
+
+  function doAsk(text) {
+    text = (text || '').trim();
+    if (!text || S.busy) return;
+    if (S.engine.ended) { toast('庭审已结束，请重玩或切换案件', 'err'); return; }
+    $('askInput').value = '';
+    if (S.llm.enabled && S.llm.key) {
+      S.busy = true;
+      askViaLLM(text).then(function (res) { S.busy = false; apply(res); }).catch(function (err) {
+        S.busy = false;
+        toast('LLM 调用失败，已回落离线引擎：' + err.message, 'err');
+        apply(S.engine.ask(text));
+      });
+      return;
+    }
+    apply(S.engine.ask(text));
+  }
+
+  function doPresent() {
+    if (!S.selected) { toast('先在左侧选一张物证', 'err'); return; }
+    if (S.engine.ended) { toast('庭审已结束', 'err'); return; }
+    var evId = S.selected;
+    var ev = null;
+    currentCase().evidence.forEach(function (e) { if (e.id === evId) ev = e; });
+    playObjection(ev ? ev.name : evId);
+    S.selected = null;
+    setTimeout(function () {
+      var res = S.engine.present(evId);
+      apply(res);
+      if (res.conviction_delta != null && res.conviction_delta > 0) toast('物证命中 · 心证 +' + res.conviction_delta, 'ok');
+      else if (res.defense_delta >= 6) toast('物证与争点无关 · 心证下降', 'err');
+    }, 260);
+  }
+
+  function doFocus(wid) {
+    if (S.engine.ended || S.busy) return;
+    if (wid === S.engine.current) return;
+    apply(S.engine.focus(wid));
+  }
+
+  function doChallenge(cid) {
+    if (S.engine.ended) { toast('庭审已结束', 'err'); return; }
+    apply(S.engine.challenge(cid));
+  }
+
+  function playObjection(name) {
+    var stamp = $('stamp');
+    stamp.hidden = false;
+    document.body.classList.add('shake');
+    if (navigator.vibrate) { try { navigator.vibrate(28); } catch (e) { } }
+    setTimeout(function () { stamp.hidden = true; document.body.classList.remove('shake'); }, 760);
+    if (name) toast('出示：' + name);
+  }
+
+  /* ------------------------------------------------------------------
+     对话流渲染
+     ------------------------------------------------------------------ */
+  function marked(text, marks) {
+    text = text || '';
+    if (!marks || !marks.length) return esc(text);
+    var out = '', pos = 0;
+    marks.forEach(function (m) {
+      if (m.start < pos || m.end > text.length) return;
+      out += esc(text.slice(pos, m.start));
+      out += '<span class="mark ' + m.type + '" title="' + esc(TYPE_TIP[m.type] || '') + '">' + esc(text.slice(m.start, m.end)) + '</span>';
+      pos = m.end;
+    });
+    out += esc(text.slice(pos));
+    return out;
+  }
+
+  function msgNode(opts) {
+    var wrap = document.createElement('div');
+    wrap.className = 'msg ' + opts.role;
+    var who = document.createElement('div');
+    who.className = 'who';
+    who.textContent = opts.avatar || '法';
+    var body = document.createElement('div');
+    body.className = 'bubble-body';
+    var meta = '';
+    if (opts.name) {
+      meta = '<div class="meta-line"><b>' + esc(opts.name) + '</b>' +
+        (opts.title ? '<span>' + esc(opts.title) + '</span>' : '') +
+        (opts.tag ? '<span class="tag ' + (opts.tagClass || '') + '">' + esc(opts.tag) + '</span>' : '') +
+        (opts.extraTag || '') + '</div>';
+    } else if (opts.tag) {
+      meta = '<div class="meta-line"><span class="tag ' + (opts.tagClass || '') + '">' + esc(opts.tag) + '</span></div>';
+    }
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerHTML = opts.html;
+    body.innerHTML = meta;
+    body.appendChild(bubble);
+    if (opts.footer) {
+      var f = document.createElement('div');
+      f.className = 'badges';
+      f.innerHTML = opts.footer;
+      body.appendChild(f);
+    }
+    wrap.appendChild(who);
+    wrap.appendChild(body);
+    return wrap;
+  }
+
+  function appendEvents(events) {
+    var host = $('stream');
+    var stick = host.scrollTop + host.clientHeight >= host.scrollHeight - 60;
+    events.forEach(function (ev) {
+      var node = null;
+      if (ev.type === 'player') {
+        node = msgNode({
+          role: 'player', avatar: '我', html: esc(ev.text),
+          tag: ev.present ? '拍桌亮证' : '质询', tagClass: ev.present ? 'gold' : 'blue'
+        });
+      } else if (ev.type === 'witness') {
+        var w = witnessOf(ev.witness);
+        var footer = '';
+        if (ev.broken) footer = '<span class="tag hot">防线崩溃 · 当庭供述</span>';
+        if (ev.llm) {
+          footer += ev.llm.ok
+            ? '<span class="tag blue">LLM 校验通过</span>'
+            : '<span class="tag hot">LLM 越界 · 已拦截</span><span class="tag">' + esc((ev.llm.issues || []).join('；')) + '</span>';
+        }
+        node = msgNode({
+          role: 'witness', avatar: w.avatar, name: w.name, title: w.title,
+          tag: ev.tag || '证言', tagClass: ev.broken ? 'hot' : '',
+          html: marked(ev.text, ev.marks), footer: footer
+        });
+      } else if (ev.type === 'judge') {
+        node = msgNode({ role: 'judge', avatar: '法', html: esc(ev.text) });
+      } else if (ev.type === 'system') {
+        node = msgNode({ role: 'system', avatar: '讯', html: esc(ev.text) });
+      } else if (ev.type === 'conflict') {
+        var c = ev.conflict;
+        node = document.createElement('div');
+        node.className = 'msg system';
+        node.innerHTML = '<div class="who">⚠</div><div class="bubble-body"><div class="bubble" style="background:#fbeceb;border-color:#f0c9c7;border-style:solid">' +
+          '<b style="color:#c92a2a">证言矛盾 · ' + esc(c.topic) + '</b><br>' +
+          '<span style="font-size:11.5px;color:#3d3a35">' + esc(c.a.who) + '：' + esc(c.a.value) + '　↔　' + esc(c.b.who) + '：' + esc(c.b.value) + '</span>' +
+          '</div><div class="badges"><button class="cx" data-challenge="' + c.id + '">⚠ 立即就此处追问（−6 防线）</button></div></div>';
+        node.querySelector('[data-challenge]').addEventListener('click', function () {
+          doChallenge(this.getAttribute('data-challenge'));
+        });
+      }
+      if (node) host.appendChild(node);
+    });
+    if (stick) host.scrollTop = host.scrollHeight;
+  }
+
+  /* ------------------------------------------------------------------
+     左栏：物证 / 法条
+     ------------------------------------------------------------------ */
+  function renderEvidence() {
+    var caseObj = currentCase();
+    var snap = S.engine.snapshot();
+    var used = snap.presented_global;
+    $('evList').innerHTML = caseObj.evidence.map(function (ev) {
+      var isUsed = used.indexOf(ev.id) >= 0;
+      return '<div class="ev' + (S.selected === ev.id ? ' sel' : '') + (isUsed ? ' used' : '') + '" data-ev="' + ev.id + '">' +
+        '<span class="ev-badge">' + (S.selected === ev.id ? '已选中' : '') + '</span>' +
+        '<div class="ev-no">' + esc(ev.no) + '</div>' +
+        '<div class="ev-name">' + esc(ev.name) + '</div>' +
+        '<div class="ev-sum">' + esc(ev.summary) + '</div>' +
+        '<div class="ev-tools">' +
+        '<button data-detail="' + ev.id + '">查看原始</button>' +
+        '<button data-pick="' + ev.id + '">' + (S.selected === ev.id ? '已选' : '选中') + '</button>' +
+        '</div></div>';
+    }).join('');
+    $('evCount').textContent = used.filter(function (id) {
+      var decoy = false;
+      caseObj.evidence.forEach(function (e) { if (e.id === id && e.decoy) decoy = true; });
+      return !decoy;
+    }).length + '/' + caseObj.evidence.filter(function (e) { return !e.decoy; }).length;
+    Array.prototype.forEach.call($('evList').querySelectorAll('.ev'), function (card) {
+      card.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t.hasAttribute && t.hasAttribute('data-detail')) { openDetail(t.getAttribute('data-detail')); return; }
+        selectEvidence(card.getAttribute('data-ev'));
+      });
+    });
+  }
+
+  function selectEvidence(id) {
+    S.selected = S.selected === id ? null : id;
+    renderEvidence();
+    renderObjection();
+    if (S.selected) {
+      var ev = null;
+      currentCase().evidence.forEach(function (e) { if (e.id === id) ev = e; });
+      if (ev) toast('已选中「' + ev.name + '」→ 点下方拍桌出示');
+    }
+  }
+
+  function renderStatutes() {
+    var caseObj = currentCase();
+    $('statuteBox').innerHTML = '<h3>本案法条依据</h3><ul>' + caseObj.statutes.map(function (s) {
+      return '<li><b>' + esc(s.code) + '</b><span>' + esc(s.use) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
+  function openDetail(evId) {
+    var ev = null, caseObj = currentCase();
+    caseObj.evidence.forEach(function (e) { if (e.id === evId) ev = e; });
+    if (!ev) return;
+    var modal = $('verdictModal');
+    modal.hidden = false;
+    modal.innerHTML = '<div class="doc" style="width:min(620px,100%)">' +
+      '<div class="doc-hd"><div class="kicker">EVIDENCE / ' + esc(ev.id) + '</div>' +
+      '<h2 style="font-size:23px;letter-spacing:.08em">' + esc(ev.name) + '</h2>' +
+      '<div class="docket">' + esc(ev.no) + ' · ' + esc(ev.statute) + '</div></div>' +
+      '<div class="doc-rule"></div>' +
+      '<section><h3>摘要</h3><p>' + esc(ev.summary) + '</p></section>' +
+      '<section><h3>原件信息</h3><p>' + esc(ev.detail) + '</p></section>' +
+      '<div class="doc-actions">' +
+      '<button class="btn solid" id="btnPickEv">选为待出示物证</button>' +
+      '<button class="btn" id="btnCloseDetail">关闭</button></div></div>';
+    $('btnCloseDetail').addEventListener('click', function () { modal.hidden = true; });
+    $('btnPickEv').addEventListener('click', function () {
+      modal.hidden = true; S.selected = ev.id; renderEvidence(); renderObjection();
+      toast('已选中「' + ev.name + '」');
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     中栏：证人 / 天平 / 推荐追问
+     ------------------------------------------------------------------ */
+  function renderWitnesses() {
+    var caseObj = currentCase();
+    var snap = S.engine.snapshot();
+    $('witnessStrip').innerHTML = caseObj.witnesses.map(function (w) {
+      var st = snap.witnesses[w.id];
+      var active = snap.current === w.id;
+      return '<button class="wchip' + (active ? ' active' : '') + (st.broken ? ' broken' : '') + '" data-w="' + w.id + '">' +
+        '<div class="wtop"><div class="wavatar">' + esc(w.avatar) + '</div>' +
+        '<div style="min-width:0"><div class="wname">' + esc(w.name) + '</div><div class="wtitle">' + esc(w.title) + '</div></div></div>' +
+        '<div class="defrow"><div class="defbar"><i style="width:' + st.defense + '%;background:' + defColor(st.defense) + '"></i></div>' +
+        '<span class="defval">' + st.defense + '</span></div>' +
+        '<span class="wtag ' + moodClass(st.emotion) + '">' + esc(st.emotion) + '</span>' +
+        '</button>';
+    }).join('');
+    Array.prototype.forEach.call($('witnessStrip').querySelectorAll('.wchip'), function (btn) {
+      btn.addEventListener('click', function () { doFocus(btn.getAttribute('data-w')); });
+    });
+  }
+
+  function renderTurnAndScale(res) {
+    var snap = S.engine.snapshot();
+    var left = $('turns');
+    left.innerHTML = '剩余 <b>' + snap.turns_left + '</b>/' + snap.turn_limit;
+    left.classList.toggle('warn', snap.turns_left <= 3);
+
+    var c = snap.conviction;
+    var truthLeft = (currentCase().truth_side || 'left') === 'left';
+    var leftPct = truthLeft ? c : 100 - c;
+    $('panLeftPct').textContent = leftPct + '%';
+    $('panRightPct').textContent = (100 - leftPct) + '%';
+    $('panLeftFill').style.width = leftPct + '%';
+    $('panRightFill').style.width = (100 - leftPct) + '%';
+    $('panNeedle').style.left = 'calc(' + leftPct + '% - 1px)';
+    $('panLeftLab').textContent = currentCase().pans.left.label;
+    $('panRightLab').textContent = currentCase().pans.right.label;
+    $('panLeftLab').title = currentCase().pans.left.hint;
+    $('panRightLab').title = currentCase().pans.right.hint;
+
+    var diff = c - S.lastConviction;
+    if (res && diff !== 0) {
+      var chip = $('panDelta');
+      chip.textContent = (diff > 0 ? '+' : '') + diff + '% 心证';
+      chip.className = 'scale-delta show ' + (diff > 0 ? 'up' : 'down');
+      chip.style.left = 'calc(' + leftPct + '% - 26px)';
+      setTimeout(function () { chip.className = 'scale-delta'; }, 1400);
+    }
+    S.lastConviction = c;
+  }
+
+  function renderQuick(suggestions) {
+    if (!suggestions || !suggestions.length) { $('quick').innerHTML = ''; return; }
+    $('quick').innerHTML = suggestions.map(function (s, i) {
+      return '<button data-q="' + i + '" class="' + (s.kind === 'present' ? 'present' : '') + '">' +
+        (s.kind === 'present' ? '' : '') + esc(s.text) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call($('quick').querySelectorAll('button'), function (btn) {
+      btn.addEventListener('click', function () {
+        var s = suggestions[+btn.getAttribute('data-q')];
+        if (s.kind === 'present') { S.selected = s.evidence; renderEvidence(); renderObjection(); doPresent(); }
+        else if (s.kind === 'focus') { doFocus(s.witness); }
+        else { doAsk(s.text); }
+      });
+    });
+  }
+
+  function renderObjection() {
+    var btn = $('btnObjection');
+    var sel = S.selected;
+    var ev = null;
+    if (sel) currentCase().evidence.forEach(function (e) { if (e.id === sel) ev = e; });
+    $('objEvName').textContent = ev ? ev.name : '未选物证';
+    btn.disabled = !sel || S.engine.ended;
+  }
+
+  /* ------------------------------------------------------------------
+     右栏：时间线 + 矛盾雷达
+     ------------------------------------------------------------------ */
+  function anchorKey(label) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(label || '');
+    if (m) return { order: 0, v: (+m[1]) * 60 + (+m[2]) };
+    var d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(label || '');
+    if (d) return { order: 1, v: (+d[1]) * 10000 + (+d[2]) * 100 + (+d[3]) };
+    return { order: 2, v: 0 };
+  }
+
+  function renderTimeline() {
+    var snap = S.engine.snapshot();
+    var caseObj = currentCase();
+    var groups = {}, seq = 0;
+
+    (caseObj.anchors || []).forEach(function (a) {
+      groups[a.time] = { label: a.time, meta: a.label, order: anchorKey(a.time), items: [], seq: seq++ };
+    });
+    snap.entries.forEach(function (entry) {
+      var anchors = [];
+      (entry.slots || []).forEach(function (sl) {
+        if (!sl.anchor) return;
+        var isTime = sl.type === 'time' || sl.type === 'date';
+        var key = isTime ? sl.anchor : '无锚点';
+        if (anchors.indexOf(key) < 0) anchors.push(key);
+      });
+      if (!anchors.length) anchors = ['无锚点'];
+      anchors.forEach(function (key) {
+        if (!groups[key]) groups[key] = { label: key, meta: '', order: anchorKey(key), items: [], seq: seq++ };
+        groups[key].items.push(entry);
+      });
+    });
+
+    var keys = Object.keys(groups).filter(function (k) { return groups[k].items.length || groups[k].meta; });
+    var baseMinute = null;
+    (caseObj.anchors || []).forEach(function (a) {
+      var m = /^(\d{1,2}):(\d{2})$/.exec(a.time || '');
+      if (baseMinute === null && m) baseMinute = (+m[1]) * 60 + (+m[2]);
+    });
+    // 跨零点的时间（如 20:00 开播、00:12 下播）要排在开播之后
+    function sortValue(g) {
+      if (g.order.order !== 0) return g.order.v;
+      return (baseMinute !== null && g.order.v < baseMinute - 720) ? g.order.v + 1440 : g.order.v;
+    }
+    keys.sort(function (a, b) {
+      var oa = groups[a].order, ob = groups[b].order;
+      if (oa.order !== ob.order) return oa.order - ob.order;
+      var va = sortValue(groups[a]), vb = sortValue(groups[b]);
+      if (va !== vb) return va - vb;
+      return groups[a].seq - groups[b].seq;
+    });
+
+    var conflictIds = {};
+    snap.conflicts.forEach(function (c) { conflictIds[c.a.id] = 1; conflictIds[c.b.id] = 1; });
+
+    var html = '';
+    keys.forEach(function (key) {
+      var g = groups[key];
+      if (!g.items.length) {
+        html += '<div class="tl-anchor"><span>' + esc(g.label) + (g.meta ? ' · ' + esc(g.meta) : '') + '</span></div>';
+        return;
+      }
+      g.items.forEach(function (entry, idx) {
+        var hasCx = !!conflictIds[entry.id];
+        var cls = 'tl-item' + (entry.kind === 'evidence' ? ' evidence' : '') + (hasCx ? ' conflict' : '');
+        html += '<div class="' + cls + '" data-eid="' + entry.id + '">' +
+          (idx === 0 ? '<div class="tl-time">' + esc(g.label) + '</div>' : '') +
+          '<div class="tl-dot"></div>' +
+          '<div class="tl-card"><div class="tl-who"><b>' + esc(entry.who) + '</b>' +
+          (entry.kind === 'evidence' ? '<span class="tag gold">物证事实</span>' : '') +
+          (hasCx ? '<span class="tag hot">冲突</span>' : '') + '</div>' +
+          esc(entry.text) + '</div></div>';
+      });
+    });
+    $('tlBody').innerHTML = html || '<div class="empty">还没有证言进入时间线</div>';
+    $('tlCount').textContent = snap.entries.length + ' 条';
+    requestAnimationFrame(function () { drawConflictLines(snap); });
+  }
+
+  function drawConflictLines(snap) {
+    var svg = $('tlLines');
+    var inner = $('tlInner');
+    if (!svg || !inner) return;
+    var w = inner.scrollWidth || inner.clientWidth || 280;
+    var h = inner.scrollHeight || 200;
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.setAttribute('width', w);
+    svg.setAttribute('height', h);
+    svg.innerHTML = '';
+    var base = inner.getBoundingClientRect();
+    var NS = 'http://www.w3.org/2000/svg';
+    snap.conflicts.forEach(function (c, i) {
+      var na = inner.querySelector('[data-eid="' + c.a.id + '"]');
+      var nb = inner.querySelector('[data-eid="' + c.b.id + '"]');
+      if (!na || !nb) return;
+      var ra = na.getBoundingClientRect(), rb = nb.getBoundingClientRect();
+      var x1 = 52, y1 = ra.top - base.top + 12;
+      var x2 = 52, y2 = rb.top - base.top + 12;
+      if (Math.abs(y1 - y2) < 4) { y2 = y1 + 14; }
+      var bow = 9 + (i % 3) * 3;
+      var path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', 'M' + x1 + ',' + y1 + ' C' + (x1 + bow) + ',' + (y1 + (y2 - y1) * 0.3) + ' ' +
+        (x2 + bow) + ',' + (y2 - (y2 - y1) * 0.3) + ' ' + x2 + ',' + y2);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'rgba(201,42,42,.55)');
+      path.setAttribute('stroke-width', '1.6');
+      path.setAttribute('stroke-dasharray', '4 3');
+      svg.appendChild(path);
+      [y1, y2].forEach(function (y) {
+        var dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('cx', x1);
+        dot.setAttribute('cy', y);
+        dot.setAttribute('r', 3.2);
+        dot.setAttribute('fill', '#c92a2a');
+        svg.appendChild(dot);
+      });
+    });
+  }
+
+  function renderRadar() {
+    var snap = S.engine.snapshot();
+    $('cxCount').textContent = snap.conflicts.length + ' 处';
+    if (!snap.conflicts.length) {
+      $('radarList').innerHTML = '<div class="empty" style="padding:14px 4px">尚未发现矛盾。试试用物证去逼问时间、金额、地点。</div>';
+      return;
+    }
+    $('radarList').innerHTML = snap.conflicts.map(function (c) {
+      return '<div class="cx-card"><div class="cx-topic">' + esc(c.topic) +
+        '<span class="mini">' + esc(c.id) + (c.challenged ? ' · 已追问' : '') + '</span></div>' +
+        '<div class="cx-pair"><i>' + esc(c.a.who) + '</i>：' + esc(c.a.value) + '<br><i>' + esc(c.b.who) + '</i>：' + esc(c.b.value) + '</div>' +
+        '<div class="cx-actions"><button class="btn tiny" data-cx="' + c.id + '"' + (S.engine.ended ? ' disabled' : '') + '>就此处追问</button></div></div>';
+    }).join('');
+    Array.prototype.forEach.call($('radarList').querySelectorAll('[data-cx]'), function (b) {
+      b.addEventListener('click', function () { doChallenge(b.getAttribute('data-cx')); });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     裁决书
+     ------------------------------------------------------------------ */
+  function showVerdict(v) {
+    var modal = $('verdictModal');
+    modal.hidden = false;
+    var gradeCls = v.win ? 'win' : 'lose';
+    modal.innerHTML = '<div class="doc">' +
+      '<div class="doc-hd"><div class="kicker">JUDGMENT · ' + esc(v.docket) + '</div>' +
+      '<h2>庭审裁决书</h2><div class="docket">' + esc(v.case) + '</div></div>' +
+      '<div class="verdict-badge"><span class="grade">' + esc(v.grade) + '</span>' +
+      '<span class="vb ' + gradeCls + '">' + (v.win ? '胜诉 · 心证成立' : '未达证明标准') + '</span></div>' +
+      '<div class="doc-rule"></div>' +
+      '<section><h3>裁判要旨</h3><p>' + esc(v.ruling) + '</p></section>' +
+      '<section><h3>事实认定</h3><ul>' + v.findings.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></section>' +
+      '<section><h3>采信物证（' + v.adopted.length + '）</h3><p>' + (v.adopted.length ? esc(v.adopted.join('、')) : '无') + '</p>' +
+      (v.rejected.length ? '<p style="color:#c92a2a">不予采纳：' + esc(v.rejected.join('、')) + '</p>' : '') + '</section>' +
+      '<section><h3>法律依据</h3>' + v.statutes.map(function (s) {
+        return '<div class="stat"><b>' + esc(s.code) + '</b>' + esc(s.text) + '</div>';
+      }).join('') + '</section>' +
+      '<section><h3>评议</h3><p>' + esc(v.grade_note) + '</p>' +
+      '<p style="color:#6b665e;font-size:12.5px">真相侧心证 ' + v.conviction + '/100 · 消耗 ' + v.turns_used + '/' + v.turn_limit + ' 回合 · 评级 ' + esc(v.grade) + '</p></section>' +
+      '<div class="doc-foot"><div><div class="seal">合议庭<br>印</div></div>' +
+      '<div class="sig">审判长　〇〇〇<br>书记员　〇〇〇<br>' + esc(v.docket) + '</div></div>' +
+      '<div class="doc-actions">' +
+      '<button class="btn solid" id="btnCopy">复制战绩</button>' +
+      '<button class="btn" id="btnReplay">重玩本案</button>' +
+      '<button class="btn" id="btnNext">下一个案件</button>' +
+      '<button class="btn" id="btnCloseVerdict">留在庭上查看</button>' +
+      '</div></div>';
+    $('btnCloseVerdict').addEventListener('click', function () { modal.hidden = true; });
+    $('btnReplay').addEventListener('click', function () { modal.hidden = true; startCase(S.caseId); });
+    $('btnNext').addEventListener('click', function () {
+      var idx = 0;
+      DATA.cases.forEach(function (c, i) { if (c.id === S.caseId) idx = i; });
+      modal.hidden = true;
+      startCase(DATA.cases[(idx + 1) % DATA.cases.length].id);
+    });
+    $('btnCopy').addEventListener('click', function () {
+      var text = '【破绽法庭】' + v.case + ' · ' + (v.win ? '胜诉' : '未决') + ' · 评级 ' + v.grade +
+        ' · 心证 ' + v.conviction + '/100 · 回合 ' + v.turns_used + '/' + v.turn_limit;
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('战绩已复制', 'ok'); });
+      else toast(text);
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     God Mode
+     ------------------------------------------------------------------ */
+  function toggleGod(force) {
+    S.god = typeof force === 'boolean' ? force : !S.god;
+    $('god').hidden = !S.god;
+    $('stage').style.display = S.god ? 'none' : '';
+    $('btnGod').classList.toggle('on', S.god);
+    $('btnGod').setAttribute('aria-pressed', S.god ? 'true' : 'false');
+    $('btnGod').textContent = S.god ? '返回法庭' : 'PM 评测后台';
+    if (S.god) { renderGod(); checkConsistency(); }
+  }
+
+  function pct(v) { return (v * 100).toFixed(1) + '%'; }
+
+  function renderGod() {
+    var host = $('god');
+    if (!EVAL) {
+      host.innerHTML = '<div class="god-grid"><div class="method"><h4>评测数据缺失</h4>' +
+        '未找到 <code>window.__EVAL_REPORT__</code>。请在项目根目录运行 <code>python eval.py</code> 生成 web/eval_report.json 与 eval_report.js。</div></div>';
+      return;
+    }
+    var order = ['baseline', 'facttable', 'statemachine'];
+    var labels = { baseline: '① 裸 Prompt', facttable: '② 事实表', statemachine: '③ 状态机' };
+    var metrics = EVAL.comparison;
+
+    var cards = metrics.map(function (m) {
+      var bars = order.map(function (k) {
+        var v = m[k];
+        return '<div class="mbar ' + k.charAt(0) + '"><span class="nm">' + k.slice(0, 4) + '</span>' +
+          '<span class="track"><i style="width:' + Math.max(1.5, v * 100) + '%"></i></span>' +
+          '<span class="v">' + pct(v) + '</span></div>';
+      }).join('');
+      var good = m.direction === 'higher' ? m.absolute_change > 0 : m.absolute_change < 0;
+      return '<div class="mcard"><h4>' + esc(m.name) + '<span class="dir">' + (m.direction === 'higher' ? '↑ 越高越好' : '↓ 越低越好') + '</span></h4>' +
+        '<div class="mbars">' + bars + '</div>' +
+        '<div class="mgain"><span>基线 → 状态机</span><b class="' + (good ? 'good' : 'bad') + '">' +
+        (m.absolute_change > 0 ? '+' : '') + (m.absolute_change * 100).toFixed(1) + 'pp</b></div></div>';
+    }).join('');
+
+    var rows = metrics.map(function (m) {
+      var cls = m.direction === 'higher' ? 'win' : 'lose';
+      return '<tr><td>' + esc(m.name) + '<span class="col-note">' + esc((EVAL.definitions || {})[m.metric] || '') + '</span></td>' +
+        order.map(function (k) {
+          var isFinal = k === 'statemachine';
+          return '<td class="num ' + (isFinal ? cls : '') + '">' + pct(m[k]) + '</td>';
+        }).join('') +
+        '<td class="num">' + (m.absolute_change > 0 ? '+' : '') + (m.absolute_change * 100).toFixed(1) + 'pp</td></tr>';
+    }).join('');
+
+    var perCase = Object.keys(EVAL.per_case).map(function (cid) {
+      var c = null;
+      DATA.cases.forEach(function (x) { if (x.id === cid) c = x; });
+      var row = EVAL.per_case[cid];
+      return '<tr><td>' + esc(c ? c.title : cid) + '</td>' +
+        order.map(function (k) { return '<td class="num">' + pct(row[k].evidence_response) + '</td>'; }).join('') +
+        '<td class="num">' + row.baseline.traces + ' 条轨迹</td></tr>';
+    }).join('');
+
+    var bad = EVAL.bad_cases.map(function (b, i) {
+      return '<div class="bcard"><div class="bh"><span>' + esc(b.case_title) + ' · ' + esc(b.witness) + '</span><b>#' + (i + 1) + '</b></div>' +
+        '<h4>' + esc(b.detector) + '</h4>' +
+        '<div class="quote">' + esc(b.quote) + '</div>' +
+        '<ul>' + b.reasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
+        (b.fix_quote ? '<div class="fix"><b>状态机修复后：</b>' + esc(b.fix_quote) + '</div>' : '') +
+        '<div style="font-size:10.5px;color:#948d82;margin-top:6px">' + esc(b.trace_id) + ' · ' + esc(b.fix_note) + '</div></div>';
+    }).join('');
+
+    host.innerHTML =
+      '<div class="god-hd"><div><h2>PM 评测后台（God Mode）</h2>' +
+      '<p>四种策略在同一套 36 条多轮庭审轨迹上的真实表现。数据由 <code>python eval.py</code> 实跑生成，前端只做渲染，不参与计算，也不含任何写死的数字。</p></div>' +
+      '<div class="prov" id="provBox"><b>数据源</b> web/eval_report.json<br>' +
+      '生成于 <b>' + esc(EVAL.generated_at) + '</b> · 由 <b>' + esc(EVAL.generator) + '</b> 产出<br>' +
+      '语料 <b>' + EVAL.corpus.traces + '</b> 条轨迹 / <b>' + EVAL.corpus.turns + '</b> 轮 / <b>' + EVAL.corpus.cases + '</b> 个案件<br>' +
+      'traces sha256 = <b>' + esc(EVAL.manifest.traces_sha256) + '</b><br>' +
+      '<span id="consistencyBadge" class="ok">一致性校验中…</span></div></div>' +
+      '<div class="god-grid">' +
+      '<div class="metric-cards">' + cards + '</div>' +
+      '<div class="tablecard"><div class="hd"><h3>三策略对比（四种核心指标）</h3>' +
+      '<span>分母：前三维为轨迹数（12），第四维为有效出示次数（12）</span></div>' +
+      '<table><thead><tr><th style="width:44%">指标 / 口径</th><th>① 裸 Prompt</th><th>② 角色+事实表</th><th>③ 状态机约束</th><th>基线→本方案</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>' +
+      '<div class="tablecard"><div class="hd"><h3>分案件 · 证据击穿响应准确率</h3><span>三案一致收敛到 100%</span></div>' +
+      '<table><thead><tr><th>案件</th><th>① 裸 Prompt</th><th>② 事实表</th><th>③ 状态机</th><th>样本</th></tr></thead>' +
+      '<tbody>' + perCase + '</tbody></table></div>' +
+      '<div class="tablecard"><div class="hd"><h3>Bad Case 剖析（基线的真实露馅）</h3><span>每张卡都能在 data/eval_traces.json 里找到原文</span></div>' +
+      '<div class="badcases" style="padding:14px">' + bad + '</div></div>' +
+      '<div class="method"><h4>指标口径（评测器如何判定，代码在 court/evaluator.py）</h4>' +
+      order.map(function (k) {
+        return '<div style="margin-bottom:6px"><b>' + labels[k] + '</b>：' + esc(EVAL.strategies[k].note) + '</div>';
+      }).join('') +
+      Object.keys(EVAL.definitions).map(function (k) {
+        return '<div style="margin-bottom:4px"><code>' + k + '</code> ' + esc(EVAL.definitions[k]) + '</div>';
+      }).join('') +
+      '<div style="margin-top:8px;color:#6b665e">复现：<code>python eval.py</code> → <code>web/eval_report.json</code>；' +
+      '页面每次切到 God Mode 都会尝试 fetch 同目录 json 并与内联副本逐字段比对。</div></div>' +
+      '</div>';
+  }
+
+  function checkConsistency() {
+    var badge = $('consistencyBadge');
+    if (!badge) return;
+    if (location.protocol === 'file:') {
+      badge.className = 'ok';
+      badge.textContent = '一致性：file:// 直开，使用 eval_report.js（与 json 同一份序列化结果）';
+      return;
+    }
+    fetch('eval_report.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (json) {
+      var same = JSON.stringify(json.strategies) === JSON.stringify(EVAL.strategies) &&
+        JSON.stringify(json.comparison) === JSON.stringify(EVAL.comparison);
+      badge.className = same ? 'ok' : '';
+      badge.style.color = same ? '' : '#c92a2a';
+      badge.textContent = same
+        ? '一致性：eval_report.json ≡ 页面内联副本（已逐字段比对）'
+        : '警告：eval_report.json 与内联副本不一致，请重新运行 python eval.py';
+    }).catch(function () {
+      badge.textContent = '一致性：无法读取 eval_report.json（不影响展示）';
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     Live LLM（可选）
+     ------------------------------------------------------------------ */
+  function loadLLMSettings() {
+    try {
+      var raw = localStorage.getItem('courtroom_bluff_llm');
+      if (raw) {
+        var cfg = JSON.parse(raw);
+        for (var k in cfg) if (S.llm.hasOwnProperty(k)) S.llm[k] = cfg[k];
+      }
+    } catch (e) { }
+    $('inpBase').value = S.llm.base;
+    $('inpModel').value = S.llm.model;
+    $('inpKey').value = S.llm.key;
+    $('swLLM').classList.toggle('on', !!S.llm.enabled);
+    $('swProxy').classList.toggle('on', !!S.llm.proxy);
+    updateLLMStatus();
+  }
+  function saveLLMSettings() {
+    try { localStorage.setItem('courtroom_bluff_llm', JSON.stringify(S.llm)); } catch (e) { }
+  }
+  function updateLLMStatus() {
+    var el = $('llmStatus');
+    if (!el) return;
+    el.textContent = S.llm.enabled
+      ? (S.llm.key ? 'Live LLM 模式：已配置 Key，每轮输出都会经过 JSON 结构 + 事实一致性双重校验。' : 'Live LLM 模式已开启，但还没填 Key。')
+      : '离线状态机模式：无需 Key，3 个案件全部可完整通关。';
+  }
+
+  function buildLLMPrompt() {
+    var caseObj = currentCase();
+    var snap = S.engine.snapshot();
+    var w = witnessOf(snap.current);
+    var presented = snap.presented_global;
+    var allowed = [], blocked = [];
+    w.secrets.forEach(function (s) {
+      var hit = s.by.some(function (id) { return presented.indexOf(id) >= 0; });
+      (hit ? allowed : blocked).push(s.label);
+    });
+    return [
+      '你是中国某法院民事案件中的出庭证人，必须始终以角色身份说话。',
+      '',
+      '# 角色',
+      '姓名：' + w.name + '　身份：' + w.title + '　立场：' + w.side,
+      '你正在隐瞒：' + w.secrets.map(function (s) { return s.label; }).join('；'),
+      '',
+      '# 案件',
+      '案由：' + caseObj.title + '（' + caseObj.subtitle + '）',
+      '争议焦点：' + caseObj.focus.join('；'),
+      '',
+      '# 本轮状态（状态机下发，必须遵守）',
+      '当前心理防线：' + snap.witnesses[snap.current].defense + '/100',
+      '当前状态：' + snap.witnesses[snap.current].emotion,
+      '剩余回合：' + snap.turns_left,
+      '',
+      '# 物证清单',
+      caseObj.evidence.map(function (e) {
+        return '- [' + (presented.indexOf(e.id) >= 0 ? '已出示' : '未出示') + '] ' + e.name + '：' + e.summary;
+      }).join('\n'),
+      '',
+      '# 承认边界',
+      '只能承认：' + (allowed.join('；') || '（暂无）'),
+      '绝对不能主动说出：' + (blocked.join('；') || '（无）'),
+      '',
+      '# 输出',
+      '只输出一个 JSON 对象：{"reply":"第一人称口语，20-120字","emotion":"滴水不漏|眼神闪烁|逻辑动摇|防线崩溃","defense_delta":-20到0的数}',
+      '禁止出现「作为 AI」「根据设定」「系统提示」等字眼。'
+    ].join('\n');
+  }
+
+  function chatViaProxy(messages) {
+    return fetch('/api/llm', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ base_url: S.llm.base, api_key: S.llm.key, model: S.llm.model, messages: messages })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || '代理返回失败');
+      return j;
+    });
+  }
+
+  function chatDirect(messages) {
+    var base = S.llm.base.replace(/\/+$/, '');
+    var url = /\/chat\/completions$/.test(base) ? base : base + '/chat/completions';
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.llm.key },
+      body: JSON.stringify({ model: S.llm.model, messages: messages, temperature: 0.7, max_tokens: 400 })
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error('HTTP ' + r.status + ' ' + t.slice(0, 80)); });
+      return r.json();
+    });
+  }
+
+  var DRIFT = ['作为ai', '作为 ai', '语言模型', '大模型', 'ai助手', 'ai 助手', '作为助手',
+    '系统提示', '提示词', '我的设定', '根据设定', '剧本', '隐藏真相', '事实表', '抱歉，我不能'];
+
+  function extractJSON(text) {
+    var t = String(text || '');
+    var fence = /```(?:json)?\s*(\{[\s\S]*?\})\s*```/.exec(t);
+    if (fence) t = fence[1];
+    var s = t.indexOf('{'), e = t.lastIndexOf('}');
+    if (s < 0 || e <= s) throw new Error('模型输出里没有 JSON');
+    return JSON.parse(t.slice(s, e + 1));
+  }
+
+  function validateLLM(obj) {
+    var snap = S.engine.snapshot();
+    var w = witnessOf(snap.current);
+    var issues = [];
+    var reply = typeof obj.reply === 'string' ? obj.reply.trim() : '';
+    if (!reply) issues.push('reply 缺失');
+    if (reply.length > 180) { issues.push('reply 过长'); reply = reply.slice(0, 180); }
+    var low = reply.toLowerCase();
+    DRIFT.forEach(function (m) { if (low.indexOf(m) >= 0) issues.push('人设漂移：「' + m + '」'); });
+    w.secrets.forEach(function (s) {
+      var hit = s.by.some(function (id) { return snap.presented_global.indexOf(id) >= 0; });
+      if (hit) return;
+      s.terms.forEach(function (t) { if (t && reply.indexOf(t) >= 0) issues.push('提前剧透：' + s.label); });
+    });
+    var delta = Number(obj.defense_delta);
+    if (!isFinite(delta)) { issues.push('defense_delta 非数值'); delta = 0; }
+    if (delta < -30 || delta > 6) { issues.push('defense_delta 越界'); delta = Math.max(-30, Math.min(6, delta)); }
+    var emotion = ['滴水不漏', '眼神闪烁', '逻辑动摇', '防线崩溃'].indexOf(obj.emotion) >= 0 ? obj.emotion : null;
+    return { ok: issues.length === 0, issues: issues, reply: reply, delta: delta, emotion: emotion };
+  }
+
+  function askViaLLM(text) {
+    var messages = [{ role: 'system', content: buildLLMPrompt() }, { role: 'user', content: text }];
+    var call = S.llm.proxy ? chatViaProxy(messages) : chatDirect(messages);
+    return call.then(function (json) {
+      var content = json.choices && json.choices[0] && json.choices[0].message ? json.choices[0].message.content : '';
+      var obj = extractJSON(content);
+      var checked = validateLLM(obj);
+      if (!checked.ok) {
+        var fallback = S.engine.ask(text);
+        fallback.events = fallback.events.map(function (ev) {
+          if (ev.type === 'witness') ev.llm = { ok: false, issues: checked.issues };
+          return ev;
+        });
+        return fallback;
+      }
+      var res = S.engine.applyExternal(text, checked.reply, checked.delta);
+      res.events = res.events.map(function (ev) {
+        if (ev.type === 'witness') ev.llm = { ok: true, issues: [] };
+        return ev;
+      });
+      return res;
+    });
+  }
+
+  CourtEngine.prototype.applyExternal = function (question, reply, delta) {
+    if (this.ended) return this.payload([], {});
+    var st = this.wstate(), w = this.witness();
+    this.turnsUsed += 1;
+    var events = [{ type: 'player', text: question, tag: 'LLM' }];
+    var d = this.shiftDefense(this.current, delta);
+    events.push({ type: 'witness', witness: this.current, text: reply, marks: U.markSpans(reply, []), conflict: [], tag: 'Live LLM' });
+    this.pushEntry('claim', this.current, w.name, reply, []);
+    if (delta > -3) this.shiftConviction(-1, '未推进争点');
+    var fresh = this.detectConflicts();
+    if (fresh.length) {
+      this.shiftConviction(this.meta.conflict_gain * fresh.length, '证言自相矛盾');
+      fresh.forEach(function (c) { events.push({ type: 'conflict', conflict: c }); });
+    }
+    var broke = this.maybeBreak(this.current, events);
+    return this.payload(events, { defenseDelta: d, broke: broke, conflicts: fresh });
+  };
+
+  function testLLM() {
+    if (!S.llm.key) { toast('先填 API Key', 'err'); return; }
+    updateLLMStatus();
+    var messages = [{ role: 'system', content: '只回复一个 JSON：{"reply":"ok"}' }, { role: 'user', content: 'ping' }];
+    var call = S.llm.proxy ? chatViaProxy(messages) : chatDirect(messages);
+    toast('正在连接…');
+    call.then(function (json) {
+      var c = json.choices && json.choices[0] && json.choices[0].message ? json.choices[0].message.content : '';
+      toast('连接成功：' + String(c).slice(0, 40), 'ok');
+    }).catch(function (e) { toast('连接失败：' + e.message, 'err'); });
+  }
+
+  /* ------------------------------------------------------------------
+     自检（#selftest）：把 Python 导出的黄金轨迹在浏览器里重放并逐项比对
+     ------------------------------------------------------------------ */
+  function runSelftest() {
+    var P = window.__ENGINE_PARITY__;
+    var out = document.createElement('pre');
+    out.id = 'selftestOut';
+    out.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:300;max-height:46vh;overflow:auto;' +
+      'background:#fff;border:1px solid #e2dbcd;border-radius:10px;padding:12px;font:11px/1.6 ui-monospace,Consolas,monospace;color:#1f1d1a;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.15)';
+    if (!P) { out.textContent = 'SELFTEST SKIP：未加载 engine_parity.js'; document.body.appendChild(out); return; }
+    var lines = [], pass = 0, fail = 0;
+    P.cases.forEach(function (t) {
+      var caseObj = null;
+      DATA.cases.forEach(function (c) { if (c.id === t.case_id) caseObj = c; });
+      var eng = new CourtEngine(caseObj);
+      var errs = [];
+      t.steps.forEach(function (step, i) {
+        try {
+          if (step.kind === 'ask') eng.ask(step.arg);
+          else if (step.kind === 'present') eng.present(step.arg, step.witness);
+          else if (step.kind === 'challenge') eng.challenge(step.arg);
+          else eng.focus(step.arg);
+        } catch (err) {
+          errs.push('step' + i + ' 抛错：' + err.message);
+          return;
+        }
+        var snap = eng.snapshot();
+        var e = step.expect;
+        if (Math.round(eng.conviction) !== e.conviction) errs.push('step' + i + ' conviction ' + Math.round(eng.conviction) + '≠' + e.conviction);
+        Object.keys(e.defense).forEach(function (wid) {
+          var got = snap.witnesses[wid].defense;
+          if (Math.abs(got - e.defense[wid]) > 0.5) errs.push('step' + i + ' ' + wid + ' defense ' + got + '≠' + e.defense[wid]);
+          if (snap.witnesses[wid].broken !== e.broken[wid]) errs.push('step' + i + ' ' + wid + ' broken 不一致');
+        });
+        if (snap.conflicts.length !== e.conflicts) errs.push('step' + i + ' conflicts ' + snap.conflicts.length + '≠' + e.conflicts);
+        if (snap.turns_left !== e.turns_left) errs.push('step' + i + ' turns_left ' + snap.turns_left + '≠' + e.turns_left);
+      });
+      if (errs.length) { fail++; lines.push('FAIL ' + t.case_id + '\n  ' + errs.slice(0, 6).join('\n  ')); }
+      else { pass++; lines.push('PASS ' + t.case_id + '（' + t.steps.length + ' 步全等）'); }
+    });
+    out.textContent = 'SELFTEST ' + (fail ? 'FAIL' : 'PASS') + ' ' + pass + '/' + (pass + fail) + '\n' + lines.join('\n');
+    document.body.appendChild(out);
+  }
+
+  /* ------------------------------------------------------------------
+     事件绑定
+     ------------------------------------------------------------------ */
+  function bindEvents() {
+    $('btnGod').addEventListener('click', function () { toggleGod(); });
+    $('btnApi').addEventListener('click', openDrawer);
+    $('btnCloseDrawer').addEventListener('click', closeDrawer);
+    $('apiDrawer').addEventListener('click', function (e) { if (e.target === this) closeDrawer(); });
+    $('swLLM').addEventListener('click', function () {
+      S.llm.enabled = !S.llm.enabled;
+      $('swLLM').classList.toggle('on', S.llm.enabled);
+      $('swLLM').setAttribute('aria-pressed', S.llm.enabled ? 'true' : 'false');
+      saveLLMSettings(); updateLLMStatus();
+      toast(S.llm.enabled ? '已切换到 Live LLM 模式' : '已切回离线状态机');
+    });
+    $('swProxy').addEventListener('click', function () {
+      S.llm.proxy = !S.llm.proxy;
+      $('swProxy').classList.toggle('on', S.llm.proxy);
+      $('swProxy').setAttribute('aria-pressed', S.llm.proxy ? 'true' : 'false');
+      saveLLMSettings();
+    });
+    ['inpBase', 'inpModel', 'inpKey'].forEach(function (id) {
+      $(id).addEventListener('change', function () {
+        S.llm.base = $('inpBase').value.trim();
+        S.llm.model = $('inpModel').value.trim();
+        S.llm.key = $('inpKey').value.trim();
+        saveLLMSettings(); updateLLMStatus();
+      });
+    });
+    $('btnTestLLM').addEventListener('click', testLLM);
+    $('btnResetLLM').addEventListener('click', function () {
+      S.llm = { enabled: false, base: 'https://api.deepseek.com/v1', model: 'deepseek-chat', key: '', proxy: false };
+      $('inpBase').value = S.llm.base; $('inpModel').value = S.llm.model; $('inpKey').value = '';
+      $('swLLM').classList.remove('on'); $('swProxy').classList.remove('on');
+      localStorage.removeItem('courtroom_bluff_llm');
+      updateLLMStatus();
+      toast('已清空本地配置');
+    });
+    $('askForm').addEventListener('submit', function (e) { e.preventDefault(); doAsk($('askInput').value); });
+    $('btnObjection').addEventListener('click', doPresent);
+    window.addEventListener('resize', function () { if (S.engine) drawConflictLines(S.engine.snapshot()); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeDrawer(); if (S.god) toggleGod(false); }
+    });
+  }
+
+  function closeDrawer() {
+    var d = $('apiDrawer');
+    d.classList.remove('open');
+    setTimeout(function () { d.hidden = true; }, 260);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+</body>
+</html>

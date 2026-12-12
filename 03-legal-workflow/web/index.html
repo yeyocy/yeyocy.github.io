@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>法律 AI 工作流编排器</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --line:#e3e7ee; --line2:#eef1f6;
+    --ink:#15181d; --muted:#6b7280; --brand:#0b4f9e; --brand-soft:#eaf1fa;
+    --ok:#1a7f37; --ok-bg:#e6f4ea;
+    --bad:#c5221f; --bad-bg:#fdecea;
+    --skip:#6b7280; --skip-bg:#f0f2f5;
+    --warn:#9a6200; --warn-bg:#fff4e0;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    display:flex;flex-direction:column;height:100vh;overflow:hidden;
+  }
+  header{
+    background:var(--card);border-bottom:1px solid var(--line);
+    padding:11px 24px;display:flex;align-items:center;gap:14px;flex-shrink:0;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:baseline;gap:9px}
+  .brand h1{font-size:15.5px;margin:0;letter-spacing:.5px}
+  .brand .ver{font-size:11px;color:var(--muted)}
+  .tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+  .tab{
+    font-size:12px;padding:6px 12px;border-radius:7px;cursor:pointer;
+    border:1px solid var(--line);background:#fafbfd;color:#374151;
+    font-family:inherit;transition:.15s;
+  }
+  .tab:hover{border-color:#b9cde8;background:var(--brand-soft)}
+  .tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  main{
+    flex:1;display:grid;grid-template-columns:400px minmax(0,1fr);
+    gap:16px;padding:14px 24px 18px;min-height:0;
+  }
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  }
+  .panel-hd{
+    padding:9px 14px;border-bottom:1px solid var(--line2);
+    font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;
+    display:flex;align-items:center;gap:8px;flex-shrink:0;
+  }
+  .panel-hd .dot{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+  .desc{font-size:11.5px;color:var(--muted);line-height:1.7;padding:0 14px 8px}
+
+  .body{padding:10px 14px 14px;display:flex;flex-direction:column;gap:9px;flex:1;min-height:0}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{
+    font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer;
+    border:1px solid var(--line);background:#fafbfd;color:#374151;
+    font-family:inherit;transition:.15s;
+  }
+  .chip:hover{border-color:#b9cde8;background:var(--brand-soft)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .field{display:flex;flex-direction:column;gap:4px;min-height:0}
+  .field.grow{flex:1}
+  .field label{font-size:11px;color:var(--muted);font-weight:600}
+  textarea{
+    width:100%;font-family:ui-monospace,Consolas,"Microsoft YaHei",monospace;
+    font-size:11.5px;line-height:1.7;border:1px solid var(--line);border-radius:7px;
+    background:#fcfdff;color:#1f2937;padding:8px 10px;outline:none;resize:none;
+  }
+  textarea:focus{border-color:#9dbde4;background:#fff}
+  #q{height:52px}
+  #ans,#txt{flex:1;min-height:110px}
+  .run{
+    padding:10px;border:0;border-radius:8px;cursor:pointer;
+    background:var(--brand);color:#fff;font-size:13.5px;font-weight:600;
+    font-family:inherit;transition:.15s;flex-shrink:0;
+  }
+  .run:hover{background:#093f7e}
+  .run:disabled{background:#9aa7b8;cursor:not-allowed}
+
+  .out{flex:1;overflow-y:auto;padding:14px 16px 26px;min-height:0}
+  .empty{
+    height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:#9aa3b2;font-size:13px;gap:9px;text-align:center;line-height:1.9;
+  }
+  .empty .big{font-size:30px;opacity:.3;letter-spacing:2px}
+
+  .statusbar{
+    display:flex;align-items:center;gap:12px;padding:11px 15px;border-radius:9px;
+    border:1px solid var(--line);margin-bottom:14px;font-size:13px;
+  }
+  .statusbar.ok{background:var(--ok-bg);border-color:#cfe8d6}
+  .statusbar.failed{background:var(--bad-bg);border-color:#f5c6c2}
+  .statusbar .st{font-weight:800;font-size:14px}
+  .statusbar.ok .st{color:var(--ok)} .statusbar.failed .st{color:var(--bad)}
+  .statusbar .ms{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .statusbar .err{color:var(--bad);font-size:12px;width:100%;margin-top:4px}
+
+  .sec-hd{
+    font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;
+    margin:0 0 10px;display:flex;align-items:center;gap:7px;
+  }
+  .sec-hd::after{content:"";flex:1;height:1px;background:var(--line2)}
+
+  /* 时间线 */
+  .tl{position:relative;padding-left:28px;margin-bottom:16px}
+  .tl::before{
+    content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line);
+  }
+  .step{position:relative;margin-bottom:12px}
+  .step .dot{
+    position:absolute;left:-28px;top:2px;width:16px;height:16px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;font-weight:800;color:#fff;background:var(--skip);
+  }
+  .step.ok .dot{background:var(--ok)}
+  .step.failed .dot{background:var(--bad)}
+  .step.skipped .dot{background:var(--skip)}
+  .step-hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .step-hd .sid{font-size:11px;color:#a5adba;font-family:ui-monospace,monospace}
+  .step-hd .tt{font-size:13px;font-weight:600}
+  .step-hd .sk{font-size:10.5px;color:#9aa3b2;font-family:ui-monospace,monospace}
+  .step-hd .ms{margin-left:auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .opt{font-size:10px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn)}
+  .step .err{font-size:11.5px;color:var(--bad);margin-top:3px}
+  .step .note{font-size:11.5px;color:var(--warn);margin-top:3px}
+  details{margin-top:5px}
+  details summary{
+    font-size:11px;color:var(--brand);cursor:pointer;user-select:none;list-style:none;
+  }
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"▸ ";font-size:10px}
+  details[open] summary::before{content:"▾ "}
+  pre{
+    margin:5px 0 0;padding:8px 10px;background:#f7f9fc;border:1px solid var(--line2);
+    border-radius:6px;font-size:10.5px;line-height:1.65;color:#374151;
+    max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;
+  }
+  .summary{
+    background:linear-gradient(180deg,#f7faff,#f2f7fd);border:1px solid #dce8f6;
+    border-left:3px solid var(--brand);border-radius:8px;padding:11px 14px;
+    font-size:12.5px;line-height:1.9;color:#22303f;white-space:pre-wrap;
+  }
+  .hint{font-size:11.5px;color:#9aa3b2;line-height:1.8}
+  @media(max-width:1000px){body{height:auto;overflow:auto}main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>法律 AI 工作流编排器</h1>
+    <span class="ver">v0.1 · Skill 契约 + DAG 执行 + 轨迹</span>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="panel-hd"><span class="dot"></span>工作流输入</div>
+    <div class="desc" id="desc">加载中…</div>
+    <div class="body" id="inputArea"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-hd"><span class="dot"></span>执行轨迹</div>
+    <div class="out" id="out">
+      <div class="empty">
+        <div class="big">⇢</div>
+        <div>选择工作流并运行</div>
+        <div style="font-size:11.5px;color:#b3bac6">每一步的输入输出都会记录下来</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const MARK = { ok:"✓", failed:"✗", skipped:"–" };
+
+let WF = [], cur = null, contracts = [], answers = [], selContract = null, selAnswer = null;
+
+(async () => {
+  WF = await (await fetch("/api/workflows")).json();
+  contracts = await (await fetch("/api/contracts")).json();
+  answers = await (await fetch("/api/answers")).json();
+
+  $("#tabs").innerHTML = WF.map(w =>
+    `<button class="tab" data-id="${esc(w.id)}">${esc(w.title)}</button>`).join("");
+  $("#tabs").addEventListener("click", e => {
+    const b = e.target.closest(".tab"); if (!b) return;
+    selectWorkflow(b.dataset.id);
+  });
+  if (WF.length) selectWorkflow(WF[0].id);
+})();
+
+function selectWorkflow(id) {
+  cur = WF.find(w => w.id === id);
+  document.querySelectorAll(".tab").forEach(t =>
+    t.classList.toggle("on", t.dataset.id === id));
+  $("#desc").textContent = cur.description + (cur.note ? `　（${cur.note}）` : "");
+  buildInputs();
+  $("#out").innerHTML = `<div class="empty"><div class="big">⇢</div>
+    <div>点「运行工作流」查看 ${cur.steps.length} 步的执行轨迹</div></div>`;
+  // 打开即自动跑一次，方便直接看到效果
+  setTimeout(() => { const b = $("#run"); if (b) b.click(); }, 700);
+}
+
+function buildInputs() {
+  const seed = cur.seed;
+  let h = "";
+  if (seed.includes("text")) {
+    h += `<div class="chips" id="cchips">` +
+      contracts.map(c => `<button class="chip" data-n="${esc(c.name)}">${esc(c.name)}</button>`).join("") +
+      `</div>
+      <div class="field grow"><label>合同文本</label>
+      <textarea id="txt" spellcheck="false"></textarea></div>`;
+  }
+  if (seed.includes("answer")) {
+    h += `<div class="chips" id="achips">` +
+      answers.map(a => `<button class="chip" data-id="${esc(a.id)}">${esc(a.title)}</button>`).join("") +
+      `</div>
+      <div class="field"><label>问题</label><textarea id="q" spellcheck="false"></textarea></div>
+      <div class="field grow"><label>AI 回答</label><textarea id="ans" spellcheck="false"></textarea></div>`;
+  }
+  h += `<button class="run" id="run">运行工作流</button>`;
+  $("#inputArea").innerHTML = h;
+  $("#run").addEventListener("click", doRun);
+
+  const cc = $("#cchips");
+  if (cc) {
+    cc.addEventListener("click", async e => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      cc.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
+      b.classList.add("on"); selContract = b.dataset.n;
+      const d = await (await fetch("/api/contract/" + encodeURIComponent(selContract))).json();
+      $("#txt").value = d.text || "";
+    });
+    const f = cc.querySelector(".chip"); if (f) f.click();
+  }
+  const ac = $("#achips");
+  if (ac) {
+    ac.addEventListener("click", async e => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      ac.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
+      b.classList.add("on"); selAnswer = b.dataset.id;
+      const d = await (await fetch("/api/answer/" + encodeURIComponent(selAnswer))).json();
+      $("#q").value = d.question || ""; $("#ans").value = d.answer || "";
+    });
+    const f = ac.querySelector(".chip"); if (f) f.click();
+  }
+}
+
+async function doRun() {
+  const btn = $("#run");
+  btn.disabled = true; btn.textContent = "执行中…";
+  try {
+    const r = await fetch("/api/run", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        workflow: cur.id,
+        text: $("#txt") ? $("#txt").value : "",
+        question: $("#q") ? $("#q").value : "",
+        answer: $("#ans") ? $("#ans").value : "",
+      })
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    render(await r.json());
+  } catch (e) {
+    $("#out").innerHTML = `<div class="statusbar failed"><span class="st">执行失败</span>
+      <span>${esc(e.message)}</span></div>`;
+  } finally { btn.disabled = false; btn.textContent = "运行工作流"; }
+}
+
+function render(ex) {
+  if (ex.error && !ex.steps.length) {
+    $("#out").innerHTML = `<div class="statusbar failed">
+      <span class="st">无法执行</span><span>${esc(ex.error)}</span></div>`;
+    return;
+  }
+  const ok = ex.status === "ok";
+  let h = `<div class="statusbar ${ok ? "ok" : "failed"}">
+    <span class="st">${ok ? "执行成功" : "部分失败"}</span>
+    <span>${ex.steps.length} 步</span>
+    <span class="ms">${ex.ms} ms</span>
+    ${ex.error ? `<div class="err">${esc(ex.error)}</div>` : ""}
+  </div>`;
+
+  h += `<div class="sec-hd">步骤轨迹</div><div class="tl">`;
+  for (const s of ex.steps) {
+    const outJson = JSON.stringify(s.outputs, null, 2);
+    h += `<div class="step ${s.status}">
+      <div class="dot">${MARK[s.status] || "?"}</div>
+      <div class="step-hd">
+        <span class="sid">${esc(s.id)}</span>
+        <span class="tt">${esc(s.title)}</span>
+        <span class="sk">${esc(s.skill)}</span>
+        ${s.status === "skipped" ? `<span class="opt">跳过</span>` : ""}
+        <span class="ms">${s.ms} ms</span>
+      </div>
+      ${s.error ? `<div class="err">${esc(s.error)}</div>` : ""}
+      ${s.note ? `<div class="note">${esc(s.note)}</div>` : ""}
+      ${s.status === "ok" && Object.keys(s.outputs || {}).length
+        ? `<details><summary>输出（${Object.keys(s.outputs).join(", ")}）</summary>
+           <pre>${esc(outJson)}</pre></details>` : ""}
+    </div>`;
+  }
+  h += `</div>`;
+
+  if (ex.summary) {
+    h += `<div class="sec-hd">结论</div><div class="summary">${esc(ex.summary)}</div>`;
+  }
+  $("#out").innerHTML = h;
+}
+</script>
+</body>
+</html>

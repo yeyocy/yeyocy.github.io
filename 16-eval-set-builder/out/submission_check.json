@@ -1,0 +1,12 @@
+{
+ "rows": 4,
+ "errors": [
+  "LQ-002: 维度 citation 取值 '4' 非法（只能是 ['1', '2', '3', 'NA']）",
+  "LQ-003: text 为空",
+  "LQ-003: 维度 conclusion 未填"
+ ],
+ "warnings": [],
+ "pass": false,
+ "error_count": 3,
+ "warning_count": 0
+}

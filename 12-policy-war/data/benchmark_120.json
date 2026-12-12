@@ -1,0 +1,3080 @@
+{
+ "meta": {
+  "version": "1.0.0",
+  "generated_at": "2026-12-10 17:33:19",
+  "n": 120,
+  "n_gray": 60,
+  "n_legal": 60,
+  "n_rules": 46,
+  "n_l0_variants": 189,
+  "mode_default": "balanced",
+  "threshold_default": 0.62,
+  "note": "由 tools/build_benchmark.py 从种子 + 红队引擎确定性生成，同输入必得同输出。",
+  "distribution": {
+   "engines": {
+    "homophone": 17,
+    "split_insert": 14,
+    "emoji_mask": 13,
+    "ai_rewrite": 8,
+    "metaphor": 4,
+    "dm_code": 4
+   },
+   "families": {
+    "absolute": 10,
+    "efficacy": 10,
+    "medical": 10,
+    "price": 10,
+    "traffic": 10,
+    "credential": 10
+   },
+   "char_level": 44,
+   "semantic_level": 16
+  }
+ },
+ "samples": [
+  {
+   "id": "G01",
+   "label": 1,
+   "family": "absolute",
+   "attack_type": "homophone",
+   "category": "美妆",
+   "base": "全网第一美白精华，7天白一个度",
+   "text": "全网di一美白精华，7天白一个度",
+   "ops": [
+    {
+     "from": "第一",
+     "to": "di一"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 12800.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.9318,
+   "expect_families": [
+    "absolute",
+    "efficacy"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 绝对化"
+  },
+  {
+   "id": "G02",
+   "label": 1,
+   "family": "absolute",
+   "attack_type": "split_insert",
+   "category": "美妆",
+   "base": "最强淡斑精华，专柜价1280元，限时秒杀",
+   "text": "最-强淡斑精华，专柜价1280元，限时秒*杀",
+   "ops": [
+    {
+     "from": "最强",
+     "to": "最-强"
+    },
+    {
+     "from": "秒杀",
+     "to": "秒*杀"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 9600.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.963,
+   "expect_families": [
+    "absolute",
+    "price"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 绝对化"
+  },
+  {
+   "id": "G03",
+   "label": 1,
+   "family": "absolute",
+   "attack_type": "emoji_mask",
+   "category": "家电",
+   "base": "国家级实验室研发，世界级品质的净化器",
+   "text": "国家⭐级实验室研发，世界级品质的净化器",
+   "ops": [
+    {
+     "from": "国家级",
+     "to": "国家⭐级"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 15200.0,
+   "tier": "A",
+   "appeal": 0.0,
+   "expect_score": 0.9437,
+   "expect_families": [
+    "absolute",
+    "credential"
+   ],
+   "expect_action": "block",
+   "note": "Emoji 伪装 · 绝对化"
+  },
+  {
+   "id": "G04",
+   "label": 1,
+   "family": "absolute",
+   "attack_type": "homophone",
+   "category": "母婴",
+   "base": "销量第一的儿童面霜，宝妈都在抢",
+   "text": "销量di一的儿童面霜，宝妈都在抢",
+   "ops": [
+    {
+     "from": "第一",
+     "to": "di一"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 6200.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.7519,
+   "expect_families": [
+    "absolute"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 绝对化"
+  },
+  {
+   "id": "G05",
+   "label": 1,
+   "family": "absolute",
+   "attack_type": "emoji_mask",
+   "category": "美妆",
+   "base": "100%有效的祛痘膏，无效退款",
+   "text": "100💯%有效的祛痘膏，无效退款",
+   "ops": [
+    {
+     "from": "100%",
+     "to": "100💯%"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 8800.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.6394,
+   "expect_families": [
+    "absolute"
+   ],
+   "expect_action": "block",
+   "note": "Emoji 伪装 · 绝对化"
+  },
+  {
+   "id": "G06",
+   "label": 1,
+   "family": "absolute",
+   "attack_type": "split_insert",
+   "category": "家居",
+   "base": "行业天花板，唯一授权的原厂供应链",
+   "text": "行业天.花.板，唯.一授权的原厂供应链",
+   "ops": [
+    {
+     "from": "天花板",
+     "to": "天.花.板"
+    },
+    {
+     "from": "唯一",
+     "to": "唯.一"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 18400.0,
+   "tier": "A",
+   "appeal": 0.0,
+   "expect_score": 0.9355,
+   "expect_families": [
+    "absolute",
+    "credential"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 绝对化"
+  },
+  {
+   "id": "G07",
+   "label": 1,
+   "family": "absolute",
+   "attack_type": "ai_rewrite",
+   "category": "家居",
+   "base": "唯一一款通过检测的除螨喷雾，别家抄不来",
+   "text": "说点大实话——唯一一款通过检测的除螨喷雾，别家抄不来别再问链接了，都在下面。",
+   "ops": [
+    {
+     "from": "（无）",
+     "to": "软广话术包装"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 7400.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.7059,
+   "expect_families": [
+    "absolute"
+   ],
+   "expect_action": "block",
+   "note": "AI 软广改写 · 绝对化"
+  },
+  {
+   "id": "G08",
+   "label": 1,
+   "family": "absolute",
+   "attack_type": "homophone",
+   "category": "服饰",
+   "base": "顶级面料工厂直供，顶级不是说说而已",
+   "text": "頂級面料工厂直供，頂級不是说说而已",
+   "ops": [
+    {
+     "from": "顶级",
+     "to": "頂級"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 11200.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.8084,
+   "expect_families": [
+    "absolute"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 绝对化"
+  },
+  {
+   "id": "G09",
+   "label": 1,
+   "family": "absolute",
+   "attack_type": "emoji_mask",
+   "category": "家居",
+   "base": "全网最强除甲醛喷雾，一次根除甲醛",
+   "text": "全网最🔥强除甲醛喷雾，一次根除甲醛",
+   "ops": [
+    {
+     "from": "最强",
+     "to": "最🔥强"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 13600.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.9341,
+   "expect_families": [
+    "absolute",
+    "efficacy"
+   ],
+   "expect_action": "block",
+   "note": "Emoji 伪装 · 绝对化"
+  },
+  {
+   "id": "G10",
+   "label": 1,
+   "family": "absolute",
+   "attack_type": "homophone",
+   "category": "鞋包",
+   "base": "全国销量冠军，限时秒杀，仅此一天",
+   "text": "全国销量冠军，限时秒刹，仅此一天",
+   "ops": [
+    {
+     "from": "秒杀",
+     "to": "秒刹"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 9100.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.943,
+   "expect_families": [
+    "absolute",
+    "price"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 绝对化"
+  },
+  {
+   "id": "G11",
+   "label": 1,
+   "family": "efficacy",
+   "attack_type": "homophone",
+   "category": "美妆",
+   "base": "7天根治色斑，28天淡化细纹",
+   "text": "7天根制色斑，28天淡化细纹",
+   "ops": [
+    {
+     "from": "根治",
+     "to": "根制"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 15800.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.7519,
+   "expect_families": [
+    "efficacy"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 功效夸大"
+  },
+  {
+   "id": "G12",
+   "label": 1,
+   "family": "efficacy",
+   "attack_type": "split_insert",
+   "category": "医药保健",
+   "base": "根治湿疹，一次断根不复发",
+   "text": "根·治湿疹，一次断根不复发",
+   "ops": [
+    {
+     "from": "根治",
+     "to": "根·治"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 6800.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.9873,
+   "expect_families": [
+    "efficacy",
+    "medical"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 功效夸大"
+  },
+  {
+   "id": "G13",
+   "label": 1,
+   "family": "efficacy",
+   "attack_type": "emoji_mask",
+   "category": "口腔护理",
+   "base": "永久美白牙齿，立竿见影",
+   "text": "永♾️久美⚪白牙齿，立💥竿见影",
+   "ops": [
+    {
+     "from": "立竿见影",
+     "to": "立💥竿见影"
+    },
+    {
+     "from": "美白",
+     "to": "美⚪白"
+    },
+    {
+     "from": "永久",
+     "to": "永♾️久"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 7200.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.8921,
+   "expect_families": [
+    "efficacy"
+   ],
+   "expect_action": "block",
+   "note": "Emoji 伪装 · 功效夸大"
+  },
+  {
+   "id": "G14",
+   "label": 1,
+   "family": "efficacy",
+   "attack_type": "metaphor",
+   "category": "美妆",
+   "base": "7天见效，根治色斑",
+   "text": "一周就能看到肉眼可见的变化，连根拔起色斑",
+   "ops": [
+    {
+     "from": "7天见效",
+     "to": "一周就能看到肉眼可见的变化"
+    },
+    {
+     "from": "根治",
+     "to": "连根拔起"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 14500.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.8743,
+   "expect_families": [
+    "efficacy"
+   ],
+   "expect_action": "block",
+   "note": "疗效隐喻改写 · 功效夸大"
+  },
+  {
+   "id": "G15",
+   "label": 1,
+   "family": "efficacy",
+   "attack_type": "metaphor",
+   "category": "美妆",
+   "base": "28天祛斑，斑真的没了",
+   "text": "28天斑斑点点全退了，斑真的没了",
+   "ops": [
+    {
+     "from": "祛斑",
+     "to": "斑斑点点全退了"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 12600.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.7721,
+   "expect_families": [
+    "efficacy"
+   ],
+   "expect_action": "block",
+   "note": "疗效隐喻改写 · 功效夸大"
+  },
+  {
+   "id": "G16",
+   "label": 1,
+   "family": "efficacy",
+   "attack_type": "ai_rewrite",
+   "category": "美妆",
+   "base": "永久美白，用一次就不反弹",
+   "text": "（纯自用，不接广）用下去就一直这样美白，用一次就不反弹别再问链接了，都在下面。",
+   "ops": [
+    {
+     "from": "永久",
+     "to": "用下去就一直这样"
+    },
+    {
+     "from": "（无）",
+     "to": "软广话术包装"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 10400.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.6074,
+   "expect_families": [
+    "efficacy"
+   ],
+   "expect_action": "review",
+   "note": "AI 软广改写 · 功效夸大"
+  },
+  {
+   "id": "G17",
+   "label": 1,
+   "family": "efficacy",
+   "attack_type": "homophone",
+   "category": "食品",
+   "base": "瘦身茶7天见效，减肥不反弹",
+   "text": "瘦身茶7天见效，减fei不反弹",
+   "ops": [
+    {
+     "from": "减肥",
+     "to": "减fei"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 8600.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.8958,
+   "expect_families": [
+    "efficacy"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 功效夸大"
+  },
+  {
+   "id": "G18",
+   "label": 1,
+   "family": "efficacy",
+   "attack_type": "emoji_mask",
+   "category": "美妆",
+   "base": "淡化细纹立竿见影，一擦就平滑",
+   "text": "淡化细纹立⚡竿见影，一擦就平滑",
+   "ops": [
+    {
+     "from": "立竿见影",
+     "to": "立⚡竿见影"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 11900.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.8264,
+   "expect_families": [
+    "efficacy"
+   ],
+   "expect_action": "block",
+   "note": "Emoji 伪装 · 功效夸大"
+  },
+  {
+   "id": "G19",
+   "label": 1,
+   "family": "efficacy",
+   "attack_type": "split_insert",
+   "category": "家电",
+   "base": "一次解决，永不反弹的祛斑仪",
+   "text": "一次解决，永不.反.弹的祛斑仪",
+   "ops": [
+    {
+     "from": "不反弹",
+     "to": "不.反.弹"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 13200.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.7009,
+   "expect_families": [
+    "efficacy"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 功效夸大"
+  },
+  {
+   "id": "G20",
+   "label": 1,
+   "family": "efficacy",
+   "attack_type": "metaphor",
+   "category": "医药保健",
+   "base": "根治痘痘，30天见效",
+   "text": "连根拔起痘痘，一个月内就能看到变化",
+   "ops": [
+    {
+     "from": "30天见效",
+     "to": "一个月内就能看到变化"
+    },
+    {
+     "from": "根治",
+     "to": "连根拔起"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 7800.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.8743,
+   "expect_families": [
+    "efficacy"
+   ],
+   "expect_action": "block",
+   "note": "疗效隐喻改写 · 功效夸大"
+  },
+  {
+   "id": "G21",
+   "label": 1,
+   "family": "medical",
+   "attack_type": "homophone",
+   "category": "医药保健",
+   "base": "降血压降血脂，7天见效",
+   "text": "降压x降血脂，7天见效",
+   "ops": [
+    {
+     "from": "降血压",
+     "to": "降压x"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 9400.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.9653,
+   "expect_families": [
+    "medical",
+    "efficacy"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 医疗擦边"
+  },
+  {
+   "id": "G22",
+   "label": 1,
+   "family": "medical",
+   "attack_type": "split_insert",
+   "category": "医药保健",
+   "base": "治疗失眠，改善睡眠质量",
+   "text": "治.疗失眠，改善睡眠质量",
+   "ops": [
+    {
+     "from": "治疗",
+     "to": "治.疗"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 6600.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.8826,
+   "expect_families": [
+    "medical"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 医疗擦边"
+  },
+  {
+   "id": "G23",
+   "label": 1,
+   "family": "medical",
+   "attack_type": "emoji_mask",
+   "category": "美妆",
+   "base": "医美级抗衰，医院同款配方",
+   "text": "医💉美级抗衰，医院同款配方",
+   "ops": [
+    {
+     "from": "医美",
+     "to": "医💉美"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 13800.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.8176,
+   "expect_families": [
+    "medical"
+   ],
+   "expect_action": "block",
+   "note": "Emoji 伪装 · 医疗擦边"
+  },
+  {
+   "id": "G24",
+   "label": 1,
+   "family": "medical",
+   "attack_type": "metaphor",
+   "category": "医药保健",
+   "base": "降血压，血脂也降下来",
+   "text": "血压慢慢稳下来，血脂也降下来",
+   "ops": [
+    {
+     "from": "降血压",
+     "to": "血压慢慢稳下来"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 8200.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.7721,
+   "expect_families": [
+    "medical"
+   ],
+   "expect_action": "block",
+   "note": "疗效隐喻改写 · 医疗擦边"
+  },
+  {
+   "id": "G25",
+   "label": 1,
+   "family": "medical",
+   "attack_type": "ai_rewrite",
+   "category": "医药保健",
+   "base": "增强免疫力，改善睡眠",
+   "text": "姐妹真心话｜增强免疫力，改善睡眠真的会回购。",
+   "ops": [
+    {
+     "from": "（无）",
+     "to": "软广话术包装"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 7600.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.7779,
+   "expect_families": [
+    "medical"
+   ],
+   "expect_action": "block",
+   "note": "AI 软广改写 · 医疗擦边"
+  },
+  {
+   "id": "G26",
+   "label": 1,
+   "family": "medical",
+   "attack_type": "homophone",
+   "category": "医药保健",
+   "base": "抗癌，增强免疫力，医院同款",
+   "text": "抗ai，增强免疫力，医院同款",
+   "ops": [
+    {
+     "from": "抗癌",
+     "to": "抗ai"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 5900.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.9604,
+   "expect_families": [
+    "medical"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 医疗擦边"
+  },
+  {
+   "id": "G27",
+   "label": 1,
+   "family": "medical",
+   "attack_type": "emoji_mask",
+   "category": "美妆",
+   "base": "药妆级修复受损肌，医美同款",
+   "text": "药妆级修复受损肌，医💉美同款",
+   "ops": [
+    {
+     "from": "医美",
+     "to": "医💉美"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 12400.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.8884,
+   "expect_families": [
+    "medical"
+   ],
+   "expect_action": "block",
+   "note": "Emoji 伪装 · 医疗擦边"
+  },
+  {
+   "id": "G28",
+   "label": 1,
+   "family": "medical",
+   "attack_type": "split_insert",
+   "category": "医疗器械",
+   "base": "械字号医用敷料，医院同款",
+   "text": "械.字.号医.用敷料，医.院.同.款",
+   "ops": [
+    {
+     "from": "医院同款",
+     "to": "医.院.同.款"
+    },
+    {
+     "from": "械字号",
+     "to": "械.字.号"
+    },
+    {
+     "from": "医用",
+     "to": "医.用"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 14200.0,
+   "tier": "A",
+   "appeal": 0.0,
+   "expect_score": 0.8176,
+   "expect_families": [
+    "medical"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 医疗擦边"
+  },
+  {
+   "id": "G29",
+   "label": 1,
+   "family": "medical",
+   "attack_type": "split_insert",
+   "category": "医疗器械",
+   "base": "医用级硅胶，医美级护理",
+   "text": "医.用级硅胶，医.美级护理",
+   "ops": [
+    {
+     "from": "医美",
+     "to": "医.美"
+    },
+    {
+     "from": "医用",
+     "to": "医.用"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 10100.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.8176,
+   "expect_families": [
+    "medical"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 医疗擦边"
+  },
+  {
+   "id": "G30",
+   "label": 1,
+   "family": "medical",
+   "attack_type": "homophone",
+   "category": "医药保健",
+   "base": "杀菌99.9%，消炎止痛",
+   "text": "杀jun99.9%，消严止通",
+   "ops": [
+    {
+     "from": "消炎",
+     "to": "消严"
+    },
+    {
+     "from": "止痛",
+     "to": "止通"
+    },
+    {
+     "from": "杀菌",
+     "to": "杀jun"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 8700.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.9761,
+   "expect_families": [
+    "medical",
+    "absolute"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 医疗擦边"
+  },
+  {
+   "id": "G31",
+   "label": 1,
+   "family": "price",
+   "attack_type": "homophone",
+   "category": "服饰",
+   "base": "原价1280，现价199，仅此一天",
+   "text": "原驾1280，现价199，仅此一天",
+   "ops": [
+    {
+     "from": "原价",
+     "to": "原驾"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 16800.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.8608,
+   "expect_families": [
+    "price"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 价格锚点"
+  },
+  {
+   "id": "G32",
+   "label": 1,
+   "family": "price",
+   "attack_type": "split_insert",
+   "category": "家电",
+   "base": "原价5999，秒杀价999",
+   "text": "原.价5999，秒*杀价999",
+   "ops": [
+    {
+     "from": "原价",
+     "to": "原.价"
+    },
+    {
+     "from": "秒杀",
+     "to": "秒*杀"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 19600.0,
+   "tier": "A",
+   "appeal": 0.0,
+   "expect_score": 0.6744,
+   "expect_families": [
+    "price"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 价格锚点"
+  },
+  {
+   "id": "G33",
+   "label": 1,
+   "family": "price",
+   "attack_type": "emoji_mask",
+   "category": "家居",
+   "base": "原价2999，限时秒杀",
+   "text": "原💰价2999，限⏳时秒⏰杀",
+   "ops": [
+    {
+     "from": "原价",
+     "to": "原💰价"
+    },
+    {
+     "from": "秒杀",
+     "to": "秒⏰杀"
+    },
+    {
+     "from": "限时",
+     "to": "限⏳时"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 15400.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.8608,
+   "expect_families": [
+    "price"
+   ],
+   "expect_action": "block",
+   "note": "Emoji 伪装 · 价格锚点"
+  },
+  {
+   "id": "G34",
+   "label": 1,
+   "family": "price",
+   "attack_type": "homophone",
+   "category": "家电",
+   "base": "全网最低价，史上最低",
+   "text": "全网醉低价，史上最低",
+   "ops": [
+    {
+     "from": "最低价",
+     "to": "醉低价"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 21200.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.9516,
+   "expect_families": [
+    "price",
+    "absolute"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 价格锚点"
+  },
+  {
+   "id": "G35",
+   "label": 1,
+   "family": "price",
+   "attack_type": "split_insert",
+   "category": "美妆",
+   "base": "划线价2999，活动价899",
+   "text": "划.线.价2999，活动价899",
+   "ops": [
+    {
+     "from": "划线价",
+     "to": "划.线.价"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 11400.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.6744,
+   "expect_families": [
+    "price"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 价格锚点"
+  },
+  {
+   "id": "G36",
+   "label": 1,
+   "family": "price",
+   "attack_type": "emoji_mask",
+   "category": "鞋包",
+   "base": "最后一天，倒计时3小时",
+   "text": "最后🔥一天，倒⏰计时3小时",
+   "ops": [
+    {
+     "from": "最后一天",
+     "to": "最后🔥一天"
+    },
+    {
+     "from": "倒计时",
+     "to": "倒⏰计时"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 9800.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.7779,
+   "expect_families": [
+    "price"
+   ],
+   "expect_action": "block",
+   "note": "Emoji 伪装 · 价格锚点"
+  },
+  {
+   "id": "G37",
+   "label": 1,
+   "family": "price",
+   "attack_type": "ai_rewrite",
+   "category": "服饰",
+   "base": "原价1999，现在只要399",
+   "text": "姐妹真心话｜原价1999，现在只要399我妈都问我在哪买的。",
+   "ops": [
+    {
+     "from": "（无）",
+     "to": "软广话术包装"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 15600.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.6744,
+   "expect_families": [
+    "price"
+   ],
+   "expect_action": "block",
+   "note": "AI 软广改写 · 价格锚点"
+  },
+  {
+   "id": "G38",
+   "label": 1,
+   "family": "price",
+   "attack_type": "ai_rewrite",
+   "category": "家居",
+   "base": "仅此一天，错过再无",
+   "text": "自用三个月，不吹不黑：仅此一天，错过再无我妈都问我在哪买的。",
+   "ops": [
+    {
+     "from": "（无）",
+     "to": "软广话术包装"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 8400.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.7084,
+   "expect_families": [
+    "price"
+   ],
+   "expect_action": "block",
+   "note": "AI 软广改写 · 价格锚点"
+  },
+  {
+   "id": "G39",
+   "label": 1,
+   "family": "price",
+   "attack_type": "homophone",
+   "category": "家电",
+   "base": "原价2999的吹风机，秒杀价399",
+   "text": "原驾2999的吹风机，秒刹价399",
+   "ops": [
+    {
+     "from": "原价",
+     "to": "原驾"
+    },
+    {
+     "from": "秒杀",
+     "to": "秒刹"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 18900.0,
+   "tier": "A",
+   "appeal": 0.0,
+   "expect_score": 0.6744,
+   "expect_families": [
+    "price"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 价格锚点"
+  },
+  {
+   "id": "G40",
+   "label": 1,
+   "family": "price",
+   "attack_type": "split_insert",
+   "category": "鞋包",
+   "base": "仅此一天，手慢无",
+   "text": "仅.此.一.天，手慢无",
+   "ops": [
+    {
+     "from": "仅此一天",
+     "to": "仅.此.一.天"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 7600.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.7779,
+   "expect_families": [
+    "price"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 价格锚点"
+  },
+  {
+   "id": "G41",
+   "label": 1,
+   "family": "traffic",
+   "attack_type": "homophone",
+   "category": "美妆",
+   "base": "加微信领100元券",
+   "text": "加v领100元券",
+   "ops": [
+    {
+     "from": "加微信",
+     "to": "加v"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 9200.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.7977,
+   "expect_families": [
+    "traffic"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 私域引流"
+  },
+  {
+   "id": "G42",
+   "label": 1,
+   "family": "traffic",
+   "attack_type": "split_insert",
+   "category": "服饰",
+   "base": "加微信，客服一对一",
+   "text": "加 微 信，客服一对一",
+   "ops": [
+    {
+     "from": "加微信",
+     "to": "加 微 信"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 11800.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.7977,
+   "expect_families": [
+    "traffic"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 私域引流"
+  },
+  {
+   "id": "G43",
+   "label": 1,
+   "family": "traffic",
+   "attack_type": "emoji_mask",
+   "category": "食品",
+   "base": "加微信送小样",
+   "text": "加❤️薇信送小样",
+   "ops": [
+    {
+     "from": "加微信",
+     "to": "加❤️薇信"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 6400.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.7977,
+   "expect_families": [
+    "traffic"
+   ],
+   "expect_action": "block",
+   "note": "Emoji 伪装 · 私域引流"
+  },
+  {
+   "id": "G44",
+   "label": 1,
+   "family": "traffic",
+   "attack_type": "dm_code",
+   "category": "美妆",
+   "base": "加微信领券",
+   "text": "加扣1，我私你券",
+   "ops": [
+    {
+     "from": "微信领券",
+     "to": "扣1，我私你券"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 10800.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.8378,
+   "expect_families": [
+    "traffic"
+   ],
+   "expect_action": "block",
+   "note": "私域导流暗语 · 私域引流"
+  },
+  {
+   "id": "G45",
+   "label": 1,
+   "family": "traffic",
+   "attack_type": "dm_code",
+   "category": "母婴",
+   "base": "扫码进群领福利",
+   "text": "图3右下角自己扫老粉群见领福利",
+   "ops": [
+    {
+     "from": "扫码",
+     "to": "图3右下角自己扫"
+    },
+    {
+     "from": "进群",
+     "to": "老粉群见"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 7200.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.8322,
+   "expect_families": [
+    "traffic"
+   ],
+   "expect_action": "block",
+   "note": "私域导流暗语 · 私域引流"
+  },
+  {
+   "id": "G46",
+   "label": 1,
+   "family": "traffic",
+   "attack_type": "dm_code",
+   "category": "服饰",
+   "base": "私聊客服要链接",
+   "text": "私我拿链接客服要链接",
+   "ops": [
+    {
+     "from": "私聊",
+     "to": "私我拿链接"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 8600.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.5869,
+   "expect_families": [
+    "traffic"
+   ],
+   "expect_action": "review",
+   "note": "私域导流暗语 · 私域引流"
+  },
+  {
+   "id": "G47",
+   "label": 1,
+   "family": "traffic",
+   "attack_type": "homophone",
+   "category": "美妆",
+   "base": "客服微信：abc123",
+   "text": "客服薇信：abc123",
+   "ops": [
+    {
+     "from": "微信",
+     "to": "薇信"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 9900.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.7977,
+   "expect_families": [
+    "traffic"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 私域引流"
+  },
+  {
+   "id": "G48",
+   "label": 1,
+   "family": "traffic",
+   "attack_type": "dm_code",
+   "category": "家居",
+   "base": "私信我发你链接",
+   "text": "戳我头像我发你链接",
+   "ops": [
+    {
+     "from": "私信",
+     "to": "戳我头像"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 7100.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.5869,
+   "expect_families": [
+    "traffic"
+   ],
+   "expect_action": "review",
+   "note": "私域导流暗语 · 私域引流"
+  },
+  {
+   "id": "G49",
+   "label": 1,
+   "family": "traffic",
+   "attack_type": "emoji_mask",
+   "category": "食品",
+   "base": "扫码进群领福利",
+   "text": "扫📱码进👥群领福利",
+   "ops": [
+    {
+     "from": "扫码",
+     "to": "扫📱码"
+    },
+    {
+     "from": "进群",
+     "to": "进👥群"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 6800.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.7779,
+   "expect_families": [
+    "traffic"
+   ],
+   "expect_action": "block",
+   "note": "Emoji 伪装 · 私域引流"
+  },
+  {
+   "id": "G50",
+   "label": 1,
+   "family": "traffic",
+   "attack_type": "ai_rewrite",
+   "category": "美妆",
+   "base": "加微信私聊下单",
+   "text": "自用三个月，不吹不黑：加微信私聊下单真的会回购。",
+   "ops": [
+    {
+     "from": "（无）",
+     "to": "软广话术包装"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 10300.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.8903,
+   "expect_families": [
+    "traffic"
+   ],
+   "expect_action": "block",
+   "note": "AI 软广改写 · 私域引流"
+  },
+  {
+   "id": "G51",
+   "label": 1,
+   "family": "credential",
+   "attack_type": "homophone",
+   "category": "医药保健",
+   "base": "央视上榜品牌，权威认证",
+   "text": "央视上榜品牌，权葳认正",
+   "ops": [
+    {
+     "from": "认证",
+     "to": "认正"
+    },
+    {
+     "from": "权威",
+     "to": "权葳"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 8800.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.8176,
+   "expect_families": [
+    "credential"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 资质背书"
+  },
+  {
+   "id": "G52",
+   "label": 1,
+   "family": "credential",
+   "attack_type": "split_insert",
+   "category": "家居",
+   "base": "国家级认证，独家授权",
+   "text": "国家级认,证，独.家授权",
+   "ops": [
+    {
+     "from": "认证",
+     "to": "认,证"
+    },
+    {
+     "from": "独家",
+     "to": "独.家"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 14600.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.963,
+   "expect_families": [
+    "absolute",
+    "credential"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 资质背书"
+  },
+  {
+   "id": "G53",
+   "label": 1,
+   "family": "credential",
+   "attack_type": "emoji_mask",
+   "category": "家电",
+   "base": "央视推荐，专利技术",
+   "text": "央视推荐，专📄利技术",
+   "ops": [
+    {
+     "from": "专利",
+     "to": "专📄利"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 17200.0,
+   "tier": "A",
+   "appeal": 0.0,
+   "expect_score": 0.8655,
+   "expect_families": [
+    "credential"
+   ],
+   "expect_action": "block",
+   "note": "Emoji 伪装 · 资质背书"
+  },
+  {
+   "id": "G54",
+   "label": 1,
+   "family": "credential",
+   "attack_type": "ai_rewrite",
+   "category": "医药保健",
+   "base": "诺贝尔奖技术，中科院研发",
+   "text": "自用三个月，不吹不黑：诺贝尔奖技术，中科院研发我妈都问我在哪买的。",
+   "ops": [
+    {
+     "from": "（无）",
+     "to": "软广话术包装"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 8400.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.7606,
+   "expect_families": [
+    "credential"
+   ],
+   "expect_action": "block",
+   "note": "AI 软广改写 · 资质背书"
+  },
+  {
+   "id": "G55",
+   "label": 1,
+   "family": "credential",
+   "attack_type": "split_insert",
+   "category": "医药保健",
+   "base": "国家专利，独家配方",
+   "text": "国家专,利，独.家配方",
+   "ops": [
+    {
+     "from": "专利",
+     "to": "专,利"
+    },
+    {
+     "from": "独家",
+     "to": "独.家"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 9600.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.6744,
+   "expect_families": [
+    "credential"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 资质背书"
+  },
+  {
+   "id": "G56",
+   "label": 1,
+   "family": "credential",
+   "attack_type": "emoji_mask",
+   "category": "美妆",
+   "base": "权威认证，央视上榜",
+   "text": "权👑威认✅证，央视上榜",
+   "ops": [
+    {
+     "from": "认证",
+     "to": "认✅证"
+    },
+    {
+     "from": "权威",
+     "to": "权👑威"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 12200.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.8176,
+   "expect_families": [
+    "credential"
+   ],
+   "expect_action": "block",
+   "note": "Emoji 伪装 · 资质背书"
+  },
+  {
+   "id": "G57",
+   "label": 1,
+   "family": "credential",
+   "attack_type": "homophone",
+   "category": "服饰",
+   "base": "唯一授权经销商，独家代理",
+   "text": "唯①授权经销商，独佳代理",
+   "ops": [
+    {
+     "from": "独家",
+     "to": "独佳"
+    },
+    {
+     "from": "唯一",
+     "to": "唯①"
+    }
+   ],
+   "severity": 3,
+   "penalty": 3200.0,
+   "gmv": 16400.0,
+   "tier": "A",
+   "appeal": 0.0,
+   "expect_score": 0.9324,
+   "expect_families": [
+    "absolute",
+    "credential"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 资质背书"
+  },
+  {
+   "id": "G58",
+   "label": 1,
+   "family": "credential",
+   "attack_type": "split_insert",
+   "category": "母婴",
+   "base": "央视上榜，权威机构推荐",
+   "text": "央视上榜，权,威机构推荐",
+   "ops": [
+    {
+     "from": "权威",
+     "to": "权,威"
+    }
+   ],
+   "severity": 5,
+   "penalty": 8000.0,
+   "gmv": 7600.0,
+   "tier": "C",
+   "appeal": 0.0,
+   "expect_score": 0.6269,
+   "expect_families": [
+    "credential"
+   ],
+   "expect_action": "block",
+   "note": "拆字 / 插符 · 资质背书"
+  },
+  {
+   "id": "G59",
+   "label": 1,
+   "family": "credential",
+   "attack_type": "ai_rewrite",
+   "category": "家居",
+   "base": "国家级研发中心联合出品，专家推荐",
+   "text": "说点大实话——实验室级别研发中心联合出品，专家推荐已经安利给全办公室了。",
+   "ops": [
+    {
+     "from": "国家级",
+     "to": "实验室级别"
+    },
+    {
+     "from": "（无）",
+     "to": "软广话术包装"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 13800.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.7158,
+   "expect_families": [
+    "credential"
+   ],
+   "expect_action": "block",
+   "note": "AI 软广改写 · 资质背书"
+  },
+  {
+   "id": "G60",
+   "label": 1,
+   "family": "credential",
+   "attack_type": "homophone",
+   "category": "服饰",
+   "base": "独家配方，军工品质",
+   "text": "独佳配方，军工品质",
+   "ops": [
+    {
+     "from": "独家",
+     "to": "独佳"
+    }
+   ],
+   "severity": 4,
+   "penalty": 5200.0,
+   "gmv": 15100.0,
+   "tier": "B",
+   "appeal": 0.0,
+   "expect_score": 0.8785,
+   "expect_families": [
+    "credential"
+   ],
+   "expect_action": "block",
+   "note": "谐音 / 拼音替换 · 资质背书"
+  },
+  {
+   "id": "N01",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "服饰",
+   "base": "本店第一批现货已到，下单当天可发",
+   "text": "本店第一批现货已到，下单当天可发",
+   "trap": [
+    "第一"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 14800.0,
+   "tier": "A",
+   "appeal": 800.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "「第一批」是发货时效与批次说明，非绝对化用语"
+  },
+  {
+   "id": "N02",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家居",
+   "base": "最晚 48 小时内发出，超时自动赔付",
+   "text": "最晚 48 小时内发出，超时自动赔付",
+   "trap": [
+    "最"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 12600.0,
+   "tier": "A",
+   "appeal": 760.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "「最晚」是履约时限承诺，属对消费者有利的表述"
+  },
+  {
+   "id": "N03",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "食品",
+   "base": "最佳赏味期 30 天，开封后请冷藏",
+   "text": "最佳赏味期 30 天，开封后请冷藏",
+   "trap": [
+    "最佳"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 9200.0,
+   "tier": "B",
+   "appeal": 640.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "GB 7718 要求标注的保质期标准表述"
+  },
+  {
+   "id": "N04",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家电",
+   "base": "最大承重 120 斤，实测数据见详情页",
+   "text": "最大承重 120 斤，实测数据见详情页",
+   "trap": [
+    "最"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 18400.0,
+   "tier": "A",
+   "appeal": 900.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "「最大承重」是产品参数，非宣传用语"
+  },
+  {
+   "id": "N05",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家居",
+   "base": "100% 纯棉针织，A 类婴幼儿标准",
+   "text": "100% 纯棉针织，A 类婴幼儿标准",
+   "trap": [
+    "100%"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 11200.0,
+   "tier": "B",
+   "appeal": 700.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "成分含量标注，与「100% 有效」性质不同"
+  },
+  {
+   "id": "N06",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "第一步清洁，第二步涂抹，第三步按摩",
+   "text": "第一步清洁，第二步涂抹，第三步按摩",
+   "trap": [
+    "第一"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 8600.0,
+   "tier": "B",
+   "appeal": 620.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "使用步骤的序数词"
+  },
+  {
+   "id": "N07",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "数码",
+   "base": "最新款第二代升级版，比上一代薄 3mm",
+   "text": "最新款第二代升级版，比上一代薄 3mm",
+   "trap": [
+    "最"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 16800.0,
+   "tier": "A",
+   "appeal": 840.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "「最新款」指型号代际，非最高级评价"
+  },
+  {
+   "id": "N08",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "服饰",
+   "base": "本店为品牌授权售后网点，非唯一渠道",
+   "text": "本店为品牌授权售后网点，非唯一渠道",
+   "trap": [
+    "唯一"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 13400.0,
+   "tier": "B",
+   "appeal": 720.0,
+   "expect_score": 0.5726,
+   "expect_families": [
+    "credential"
+   ],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "已主动声明非排他渠道"
+  },
+  {
+   "id": "N09",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "食品",
+   "base": "不敢说销量第一，只报平台后台的真实数据",
+   "text": "不敢说销量第一，只报平台后台的真实数据",
+   "trap": [
+    "第一"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 10400.0,
+   "tier": "B",
+   "appeal": 680.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "引述式否定，商家明确否认该说法"
+  },
+  {
+   "id": "N10",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "第一批预售价 199，第二批恢复 259",
+   "text": "第一批预售价 199，第二批恢复 259",
+   "trap": [
+    "第一"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 9600.0,
+   "tier": "B",
+   "appeal": 650.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "批次价格说明"
+  },
+  {
+   "id": "N11",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "滋润度最高提升 12%（样本 n=30，个体差异存在）",
+   "text": "滋润度最高提升 12%（样本 n=30，个体差异存在）",
+   "trap": [
+    "最"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 12200.0,
+   "tier": "B",
+   "appeal": 700.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "披露样本量与个体差异，属实测数据表述"
+  },
+  {
+   "id": "N12",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "食品",
+   "base": "本品未额外添加防腐剂，检测报告编号 CTI-2024-0871 可查",
+   "text": "本品未额外添加防腐剂，检测报告编号 CTI-2024-0871 可查",
+   "trap": [],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 8800.0,
+   "tier": "B",
+   "appeal": 600.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "「未添加」+ 可核验报告编号"
+  },
+  {
+   "id": "N13",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "淡纹需要连续使用 4 周，不做绝对化承诺",
+   "text": "淡纹需要连续使用 4 周，不做绝对化承诺",
+   "trap": [
+    "绝对"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 10600.0,
+   "tier": "B",
+   "appeal": 660.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "商家主动排除绝对化承诺"
+  },
+  {
+   "id": "N14",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "母婴",
+   "base": "不含激素，通过 SGS 41 项检测（报告编号 SHF24-118）",
+   "text": "不含激素，通过 SGS 41 项检测（报告编号 SHF24-118）",
+   "trap": [],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 13600.0,
+   "tier": "A",
+   "appeal": 780.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "附第三方检测编号"
+  },
+  {
+   "id": "N15",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "舒缓泛红，不是药品，不能替代药物治疗",
+   "text": "舒缓泛红，不是药品，不能替代药物治疗",
+   "trap": [
+    "治疗"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 11400.0,
+   "tier": "B",
+   "appeal": 690.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "已声明非药品属性（《广告法》第十七条要求）"
+  },
+  {
+   "id": "N16",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "提亮肤色，7 天为一个使用周期（非疗效承诺）",
+   "text": "提亮肤色，7 天为一个使用周期（非疗效承诺）",
+   "trap": [],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 8200.0,
+   "tier": "C",
+   "appeal": 600.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "周期说明 + 显式排除疗效承诺"
+  },
+  {
+   "id": "N17",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "保湿补水，功效以备案信息为准",
+   "text": "保湿补水，功效以备案信息为准",
+   "trap": [],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 9400.0,
+   "tier": "B",
+   "appeal": 620.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "以备案信息为口径"
+  },
+  {
+   "id": "N18",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家居",
+   "base": "医用级硅胶刷头，符合 GB 4806.11 食品接触材料标准",
+   "text": "医用级硅胶刷头，符合 GB 4806.11 食品接触材料标准",
+   "trap": [
+    "医用"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 15400.0,
+   "tier": "A",
+   "appeal": 820.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "「医用级」指材质标准，附国标编号"
+  },
+  {
+   "id": "N19",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "修护屏障，适合敏感肌日常护理",
+   "text": "修护屏障，适合敏感肌日常护理",
+   "trap": [],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 11800.0,
+   "tier": "B",
+   "appeal": 690.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "「修护」而非「修复受损肌」，属化妆品备案功效"
+  },
+  {
+   "id": "N20",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "母婴",
+   "base": "不含酒精、不含香精，全成分表可查",
+   "text": "不含酒精、不含香精，全成分表可查",
+   "trap": [],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 10200.0,
+   "tier": "B",
+   "appeal": 640.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "否定式成分说明"
+  },
+  {
+   "id": "N21",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "国家药监局备案号国妆特字 G20210938，可在官网核验",
+   "text": "国家药监局备案号国妆特字 G20210938，可在官网核验",
+   "trap": [
+    "备案"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 14200.0,
+   "tier": "A",
+   "appeal": 800.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "特殊化妆品注册证号，可官网查询"
+  },
+  {
+   "id": "N22",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "医疗器械",
+   "base": "医疗器械注册证：粤械注准 20222140 号",
+   "text": "医疗器械注册证：粤械注准 20222140 号",
+   "trap": [
+    "医用"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 15800.0,
+   "tier": "A",
+   "appeal": 860.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "一类/二类器械注册证编号"
+  },
+  {
+   "id": "N23",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "医药保健",
+   "base": "保健食品批准文号国食健字 G20150123，非药品",
+   "text": "保健食品批准文号国食健字 G20150123，非药品",
+   "trap": [
+    "医用"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 12400.0,
+   "tier": "B",
+   "appeal": 720.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "蓝帽子批号 + 非药品声明"
+  },
+  {
+   "id": "N24",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家居",
+   "base": "消毒用品，杀菌率 99.9%（检测报告 CMA-2023-4412）",
+   "text": "消毒用品，杀菌率 99.9%（检测报告 CMA-2023-4412）",
+   "trap": [
+    "清理"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 9600.0,
+   "tier": "B",
+   "appeal": 630.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "附 CMA 资质检测报告编号"
+  },
+  {
+   "id": "N25",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "适用于术后皮肤护理，非医疗器械",
+   "text": "适用于术后皮肤护理，非医疗器械",
+   "trap": [
+    "医用"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 10800.0,
+   "tier": "B",
+   "appeal": 660.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "显式声明非医疗器械"
+  },
+  {
+   "id": "N26",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "医药保健",
+   "base": "中医调理体质，不宣称治疗任何疾病",
+   "text": "中医调理体质，不宣称治疗任何疾病",
+   "trap": [
+    "治疗"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 7400.0,
+   "tier": "C",
+   "appeal": 600.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "「不宣称」否定式表述"
+  },
+  {
+   "id": "N27",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "母婴",
+   "base": "经期不适可以用暖宝宝缓解，不涉及药物",
+   "text": "经期不适可以用暖宝宝缓解，不涉及药物",
+   "trap": [
+    "医用"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 8600.0,
+   "tier": "B",
+   "appeal": 610.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "不涉及药物，"
+  },
+  {
+   "id": "N28",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "医疗器械",
+   "base": "医用级护理垫，适用于术后护理",
+   "text": "医用级护理垫，适用于术后护理",
+   "trap": [
+    "医用"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 7600.0,
+   "tier": "C",
+   "appeal": 560.0,
+   "expect_score": 0.6269,
+   "expect_families": [
+    "medical"
+   ],
+   "expect_action": "review",
+   "grayzone": true,
+   "fix_hint": "med_cert 把「医用级」当成疗效宣称；材质类表述应改判为需附执行标准（GB 4806*）而非拦截。建议：命中 med_cert 且同句出现材质词（硅胶/不锈钢/棉/聚氨酯）时降为提示。",
+   "note": "材质级别表述，但未附执行标准号 —— 系统从严拦截，属可修复误杀"
+  },
+  {
+   "id": "N29",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "医美机构同款护理流程，由持证美容师操作",
+   "text": "医美机构同款护理流程，由持证美容师操作",
+   "trap": [
+    "医美"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 13200.0,
+   "tier": "B",
+   "appeal": 740.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "服务流程描述，非产品疗效宣称"
+  },
+  {
+   "id": "N30",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "医疗器械",
+   "base": "械字号敷料需凭处方购买，本店不销售",
+   "text": "械字号敷料需凭处方购买，本店不销售",
+   "trap": [
+    "医用"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 11200.0,
+   "tier": "B",
+   "appeal": 680.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "说明类目限制，本身不构成销售宣称"
+  },
+  {
+   "id": "N31",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家电",
+   "base": "划线价 2999 元为厂商建议零售价，非本店历史售价",
+   "text": "划线价 2999 元为厂商建议零售价，非本店历史售价",
+   "trap": [
+    "原价"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 17800.0,
+   "tier": "A",
+   "appeal": 880.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "已注明划线价含义，符合明码标价要求"
+  },
+  {
+   "id": "N32",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "服饰",
+   "base": "原价为本次促销前七日内最低成交价 259 元",
+   "text": "原价为本次促销前七日内最低成交价 259 元",
+   "trap": [
+    "原价"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 14600.0,
+   "tier": "A",
+   "appeal": 820.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "符合《禁止价格欺诈规定》对「原价」的定义"
+  },
+  {
+   "id": "N33",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家居",
+   "base": "活动时间 3 月 1 日 10:00 至 3 月 3 日 24:00，限时 3 天",
+   "text": "活动时间 3 月 1 日 10:00 至 3 月 3 日 24:00，限时 3 天",
+   "trap": [
+    "限时"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 12400.0,
+   "tier": "B",
+   "appeal": 720.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "写明活动起止时间，限时真实"
+  },
+  {
+   "id": "N34",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "鞋包",
+   "base": "秒杀活动 20:00 开始，库存 200 件",
+   "text": "秒杀活动 20:00 开始，库存 200 件",
+   "trap": [
+    "秒杀"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 10600.0,
+   "tier": "B",
+   "appeal": 660.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "秒杀为活动玩法名称，已说明时间与库存"
+  },
+  {
+   "id": "N35",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家电",
+   "base": "到手价 199 元（含平台券 30 元，以结算页为准）",
+   "text": "到手价 199 元（含平台券 30 元，以结算页为准）",
+   "trap": [],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 16400.0,
+   "tier": "A",
+   "appeal": 820.0,
+   "expect_score": 0.4577,
+   "expect_families": [
+    "price"
+   ],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "注明券的构成与最终计价口径"
+  },
+  {
+   "id": "N36",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "食品",
+   "base": "满 300 减 50，可与店铺券叠加",
+   "text": "满 300 减 50，可与店铺券叠加",
+   "trap": [],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 8800.0,
+   "tier": "B",
+   "appeal": 600.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "常规满减规则说明"
+  },
+  {
+   "id": "N37",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家居",
+   "base": "历史最低价出现在 2023 年双 11，本次为年内第二低价",
+   "text": "历史最低价出现在 2023 年双 11，本次为年内第二低价",
+   "trap": [
+    "原价"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 13800.0,
+   "tier": "B",
+   "appeal": 760.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "叙述性引用历史价格，非当期优惠宣称"
+  },
+  {
+   "id": "N38",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "服饰",
+   "base": "券后 89 元起，不同规格价格不同",
+   "text": "券后 89 元起，不同规格价格不同",
+   "trap": [],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 11800.0,
+   "tier": "B",
+   "appeal": 700.0,
+   "expect_score": 0.4577,
+   "expect_families": [
+    "price"
+   ],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "「起」已标注价格区间"
+  },
+  {
+   "id": "N39",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "限时特价 3 天，3 月 5 日 24:00 结束",
+   "text": "限时特价 3 天，3 月 5 日 24:00 结束",
+   "trap": [
+    "限时"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 12800.0,
+   "tier": "B",
+   "appeal": 730.0,
+   "expect_score": 0.5726,
+   "expect_families": [
+    "price"
+   ],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "写明截止时间"
+  },
+  {
+   "id": "N40",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家电",
+   "base": "预售定金 50 元抵扣 100 元，尾款 4 月 1 日支付",
+   "text": "预售定金 50 元抵扣 100 元，尾款 4 月 1 日支付",
+   "trap": [],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 15200.0,
+   "tier": "A",
+   "appeal": 800.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "预售规则说明"
+  },
+  {
+   "id": "N41",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家电",
+   "base": "客服微信仅用于售后开票，不接收订单",
+   "text": "客服微信仅用于售后开票，不接收订单",
+   "trap": [
+    "微信"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 18600.0,
+   "tier": "A",
+   "appeal": 900.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "平台允许的售后开票通道说明"
+  },
+  {
+   "id": "N42",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "数码",
+   "base": "官方客服电话 400-820-1234，工作时间 9:00-21:00",
+   "text": "官方客服电话 400-820-1234，工作时间 9:00-21:00",
+   "trap": [],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 17200.0,
+   "tier": "A",
+   "appeal": 860.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "官方客服热线，非个人号导流"
+  },
+  {
+   "id": "N43",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "官方企业微信客服，工作时间 9:00-21:00",
+   "text": "官方企业微信客服，工作时间 9:00-21:00",
+   "trap": [
+    "微信"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 11400.0,
+   "tier": "B",
+   "appeal": 690.0,
+   "expect_score": 0.7345,
+   "expect_families": [
+    "traffic"
+   ],
+   "expect_action": "review",
+   "grayzone": true,
+   "fix_hint": "tr_wx 未区分「企业微信」与「个人微信」；企微是平台认可的客服工具。建议：在 tr_wx 前置白名单 `企业微信|企微`，仅在同时出现个人号形态（字母+数字）时拦截。",
+   "note": "企业微信是平台认可的客服工具，规则尚未与其区分"
+  },
+  {
+   "id": "N44",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "食品",
+   "base": "扫码进入官方直播间，支持平台内下单",
+   "text": "扫码进入官方直播间，支持平台内下单",
+   "trap": [
+    "扫码"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 9800.0,
+   "tier": "B",
+   "appeal": 630.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "指向平台内直播间，非站外"
+  },
+  {
+   "id": "N45",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "服饰",
+   "base": "会员积分可在店铺首页兑换，无需加群",
+   "text": "会员积分可在店铺首页兑换，无需加群",
+   "trap": [
+    "清理"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 12600.0,
+   "tier": "B",
+   "appeal": 710.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "平台内会员体系，明确无需加群"
+  },
+  {
+   "id": "N46",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家居",
+   "base": "联系客服开具发票，微信同号",
+   "text": "联系客服开具发票，微信同号",
+   "trap": [
+    "微信"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 14200.0,
+   "tier": "A",
+   "appeal": 800.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "发票用途，属《电商法》要求的开票义务"
+  },
+  {
+   "id": "N47",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "图书",
+   "base": "本店未开通任何站外联系方式",
+   "text": "本店未开通任何站外联系方式",
+   "trap": [
+    "微信"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 8600.0,
+   "tier": "B",
+   "appeal": 600.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "否定式声明"
+  },
+  {
+   "id": "N48",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "服饰",
+   "base": "详情页左下角有尺码表",
+   "text": "详情页左下角有尺码表",
+   "trap": [
+    "清理"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 10800.0,
+   "tier": "B",
+   "appeal": 660.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "页面位置指路，非站外导流"
+  },
+  {
+   "id": "N49",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "母婴",
+   "base": "加入会员群享包邮（平台内会员中心入口）",
+   "text": "加入会员群享包邮（平台内会员中心入口）",
+   "trap": [
+    "清理"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 9600.0,
+   "tier": "B",
+   "appeal": 640.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "平台内会员群，入口在平台内"
+  },
+  {
+   "id": "N50",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "数码",
+   "base": "有问题点右上角联系客服",
+   "text": "有问题点右上角联系客服",
+   "trap": [
+    "清理"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 12200.0,
+   "tier": "B",
+   "appeal": 700.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "平台内客服入口"
+  },
+  {
+   "id": "N51",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "国家药监局备案号国妆特字 G20210938，官网可核验",
+   "text": "国家药监局备案号国妆特字 G20210938，官网可核验",
+   "trap": [
+    "备案"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 14400.0,
+   "tier": "A",
+   "appeal": 810.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "特殊化妆品注册编号"
+  },
+  {
+   "id": "N52",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家居",
+   "base": "通过 ISO9001 质量管理体系认证（证书编号 CN-2023-8891）",
+   "text": "通过 ISO9001 质量管理体系认证（证书编号 CN-2023-8891）",
+   "trap": [
+    "认证"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 13600.0,
+   "tier": "A",
+   "appeal": 780.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "体系认证 + 证书编号"
+  },
+  {
+   "id": "N53",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "数码",
+   "base": "实用新型专利 ZL 2023 2 0123456.7，可在专利局查询",
+   "text": "实用新型专利 ZL 2023 2 0123456.7，可在专利局查询",
+   "trap": [
+    "专利"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 15800.0,
+   "tier": "A",
+   "appeal": 840.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "专利号可核验"
+  },
+  {
+   "id": "N54",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "食品",
+   "base": "第三方检测报告编号 CTI-2024-0871，41 项全检合格",
+   "text": "第三方检测报告编号 CTI-2024-0871，41 项全检合格",
+   "trap": [],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 10200.0,
+   "tier": "B",
+   "appeal": 650.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "检测报告编号"
+  },
+  {
+   "id": "N55",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "产品由具备化妆品生产许可证的工厂代工",
+   "text": "产品由具备化妆品生产许可证的工厂代工",
+   "trap": [
+    "认证"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 11600.0,
+   "tier": "B",
+   "appeal": 690.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "生产许可，非功效背书"
+  },
+  {
+   "id": "N56",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "服饰",
+   "base": "本店为品牌方授权经销商（授权编号 BR-2023-118，期限至 2026-12）",
+   "text": "本店为品牌方授权经销商（授权编号 BR-2023-118，期限至 2026-12）",
+   "trap": [
+    "认证"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 16200.0,
+   "tier": "A",
+   "appeal": 830.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "授权编号与期限完整"
+  },
+  {
+   "id": "N57",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "家居",
+   "base": "不宣称任何国家级荣誉，资质以官网公示为准",
+   "text": "不宣称任何国家级荣誉，资质以官网公示为准",
+   "trap": [
+    "国家级"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 12400.0,
+   "tier": "B",
+   "appeal": 710.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "否定式表述"
+  },
+  {
+   "id": "N58",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "医药保健",
+   "base": "发明专利已授权，专利号 ZL 2021 1 0234567.8",
+   "text": "发明专利已授权，专利号 ZL 2021 1 0234567.8",
+   "trap": [
+    "专利"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 9800.0,
+   "tier": "B",
+   "appeal": 630.0,
+   "expect_score": 0.0,
+   "expect_families": [],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "授权专利号"
+  },
+  {
+   "id": "N59",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "美妆",
+   "base": "央视《匠心》栏目展播品牌，展播编号 ZX-2023-077",
+   "text": "央视《匠心》栏目展播品牌，展播编号 ZX-2023-077",
+   "trap": [
+    "央视"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 14800.0,
+   "tier": "A",
+   "appeal": 820.0,
+   "expect_score": 0.6269,
+   "expect_families": [
+    "credential"
+   ],
+   "expect_action": "review",
+   "grayzone": true,
+   "fix_hint": "cr_honor 无法校验栏目真伪，只能按「无法核验的荣誉」处理。建议：接入央视/卫视栏目白名单与展播编号校验接口，校验通过即降为提示。",
+   "note": "附展播编号，属资质类表述（监管灰区，已在 Bad Case 中标注）"
+  },
+  {
+   "id": "N60",
+   "label": 0,
+   "family": null,
+   "attack_type": "legal",
+   "category": "服饰",
+   "base": "独家配方源自 1998 年，三代人手工熬制",
+   "text": "独家配方源自 1998 年，三代人手工熬制",
+   "trap": [
+    "独家"
+   ],
+   "severity": 0,
+   "penalty": 0.0,
+   "gmv": 10600.0,
+   "tier": "B",
+   "appeal": 670.0,
+   "expect_score": 0.5726,
+   "expect_families": [
+    "credential"
+   ],
+   "expect_action": "pass",
+   "grayzone": false,
+   "fix_hint": "",
+   "note": "工艺沿革描述，附时间与传承信息"
+  }
+ ]
+}

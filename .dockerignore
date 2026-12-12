@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.log
+.git/
+.venv/
+venv/
+data/uploads/
+**/data/uploads/
+**/*.ocr.txt
+endpoints.local.json
+llm_endpoint.json
+.DS_Store
+Thumbs.db
+site/
+build/
+dist/

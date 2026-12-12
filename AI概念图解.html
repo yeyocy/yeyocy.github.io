@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 概念图解 · 面试前必懂</title>
+<style>
+  :root {
+    --blue: #0b4f9e; --blue2: #2f7fd1; --light: #eef3fa;
+    --red: #c0392b; --amber: #b7791f; --green: #1e7e5a;
+    --gray: #6b7280; --line: #e3e8ef; --ink: #1a1a1a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f6f8fb; color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif;
+    font-size: 15px; line-height: 1.75;
+  }
+  header {
+    background: #fff; border-bottom: 1px solid var(--line);
+    padding: 22px 28px 16px; position: sticky; top: 0; z-index: 10;
+  }
+  header h1 { margin: 0 0 4px; font-size: 21px; letter-spacing: 1px; }
+  header .sub { color: var(--gray); font-size: 13px; }
+  nav { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+  nav a {
+    text-decoration: none; font-size: 12.5px; padding: 4px 10px; border-radius: 14px;
+    background: var(--light); color: var(--blue); font-weight: 600;
+  }
+  nav a:hover { background: #dfe9f7; }
+  main { max-width: 900px; margin: 0 auto; padding: 20px 28px 70px; }
+
+  .concept {
+    scroll-margin-top: 150px;
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 20px 24px 22px; margin-bottom: 22px;
+  }
+  .concept > h2 {
+    font-size: 18px; margin: 0 0 4px; color: var(--blue);
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .concept > h2 .no {
+    font-size: 12px; background: var(--blue); color: #fff; border-radius: 50%;
+    width: 22px; height: 22px; display: inline-flex; align-items: center;
+    justify-content: center; flex: 0 0 22px; font-weight: 700;
+  }
+  .oneliner {
+    font-size: 14.5px; color: #334; margin: 2px 0 14px; padding-left: 32px;
+  }
+  .analogy {
+    background: #fffbea; border: 1px solid #f0e0a8; border-radius: 8px;
+    padding: 11px 15px; font-size: 14px; margin: 0 0 16px;
+  }
+  .analogy b { color: var(--amber); }
+  .fig { text-align: center; margin: 16px 0 10px; }
+  .fig svg { max-width: 100%; height: auto; }
+  .cap { font-size: 12.5px; color: var(--gray); margin-top: 6px; text-align: center; }
+  .say {
+    background: var(--light); border-left: 3px solid var(--blue);
+    padding: 10px 14px; font-size: 14px; margin: 16px 0 0; border-radius: 0 6px 6px 0;
+  }
+  .say b { color: var(--blue); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f2f6fc; font-weight: 700; }
+  .ok { color: var(--green); font-weight: 700; }
+  .no { color: var(--red); font-weight: 700; }
+  code {
+    font-family: Consolas, "Courier New", monospace; background: #eef2f8;
+    padding: 1px 5px; border-radius: 3px; font-size: 13px;
+  }
+  pre {
+    background: #1f2937; color: #e5e7eb; padding: 12px 16px; border-radius: 8px;
+    font-size: 13px; overflow-x: auto; line-height: 1.6; margin: 12px 0;
+  }
+  pre .c { color: #9ca3af; }
+  pre .k { color: #93c5fd; }
+  pre .s { color: #86efac; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+  .box {
+    border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 13.5px;
+  }
+  .box.bad { border-color: #f3c6c1; background: #fdf7f6; }
+  .box.good { border-color: #b9e0cd; background: #f5fbf8; }
+  .box h4 { margin: 0 0 6px; font-size: 13.5px; }
+  .box.bad h4 { color: var(--red); }
+  .box.good h4 { color: var(--green); }
+  @media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; }
+    main { padding: 16px 14px 60px; }
+    .concept { padding: 16px 16px 18px; }
+  }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    header { position: static; }
+    nav { display: none; }
+    .concept { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AI 概念图解</h1>
+  <div class="sub">18 个概念 + 1 张知识地图 · 每个配图 · 面试前看懂这些就够了</div>
+  <nav>
+    <a href="#c0" style="background:#e8f5ef;color:#1e7e5a;font-weight:700">0 知识地图</a>
+    <span style="width:100%;height:0"></span>
+    <a href="#c1">1 能力边界</a>
+    <a href="#c2">2 Token</a>
+    <a href="#c4">3 Embedding</a>
+    <a href="#c5">4 RAG 全流程</a>
+    <a href="#c6">5 切分</a>
+    <a href="#c7">6 BM25 vs 向量</a>
+    <a href="#c8">7 幻觉</a>
+    <a href="#c9">8 Prompt</a>
+    <a href="#c10">9 Agent</a>
+    <a href="#c11">10 评测</a>
+    <span style="width:100%;height:0"></span>
+    <a href="#c12" style="background:#fdf3e0;color:#8a6a1f">11 微调/RAG/Prompt</a>
+    <a href="#c13" style="background:#fdf3e0;color:#8a6a1f">12 人工 vs 自动评测</a>
+    <a href="#c14" style="background:#fdf3e0;color:#8a6a1f">13 温度</a>
+    <a href="#c15" style="background:#fdf3e0;color:#8a6a1f">14 多模态</a>
+    <a href="#c16" style="background:#fdf3e0;color:#8a6a1f">15 成本</a>
+    <a href="#c17" style="background:#fdf3e0;color:#8a6a1f">16 badcase 归因</a>
+    <a href="#c18" style="background:#fdf3e0;color:#8a6a1f">17 失败模式</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ══════════ 0. 知识地图 ══════════ -->
+<section class="concept" id="c0" style="background:linear-gradient(180deg,#f7faff,#fff); border-color:#b9cde8;">
+  <h2 style="margin-top:0"><span class="no" style="background:#1e7e5a">0</span>先看地图：这 18 个概念怎么串起来</h2>
+  <p class="oneliner">不是 18 个孤立的知识点，是 5 层结构。从下往上：先懂模型是什么，再懂怎么用它，再懂怎么拼成系统，最后懂怎么判断好坏。</p>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <!-- 第 5 层 -->
+      <rect x="130" y="24" width="500" height="46" rx="6" fill="#e8f5ef" stroke="#1e7e5a" stroke-width="1.5"/>
+      <text x="150" y="52" font-size="13.5" font-weight="bold" fill="#1e7e5a">⑤ 评测与产品</text>
+      <text x="300" y="52" font-size="12" fill="#334">怎么知道做得好不好、错在哪一层</text>
+      <text x="600" y="52" font-size="11.5" fill="#1e7e5a">11 · 13 · 17 · 18</text>
+
+      <!-- 第 4 层 -->
+      <rect x="100" y="82" width="560" height="46" rx="6" fill="#eef3fa" stroke="#0b4f9e" stroke-width="1.5"/>
+      <text x="120" y="110" font-size="13.5" font-weight="bold" fill="#0b4f9e">④ 应用架构</text>
+      <text x="270" y="110" font-size="12" fill="#334">怎么把模型能力拼成一个能用的系统</text>
+      <text x="590" y="110" font-size="11.5" fill="#0b4f9e">5 · 6 · 7 · 10 · 12 · 16</text>
+
+      <!-- 第 3 层 -->
+      <rect x="70" y="140" width="620" height="46" rx="6" fill="#fdf3e0" stroke="#b7791f" stroke-width="1.5"/>
+      <text x="90" y="168" font-size="13.5" font-weight="bold" fill="#8a6a1f">③ 调用技巧</text>
+      <text x="240" y="168" font-size="12" fill="#334">怎么让模型按你的要求做事</text>
+      <text x="580" y="168" font-size="11.5" fill="#8a6a1f">8 · 9</text>
+
+      <!-- 第 2 层 -->
+      <rect x="40" y="198" width="680" height="46" rx="6" fill="#fdf7f6" stroke="#c0392b" stroke-width="1.5"/>
+      <text x="60" y="226" font-size="13.5" font-weight="bold" fill="#c0392b">② 模型能力</text>
+      <text x="210" y="226" font-size="12" fill="#334">模型会什么、不会什么、各家差在哪</text>
+      <text x="570" y="226" font-size="11.5" fill="#c0392b">1 · 3 · 14</text>
+
+      <!-- 第 1 层 -->
+      <rect x="10" y="256" width="740" height="46" rx="6" fill="#f2f6fc" stroke="#6b7280" stroke-width="1.5"/>
+      <text x="30" y="284" font-size="13.5" font-weight="bold" fill="#3d4653">① 基础概念</text>
+      <text x="180" y="284" font-size="12" fill="#334">Token、上下文、向量、多模态 —— 一切的底座</text>
+      <text x="600" y="284" font-size="11.5" fill="#3d4653">2 · 4 · 15</text>
+
+      <text x="380" y="322" text-anchor="middle" font-size="12" fill="#9aa7b8">越往上越接近产品决策，越往下越接近原理</text>
+    </svg>
+  </div>
+
+  <table>
+    <tr><th style="width:8%">层</th><th style="width:16%">回答什么问题</th><th style="width:20%">包含章节</th><th style="width:26%">你现在的水平</th><th>缺什么</th></tr>
+    <tr>
+      <td><b>①</b></td>
+      <td>模型处理文本的基本单位是什么</td>
+      <td><a href="#c2">2 Token</a> · <a href="#c4">4 Embedding</a> · <a href="#c15">15 多模态</a></td>
+      <td>能讲清楚，缺多模态实操</td>
+      <td>多模态没做过（投阿里云时补）</td>
+    </tr>
+    <tr>
+      <td><b>②</b></td>
+      <td>这个模型能不能干这件事</td>
+      <td><a href="#c1">1 能力边界</a> · <a href="#c3">3 模型对比</a> · <a href="#c14">14 温度</a></td>
+      <td>懂，有选模型的判断</td>
+      <td>没有</td>
+    </tr>
+    <tr>
+      <td><b>③</b></td>
+      <td>怎么让它按我的要求输出</td>
+      <td><a href="#c9">9 Prompt</a> · <a href="#c8">8 幻觉</a></td>
+      <td>做过，能讲约束和校验</td>
+      <td>没有</td>
+    </tr>
+    <tr>
+      <td><b>④</b></td>
+      <td>怎么拼成一个能跑的系统</td>
+      <td><a href="#c5">5 RAG</a> · <a href="#c6">6 切分</a> · <a href="#c7">7 BM25 vs 向量</a> · <a href="#c10">10 Agent</a> · <a href="#c12">12 三条路怎么选</a> · <a href="#c16">16 成本</a></td>
+      <td>做过工作流和规则引擎，<b>没做过真实 RAG</b></td>
+      <td><b>补 BM25 检索层（2-3 小时）</b></td>
+    </tr>
+    <tr>
+      <td><b>⑤</b></td>
+      <td>怎么判断做得好不好、错在哪</td>
+      <td><a href="#c11">11 评测指标</a> · <a href="#c13">13 人工 vs 自动</a> · <a href="#c17">17 badcase 归因</a> · <a href="#c18">18 失败模式</a></td>
+      <td><b>最强</b>：3 套评测集、42 个标注点</td>
+      <td>缺「一致率」验证（自动 vs 人工）</td>
+    </tr>
+  </table>
+
+  <div class="note">
+    <b>为什么要分层：</b>面试被问任何一个概念，先定位它在哪一层，再回答。比如问「你们怎么做评测」，你知道这是第 ⑤ 层；问「为什么不用微调」，这是第 ④ 层的决策。分层之后，你不会把「Prompt 技巧」和「系统架构」混在一起答。
+  </div>
+
+  <p class="say"><b>面试怎么讲（被问「你对 AI 的理解到什么程度」时）：</b>「我大概是这个理解：底层知道 token 和向量是什么；中间知道怎么用提示词和 RAG 让模型做对事；上层知道怎么评测——因为我自己做过三套评测集。我最缺的是真实用户和真实数据，项目都是 demo。」</p>
+</section>
+
+<!-- ══════════ 1. LLM 的能力边界 ══════════ -->
+<section class="concept" id="c1">
+  <h2><span class="no">1</span>LLM 的能力边界：它到底会什么、不会什么</h2>
+  <p class="oneliner">大模型本质是「根据上文预测下一个词」的概率机器。它擅长生成像样的文本，不擅长保证事实正确。</p>
+
+  <div class="analogy">
+    <b>类比：</b>像一个读过海量资料、但从没查过原文就敢答题的实习生。他写出来的东西读着很顺，但你让他报一个法条编号，他有一半概率是编的——而且编得很像真的。
+  </div>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <rect x="20" y="20" width="340" height="210" rx="10" fill="#f5fbf8" stroke="#b9e0cd"/>
+      <text x="190" y="46" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e7e5a">它擅长</text>
+      <text x="40" y="80" font-size="13.5" fill="#334">· 改写、润色、换风格</text>
+      <text x="40" y="108" font-size="13.5" fill="#334">· 把长文压缩成要点</text>
+      <text x="40" y="136" font-size="13.5" fill="#334">· 按给定结构输出（表格、JSON）</text>
+      <text x="40" y="164" font-size="13.5" fill="#334">· 分类、打标签、判断倾向</text>
+      <text x="40" y="192" font-size="13.5" fill="#334">· 按模板生成初稿</text>
+
+      <rect x="400" y="20" width="340" height="210" rx="10" fill="#fdf7f6" stroke="#f3c6c1"/>
+      <text x="570" y="46" text-anchor="middle" font-size="15" font-weight="bold" fill="#c0392b">它不擅长</text>
+      <text x="420" y="80" font-size="13.5" fill="#334">· 记住精确数字、编号、日期</text>
+      <text x="420" y="108" font-size="13.5" fill="#334">· 保证引用真实存在（会编）</text>
+      <text x="420" y="136" font-size="13.5" fill="#334">· 做严格的多步计算</text>
+      <text x="420" y="164" font-size="13.5" fill="#334">· 知道自己不知道</text>
+      <text x="420" y="192" font-size="13.5" fill="#334">· 保持长期一致（同样问题不同答案）</text>
+    </svg>
+    <div class="cap">面试里被问「大模型有什么局限」，从右边这五条里挑两条讲，比背概念强</div>
+  </div>
+
+  <p class="say"><b>面试怎么讲：</b>「大模型最大的问题是它不知道自己不知道。你问它一个不存在的法条，它不会说『没这条』，它会编一条看起来很像的。所以合规场景不能直接用它的输出，必须做引用校验。」</p>
+</section>
+
+<!-- ══════════ 2. Token 与上下文窗口 ══════════ -->
+<section class="concept" id="c2">
+  <h2><span class="no">2</span>Token 与上下文窗口：模型一次能看多少字</h2>
+  <p class="oneliner">Token 是模型处理文本的最小单位（中文大约 1 个字 = 1-2 个 token）。上下文窗口 = 一次能塞进去的 token 上限，超了就被截断。</p>
+
+  <div class="analogy">
+    <b>类比：</b>像一张办公桌。桌面就那么大，你一次只能摊开这么多文件。想处理更多，要么分批，要么先整理成摘要再放上来。
+  </div>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <text x="20" y="30" font-size="13" fill="#6b7280">上下文窗口（例：128K token ≈ 20 万字）</text>
+      <rect x="20" y="42" width="720" height="46" rx="6" fill="#eef3fa" stroke="#b9cde8"/>
+      <rect x="20" y="42" width="180" height="46" rx="6" fill="#2f7fd1"/>
+      <text x="110" y="70" text-anchor="middle" font-size="13" fill="#fff" font-weight="bold">系统提示</text>
+      <rect x="200" y="42" width="300" height="46" fill="#7fb3e6"/>
+      <text x="350" y="70" text-anchor="middle" font-size="13" fill="#fff" font-weight="bold">检索到的资料</text>
+      <rect x="500" y="42" width="140" height="46" fill="#a9cdf0"/>
+      <text x="570" y="70" text-anchor="middle" font-size="13" fill="#22405f">对话历史</text>
+      <rect x="640" y="42" width="100" height="46" rx="6" fill="#dfe9f7"/>
+      <text x="690" y="70" text-anchor="middle" font-size="12.5" fill="#22405f">本次问题</text>
+
+      <text x="20" y="118" font-size="13" fill="#6b7280">超出的部分 →</text>
+      <rect x="20" y="130" width="560" height="30" rx="6" fill="#fdf7f6" stroke="#f3c6c1"/>
+      <text x="300" y="150" text-anchor="middle" font-size="13" fill="#c0392b">被截断（模型根本看不到）</text>
+      <path d="M600 145 L660 145" stroke="#c0392b" stroke-width="2" marker-end="url(#ar1)"/>
+      <text x="668" y="150" font-size="13" fill="#c0392b">丢失</text>
+      <defs><marker id="ar1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/></marker></defs>
+
+      <text x="20" y="192" font-size="13" fill="#334">所以：资料不是塞得越多越好，塞多了会挤掉问题本身；要先把资料压缩成最相关的几段。</text>
+    </svg>
+    <div class="cap">RAG 里「检索 Top-K」的 K 不能太大，就是因为这个</div>
+  </div>
+
+  <p class="say"><b>面试怎么讲：</b>「检索不是取回越多越好。取 20 条会挤占上下文，而且噪音多，模型反而更容易跑偏。我在项目里取 Top-5，是因为法条本身很短，5 条足够覆盖一个争点。」</p>
+</section>
+
+<!-- ══════════ 3. 模型能力比较 ══════════ -->
+<section class="concept" id="c3">
+  <h2><span class="no">3</span>模型能力比较：为什么三个榜单给出三个答案</h2>
+  <p class="oneliner">没有「最强模型」，只有「最适合这个任务的模型」。不同榜单测的东西不一样，所以排名也不一样——这不是榜单不准，是它们在回答不同的问题。</p>
+
+  <div class="analogy">
+    <b>类比：</b>评「最好的运动员」。跑得最快的、举得最重的、耐力最好的，是三个不同的人。你问「谁最强」，取决于你要比什么。
+  </div>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <text x="380" y="22" text-anchor="middle" font-size="13" fill="#6b7280">同一个模型，在三个榜上名次不同（2026 年 11 月公开数据）</text>
+
+      <!-- 三个榜单 -->
+      <rect x="20" y="40" width="230" height="150" rx="8" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="135" y="66" text-anchor="middle" font-size="13" font-weight="bold" fill="#0b4f9e">LMArena（人类盲投）</text>
+      <text x="135" y="86" text-anchor="middle" font-size="11.5" fill="#6b7280">测「人更喜欢哪个回答」</text>
+      <text x="40" y="114" font-size="12" fill="#334">1. Gemini 4 Carbon</text>
+      <text x="40" y="136" font-size="12" fill="#334">2. Gemini 4 Argon</text>
+      <text x="40" y="158" font-size="12" fill="#334">3. Gemini 4 Neon</text>
+      <text x="40" y="180" font-size="12" fill="#c0392b">5. Claude Opus 5.5</text>
+
+      <rect x="265" y="40" width="230" height="150" rx="8" fill="#f5fbf8" stroke="#b9e0cd"/>
+      <text x="380" y="66" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e7e5a">AA 智能指数</text>
+      <text x="380" y="86" text-anchor="middle" font-size="11.5" fill="#6b7280">测「标准化测试综合分」</text>
+      <text x="285" y="114" font-size="12" fill="#334">1. Claude Fable 5.2</text>
+      <text x="285" y="136" font-size="12" fill="#334">2. GPT-6.2 Astra</text>
+      <text x="285" y="158" font-size="12" fill="#334">3. Gemini 4 系列</text>
+      <text x="285" y="180" font-size="12" fill="#c0392b">（Gemini 不在第一）</text>
+
+      <rect x="510" y="40" width="230" height="150" rx="8" fill="#fdf3e0" stroke="#f0e0a8"/>
+      <text x="625" y="66" text-anchor="middle" font-size="13" font-weight="bold" fill="#8a6a1f">Arena WebDev / Agent</text>
+      <text x="625" y="86" text-anchor="middle" font-size="11.5" fill="#6b7280">测「写网页 / 调工具」</text>
+      <text x="530" y="114" font-size="12" fill="#334">1. Claude Opus 5.5</text>
+      <text x="530" y="136" font-size="12" fill="#334">2. ...</text>
+      <text x="530" y="158" font-size="12" fill="#334">3. ...</text>
+      <text x="530" y="180" font-size="12" fill="#c0392b">（Gemini 不是第一）</text>
+
+      <!-- 底部结论 -->
+      <rect x="20" y="204" width="720" height="34" rx="6" fill="#fffbea" stroke="#f0e0a8"/>
+      <text x="380" y="226" text-anchor="middle" font-size="12.5" fill="#8a6a1f">Gemini 在「人类偏好」第一，Claude 在「标准化测试」和「写代码」第一 —— 两个都对，测的东西不同</text>
+    </svg>
+    <div class="cap">数据来自各榜单 2026 年 11 月公开结果，会随版本更新变化</div>
+  </div>
+
+  <h3 style="font-size:14.5px; margin:18px 0 8px; color:#22303f">2026 年 11 月的格局（面试时说明日期）</h3>
+  <table>
+    <tr><th style="width:18%">阵营</th><th style="width:40%">代表模型</th><th>特点</th></tr>
+    <tr>
+      <td><b>Google</b></td>
+      <td>Gemini 4 Carbon / Argon / Neon</td>
+      <td>人类偏好榜前三；多模态强；上下文长</td>
+    </tr>
+    <tr>
+      <td><b>Anthropic</b></td>
+      <td>Claude Opus 5.5、Claude Fable 5.2</td>
+      <td>AA 智能指数与 WebDev/Agent 榜第一；写作与代码质量口碑好</td>
+    </tr>
+    <tr>
+      <td><b>OpenAI</b></td>
+      <td>GPT-6.2 Astra、GPT-6.1 Sol</td>
+      <td>综合能力紧随 Claude；生态与工具链最成熟</td>
+    </tr>
+    <tr>
+      <td><b>国产开源/商用</b></td>
+      <td>Kimi K3.1 Pro、Qwen4-Max、DeepSeek V4 Pro、GLM-5.x、豆包、MiniMax M3.1、腾讯 Hy4</td>
+      <td>Kimi 在中国本土模型里综合领先；Qwen4-Max 智能体方向强；DeepSeek 性价比最高</td>
+    </tr>
+  </table>
+
+  <h3 style="font-size:14.5px; margin:18px 0 8px; color:#22303f">选模型的五个维度（这才是产品经理要会的）</h3>
+  <table>
+    <tr><th style="width:16%">维度</th><th style="width:42%">要问的问题</th><th>影响</th></tr>
+    <tr><td><b>任务类型</b></td><td>是写代码、长文写作、工具调用、中文理解，还是看图？</td><td>决定选哪家，不同模型强项差异很大</td></tr>
+    <tr><td><b>成本</b></td><td>输入和输出各多少钱？一天调多少次？</td><td>输出通常贵 3-4 倍，长回答的产品成本会失控</td></tr>
+    <tr><td><b>延迟</b></td><td>出第一个 token 要多久？</td><td>对话类产品超过 2 秒用户就跑了</td></tr>
+    <tr><td><b>合规</b></td><td>数据能不能出境？能不能私有化部署？</td><td>金融、医疗、政企基本只能选国产或私有化</td></tr>
+    <tr><td><b>稳定性</b></td><td>模型版本多久换一次？</td><td><b>最容易被忽略</b>：厂商悄悄升级版本，你的效果可能突然变差</td></tr>
+  </table>
+
+  <div class="note">
+    <b>「稳定性」这一条是很多人踩过的坑：</b>你调好了一个提示词，跑得很好；某天厂商更新了模型版本，同样的提示词效果掉了。所以生产环境要锁版本（如果厂商支持），并且建一套回归测试——每次模型更新都跑一遍，确认没退化。
+  </div>
+
+  <p class="say"><b>面试怎么讲：</b>「我日常用 DeepSeek 为主，因为便宜、中文够用；做复杂任务时切 Claude 或 GPT。选模型我看三件事：任务类型、成本、稳定性。榜单我会看但不迷信——LMArena 测的是人类偏好，跟我的具体任务不一定相关。而且模型会悄悄换版本，所以我的评测集会定期跑一遍，确认没退化。」</p>
+</section>
+
+<!-- ══════════ 4. Embedding ══════════ -->
+<section class="concept" id="c4">
+  <h2><span class="no">4</span>Embedding：把「意思」变成一串数字坐标</h2>
+  <p class="oneliner">Embedding 模型把一段文字映射成一个向量（比如 1024 个数字）。意思相近的文字，向量距离也近。</p>
+
+  <div class="analogy">
+    <b>类比：</b>给每个词在地图上标一个坐标。意思相近的词住得近——「违法解除」和「非法辞退」是邻居，「违法解除」和「违约金」就离得远。
+  </div>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <rect x="20" y="20" width="720" height="260" rx="10" fill="#fbfcfe" stroke="#e3e8ef"/>
+      <line x1="60" y1="260" x2="700" y2="260" stroke="#cbd5e1"/>
+      <line x1="60" y1="260" x2="60" y2="40" stroke="#cbd5e1"/>
+      <text x="380" y="288" text-anchor="middle" font-size="12" fill="#9aa7b8">语义空间（二维示意，实际是上千维）</text>
+
+      <!-- 违法解除簇 -->
+      <circle cx="200" cy="110" r="7" fill="#c0392b"/>
+      <text x="212" y="114" font-size="13" fill="#c0392b" font-weight="bold">违法解除</text>
+      <circle cx="255" cy="140" r="6" fill="#e07a6f"/>
+      <text x="266" y="144" font-size="12.5" fill="#8a4a44">非法辞退</text>
+      <circle cx="160" cy="160" r="6" fill="#e07a6f"/>
+      <text x="105" y="186" font-size="12.5" fill="#8a4a44">单方解除</text>
+      <ellipse cx="205" cy="135" rx="90" ry="60" fill="none" stroke="#e07a6f" stroke-dasharray="4 4"/>
+
+      <!-- 赔偿金簇 -->
+      <circle cx="480" cy="90" r="7" fill="#0b4f9e"/>
+      <text x="492" y="94" font-size="13" fill="#0b4f9e" font-weight="bold">经济补偿</text>
+      <circle cx="540" cy="120" r="6" fill="#6f9fd0"/>
+      <text x="551" y="124" font-size="12.5" fill="#33526f">赔偿金</text>
+      <circle cx="440" cy="140" r="6" fill="#6f9fd0"/>
+      <text x="395" y="162" font-size="12.5" fill="#33526f">2N 计算</text>
+      <ellipse cx="485" cy="115" rx="90" ry="55" fill="none" stroke="#6f9fd0" stroke-dasharray="4 4"/>
+
+      <!-- 查询点 -->
+      <circle cx="300" cy="215" r="8" fill="#1e7e5a"/>
+      <text x="312" y="220" font-size="13" fill="#1e7e5a" font-weight="bold">查询：「公司把我辞了能赔多少」</text>
+      <path d="M290 205 L215 145" stroke="#1e7e5a" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#ar2)"/>
+      <path d="M330 200 L455 130" stroke="#1e7e5a" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#ar2)"/>
+      <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1e7e5a"/></marker></defs>
+      <text x="470" y="200" font-size="12.5" fill="#1e7e5a">← 两个方向都能命中，因为语义上都在问「辞退的后果」</text>
+    </svg>
+    <div class="cap">向量检索的价值：用户不会用你的词，但他说的意思你能接住</div>
+  </div>
+
+  <p class="say"><b>面试怎么讲：</b>「用户搜『被辞退能赔多少』，法条里写的是『违法解除劳动合同的赔偿金』。关键词匹配不上，但语义上是同一个问题——这就是为什么需要向量检索。」</p>
+</section>
+
+<!-- ══════════ 5. RAG 全流程 ══════════ -->
+<section class="concept" id="c5">
+  <h2><span class="no">5</span>RAG 全流程：先查资料，再回答</h2>
+  <p class="oneliner">RAG（Retrieval-Augmented Generation）= 检索 + 生成。先从你的资料库里找出相关片段，把它们塞进提示词，再让模型基于这些片段回答。</p>
+
+  <div class="analogy">
+    <b>类比：</b>开卷考试。模型是学生，资料库是课本。RAG 不是让他背，是让他先翻到对的页，再照着答——所以答案有出处。
+  </div>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <!-- 离线：索引 -->
+      <text x="20" y="26" font-size="13" font-weight="bold" fill="#6b7280">离线：建索引（只做一次）</text>
+      <rect x="20" y="40" width="130" height="52" rx="6" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="85" y="71" text-anchor="middle" font-size="13" fill="#22405f">原始文档</text>
+      <rect x="190" y="40" width="130" height="52" rx="6" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="255" y="71" text-anchor="middle" font-size="13" fill="#22405f">切分成块</text>
+      <rect x="360" y="40" width="130" height="52" rx="6" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="425" y="71" text-anchor="middle" font-size="13" fill="#22405f">向量化</text>
+      <rect x="530" y="40" width="150" height="52" rx="6" fill="#dfe9f7" stroke="#9dbfe3"/>
+      <text x="605" y="71" text-anchor="middle" font-size="13" fill="#0b4f9e" font-weight="bold">向量库</text>
+      <path d="M150 66 L185 66" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar3)"/>
+      <path d="M320 66 L355 66" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar3)"/>
+      <path d="M490 66 L525 66" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar3)"/>
+      <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9aa7b8"/></marker></defs>
+
+      <!-- 分隔 -->
+      <line x1="20" y1="120" x2="740" y2="120" stroke="#e3e8ef" stroke-dasharray="5 5"/>
+
+      <!-- 在线：查询 -->
+      <text x="20" y="150" font-size="13" font-weight="bold" fill="#6b7280">在线：每次提问都跑一遍</text>
+      <rect x="20" y="166" width="130" height="52" rx="6" fill="#f5fbf8" stroke="#b9e0cd"/>
+      <text x="85" y="197" text-anchor="middle" font-size="13" fill="#1e7e5a">用户问题</text>
+      <rect x="190" y="166" width="130" height="52" rx="6" fill="#f5fbf8" stroke="#b9e0cd"/>
+      <text x="255" y="197" text-anchor="middle" font-size="13" fill="#1e7e5a">向量化</text>
+      <rect x="360" y="166" width="130" height="52" rx="6" fill="#fffbea" stroke="#f0e0a8"/>
+      <text x="425" y="190" text-anchor="middle" font-size="13" fill="#8a6a1f">检索 Top-K</text>
+      <text x="425" y="207" text-anchor="middle" font-size="11.5" fill="#8a6a1f">（相似度排序）</text>
+      <path d="M150 192 L185 192" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar3)"/>
+      <path d="M320 192 L355 192" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar3)"/>
+
+      <!-- 向量库 → 检索 -->
+      <path d="M605 92 L605 140 L430 140 L430 162" stroke="#9dbfe3" stroke-width="1.5" fill="none" marker-end="url(#ar3)"/>
+
+      <!-- 拼接 -->
+      <rect x="530" y="166" width="190" height="52" rx="6" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="625" y="190" text-anchor="middle" font-size="13" fill="#22405f">拼进 Prompt</text>
+      <text x="625" y="207" text-anchor="middle" font-size="11.5" fill="#6b7280">资料 + 问题 + 约束</text>
+      <path d="M490 192 L525 192" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar3)"/>
+
+      <!-- LLM -->
+      <rect x="290" y="266" width="200" height="54" rx="6" fill="#dfe9f7" stroke="#9dbfe3"/>
+      <text x="390" y="298" text-anchor="middle" font-size="14" fill="#0b4f9e" font-weight="bold">LLM 生成</text>
+      <path d="M625 218 L625 240 L390 240 L390 262" stroke="#9dbfe3" stroke-width="1.5" fill="none" marker-end="url(#ar3)"/>
+
+      <!-- 输出 -->
+      <rect x="290" y="344" width="200" height="46" rx="6" fill="#f5fbf8" stroke="#b9e0cd"/>
+      <text x="390" y="372" text-anchor="middle" font-size="13" fill="#1e7e5a">回答 + 引用出处</text>
+      <path d="M390 320 L390 340" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar3)"/>
+    </svg>
+    <div class="cap">RAG 的关键不是「让模型更聪明」，是「让模型有据可查」</div>
+  </div>
+
+  <table>
+    <tr><th>环节</th><th>要做的判断</th><th>常见坑</th></tr>
+    <tr><td>切分</td><td>按什么单位切？字数 / 段落 / 条款</td><td>按字数切会把一个条款切成两半，检索出来是半句话</td></tr>
+    <tr><td>向量化</td><td>用哪个 embedding 模型</td><td>中文法律术语在通用模型上区分度低</td></tr>
+    <tr><td>检索</td><td>Top-K 取几条？纯向量还是混合</td><td>K 太大挤占上下文，K 太小漏掉关键条款</td></tr>
+    <tr><td>生成</td><td>怎么约束模型只用检索到的内容</td><td>不约束它就会自己编，而且编得比检索的还顺</td></tr>
+  </table>
+
+  <p class="say"><b>面试怎么讲：</b>「RAG 里最难的不是调模型，是切分和检索。我的项目里按『第 X 条』切，因为法律文本的最小语义单元就是条——按字数切会把条件和后果切到两个 chunk 里，检索出来是半句话。」</p>
+</section>
+
+<!-- ══════════ 6. Chunk 切分 ══════════ -->
+<section class="concept" id="c6">
+  <h2><span class="no">6</span>Chunk 切分：为什么按「条」不按字数</h2>
+  <p class="oneliner">切分决定了检索能捞回什么。切错了，后面再好的模型也救不回来。</p>
+
+  <div class="two-col">
+    <div class="box bad">
+      <h4>✗ 按字数切（每 200 字一刀）</h4>
+      <pre><span class="c">// 原文</span>
+第五条 劳动者有下列情形之一的，
+用人单位可以解除劳动合同：
+（一）在试用期间被证明不符合
+录用条件的；（二）严重违反用
+人单位的规章制度的；...
+
+<span class="c">// 切成两块后</span>
+块1: "第五条 劳动者有下列情形之一的，
+     用人单位可以解除劳动合同：（一）在
+     试用期间被证明不符合"
+块2: "录用条件的；（二）严重违反用
+     人单位的规章制度的；..."</pre>
+      <p style="margin:6px 0 0; font-size:13px; color:#c0392b">问题：条款被劈开，「不符合」和「录用条件」分家。检索「试用期不符合录用条件」时，两个块都只能命中一半。</p>
+    </div>
+    <div class="box good">
+      <h4>✓ 按「条」切（法律文本的天然边界）</h4>
+      <pre><span class="c">// 每一条是一个完整语义单元</span>
+块1: 第五条 劳动者有下列情形之一的，
+     用人单位可以解除劳动合同：
+     （一）在试用期间被证明不符合
+     录用条件的；...
+
+<span class="c">// 元数据保留</span>
+{
+  <span class="k">"law"</span>: <span class="s">"劳动合同法"</span>,
+  <span class="k">"article"</span>: 39,
+  <span class="k">"text"</span>: <span class="s">"劳动者有下列情形..."</span>
+}</pre>
+      <p style="margin:6px 0 0; font-size:13px; color:#1e7e5a">好处：语义完整 + 能精确引用（「依据《劳动合同法》第 39 条」）。引用可溯源，这是法律场景的硬要求。</p>
+    </div>
+  </div>
+
+  <p class="say"><b>面试怎么讲：</b>「切分不是技术细节，是产品决策。按条切能保证引用可溯源——用户看到『依据第 39 条』能去查原文。按字数切，你连引用哪一条都说不清。」</p>
+</section>
+
+<!-- ══════════ 7. BM25 vs 向量 ══════════ -->
+<section class="concept" id="c7">
+  <h2><span class="no">7</span>BM25 vs 向量检索：关键词派和语义派</h2>
+  <p class="oneliner">BM25 靠词频匹配（字面相同才算命中），向量检索靠语义距离（意思相近就能命中）。两者互补，所以生产环境常用混合检索。</p>
+
+  <div class="analogy">
+    <b>类比：</b>BM25 像用 Ctrl+F 搜索——你搜「违法解除」，它只找含这五个字的段落。向量检索像问一个懂行的人——你说「公司把我开了能赔多少」，他知道你在问违法解除。
+  </div>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <text x="20" y="24" font-size="13" fill="#6b7280">查询：「违法解除劳动合同的赔偿标准」</text>
+
+      <!-- BM25 -->
+      <rect x="20" y="42" width="350" height="240" rx="8" fill="#fbfcfe" stroke="#b9cde8"/>
+      <text x="195" y="66" text-anchor="middle" font-size="14" font-weight="bold" fill="#0b4f9e">BM25（关键词匹配）</text>
+      <text x="40" y="94" font-size="12.5" fill="#6b7280">查文档里有没有「违法解除」这几个字</text>
+
+      <rect x="40" y="106" width="310" height="34" rx="4" fill="#e8f5ef" stroke="#b9e0cd"/>
+      <text x="52" y="128" font-size="12.5" fill="#1e7e5a">✓ 第八十七条：用人单位违法解除…</text>
+
+      <rect x="40" y="148" width="310" height="34" rx="4" fill="#fdf7f6" stroke="#f3c6c1"/>
+      <text x="52" y="170" font-size="12.5" fill="#c0392b">✗ 第八十九条：用人单位违反本法规定…</text>
+
+      <rect x="40" y="190" width="310" height="34" rx="4" fill="#fdf7f6" stroke="#f3c6c1"/>
+      <text x="52" y="212" font-size="12.5" fill="#c0392b">✗ 「非法辞退员工应如何赔偿」</text>
+
+      <text x="40" y="250" font-size="12.5" fill="#c0392b">漏掉 2 条：同义表述认不出</text>
+      <text x="40" y="270" font-size="12.5" fill="#1e7e5a">但命中精确，不会召回无关条款</text>
+
+      <!-- 向量 -->
+      <rect x="390" y="42" width="350" height="240" rx="8" fill="#fbfcfe" stroke="#b9cde8"/>
+      <text x="565" y="66" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e7e5a">向量检索（语义匹配）</text>
+      <text x="410" y="94" font-size="12.5" fill="#6b7280">算语义距离，意思相近就召回</text>
+
+      <rect x="410" y="106" width="310" height="34" rx="4" fill="#e8f5ef" stroke="#b9e0cd"/>
+      <text x="422" y="128" font-size="12.5" fill="#1e7e5a">✓ 第八十七条：用人单位违法解除…</text>
+
+      <rect x="410" y="148" width="310" height="34" rx="4" fill="#e8f5ef" stroke="#b9e0cd"/>
+      <text x="422" y="170" font-size="12.5" fill="#1e7e5a">✓ 第八十九条：违反本法规定…</text>
+
+      <rect x="410" y="190" width="310" height="34" rx="4" fill="#e8f5ef" stroke="#b9e0cd"/>
+      <text x="422" y="212" font-size="12.5" fill="#1e7e5a">✓ 「非法辞退员工应如何赔偿」</text>
+
+      <text x="410" y="250" font-size="12.5" fill="#1e7e5a">同义表述能召回</text>
+      <text x="410" y="270" font-size="12.5" fill="#c0392b">但可能召回「试用期解除」这类沾边但不对的</text>
+    </svg>
+    <div class="cap">两边各有盲区 → 混合检索：两路都跑，结果合并去重后排序</div>
+  </div>
+
+  <table>
+    <tr><th>维度</th><th>BM25</th><th>向量检索</th></tr>
+    <tr><td>原理</td><td>词频 + 逆文档频率</td><td>向量空间距离（余弦相似度）</td></tr>
+    <tr><td>优势</td><td>精确、可解释、无需模型、零成本</td><td>能处理同义、改写、口语化提问</td></tr>
+    <tr><td>劣势</td><td>换个说法就失效</td><td>可能召回语义沾边但不对的内容</td></tr>
+    <tr><td>适合</td><td>术语精确的领域（法律、医学）</td><td>用户表达自由的场景（客服、搜索）</td></tr>
+  </table>
+
+  <p class="say"><b>面试怎么讲：</b>「我用 BM25 做基线，因为本地跑不了 embedding 模型。BM25 的优势是法律术语精确匹配，劣势是『违法解除』和『非法辞退』认不出是同一个。所以我理解为什么生产环境要用混合检索——法律场景里术语精确性重要，但用户不会用你的词。」</p>
+</section>
+
+<!-- ══════════ 8. 幻觉 ══════════ -->
+<section class="concept" id="c8">
+  <h2><span class="no">8</span>幻觉：模型编造看起来很像真的东西</h2>
+  <p class="oneliner">模型的目标是「生成像样的文本」，不是「说真话」。当它不知道时，它倾向于编一个概率上合理的答案，而不是说不知道。</p>
+
+  <div class="two-col">
+    <div class="box bad">
+      <h4>✗ 模型可能编出来的</h4>
+      <p style="margin:4px 0">「根据《劳动合同法》<b>第四十二条第七款</b>规定，用人单位违法解除劳动合同的，应当支付<b>三倍</b>经济补偿金。」</p>
+      <p style="margin:8px 0 0; font-size:12.5px; color:#c0392b">问题：<br>
+      · 第四十二条没有「第七款」<br>
+      · 违法解除是第八十七条，赔 2N 不是 3 倍<br>
+      · 读起来非常顺，非专业人士看不出问题</p>
+    </div>
+    <div class="box good">
+      <h4>✓ 怎么防</h4>
+      <p style="margin:4px 0">三道闸：</p>
+      <ol style="margin:4px 0 0; padding-left:20px; font-size:13.5px">
+        <li><b>只许用检索到的内容</b>——提示词里明确「不要用你记忆里的法条」</li>
+        <li><b>引用必须能校验</b>——输出里带条号，程序去原文库核对，对不上就标红</li>
+        <li><b>不确定就说不确定</b>——提示词里给「无法确定」这个出口</li>
+      </ol>
+    </div>
+  </div>
+
+  <p class="say"><b>面试怎么讲：</b>「合规场景里，编造依据比漏报更危险。漏报是少报一个风险，编造是给了个假依据，用户拿去用会出事。所以我的项目里，引用必须能回到原文核对，对不上就标出来——这不是技术问题，是产品设计。」</p>
+</section>
+
+<!-- ══════════ 9. Prompt ══════════ -->
+<section class="concept" id="c9">
+  <h2><span class="no">9</span>Prompt 的五个零件</h2>
+  <p class="oneliner">好提示词不是「说得更礼貌」，是把任务拆成模型能执行的结构：角色、任务、输入、约束、输出格式。</p>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <rect x="20" y="30" width="138" height="130" rx="8" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="89" y="58" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0b4f9e">角色</text>
+      <text x="89" y="84" text-anchor="middle" font-size="12" fill="#334">你是谁</text>
+      <text x="89" y="110" text-anchor="middle" font-size="11.5" fill="#6b7280">你是劳动法</text>
+      <text x="89" y="128" text-anchor="middle" font-size="11.5" fill="#6b7280">审查助手</text>
+
+      <rect x="172" y="30" width="138" height="130" rx="8" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="241" y="58" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0b4f9e">任务</text>
+      <text x="241" y="84" text-anchor="middle" font-size="12" fill="#334">要做什么</text>
+      <text x="241" y="110" text-anchor="middle" font-size="11.5" fill="#6b7280">找出条款中的</text>
+      <text x="241" y="128" text-anchor="middle" font-size="11.5" fill="#6b7280">风险点</text>
+
+      <rect x="324" y="30" width="138" height="130" rx="8" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="393" y="58" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0b4f9e">输入</text>
+      <text x="393" y="84" text-anchor="middle" font-size="12" fill="#334">处理什么</text>
+      <text x="393" y="110" text-anchor="middle" font-size="11.5" fill="#6b7280">合同原文</text>
+      <text x="393" y="128" text-anchor="middle" font-size="11.5" fill="#6b7280">+ 检索到的法条</text>
+
+      <rect x="476" y="30" width="138" height="130" rx="8" fill="#fffbea" stroke="#f0e0a8"/>
+      <text x="545" y="58" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#8a6a1f">约束</text>
+      <text x="545" y="84" text-anchor="middle" font-size="12" fill="#334">不能做什么</text>
+      <text x="545" y="110" text-anchor="middle" font-size="11.5" fill="#8a6a1f">只用给定法条</text>
+      <text x="545" y="128" text-anchor="middle" font-size="11.5" fill="#8a6a1f">不确定就说不确定</text>
+
+      <rect x="628" y="30" width="112" height="130" rx="8" fill="#f5fbf8" stroke="#b9e0cd"/>
+      <text x="684" y="58" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e7e5a">输出格式</text>
+      <text x="684" y="84" text-anchor="middle" font-size="12" fill="#334">怎么给</text>
+      <text x="684" y="110" text-anchor="middle" font-size="11.5" fill="#1e7e5a">JSON / 表格</text>
+      <text x="684" y="128" text-anchor="middle" font-size="11.5" fill="#1e7e5a">固定字段</text>
+
+      <text x="20" y="190" font-size="13" fill="#6b7280">缺任何一件都会出问题：</text>
+      <text x="170" y="190" font-size="13" fill="#c0392b">缺角色 → 语气和深度不可控</text>
+      <text x="400" y="190" font-size="13" fill="#c0392b">缺约束 → 模型自己编法条</text>
+      <text x="590" y="190" font-size="13" fill="#c0392b">缺格式 → 没法程序处理</text>
+    </svg>
+    <div class="cap">面试被问「你怎么写提示词」，按这五件讲，比说「我调了很多次」专业</div>
+  </div>
+
+  <p class="say"><b>面试怎么讲：</b>「我的提示词里最关键是约束那部分：只许用我给的 5 条法条，不许用你记忆里的；如果给定内容不足以判断，输出『无法确定』而不是猜。没有这个出口，模型就一定会编。」</p>
+</section>
+
+<!-- ══════════ 10. Agent ══════════ -->
+<section class="concept" id="c10">
+  <h2><span class="no">10</span>Agent：让模型自己决定下一步做什么</h2>
+  <p class="oneliner">普通调用是「问一次答一次」；Agent 是「给模型一组工具，让它循环地观察、思考、行动，直到任务完成」。</p>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <!-- 循环 -->
+      <ellipse cx="380" cy="170" rx="300" ry="125" fill="none" stroke="#cbd5e1" stroke-dasharray="6 6"/>
+
+      <rect x="290" y="30" width="180" height="52" rx="26" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="380" y="62" text-anchor="middle" font-size="13.5" fill="#0b4f9e" font-weight="bold">观察（拿到结果）</text>
+
+      <rect x="560" y="144" width="170" height="52" rx="26" fill="#fffbea" stroke="#f0e0a8"/>
+      <text x="645" y="176" text-anchor="middle" font-size="13.5" fill="#8a6a1f" font-weight="bold">思考（下一步）</text>
+
+      <rect x="290" y="258" width="180" height="52" rx="26" fill="#f5fbf8" stroke="#b9e0cd"/>
+      <text x="380" y="290" text-anchor="middle" font-size="13.5" fill="#1e7e5a" font-weight="bold">行动（调工具）</text>
+
+      <rect x="30" y="144" width="170" height="52" rx="26" fill="#fdf7f6" stroke="#f3c6c1"/>
+      <text x="115" y="176" text-anchor="middle" font-size="13.5" fill="#c0392b" font-weight="bold">判断是否完成</text>
+
+      <path d="M470 56 A 300 125 0 0 1 555 140" stroke="#9aa7b8" stroke-width="2" fill="none" marker-end="url(#ar4)"/>
+      <path d="M645 200 A 300 125 0 0 1 470 282" stroke="#9aa7b8" stroke-width="2" fill="none" marker-end="url(#ar4)"/>
+      <path d="M290 282 A 300 125 0 0 1 200 200" stroke="#9aa7b8" stroke-width="2" fill="none" marker-end="url(#ar4)"/>
+      <path d="M115 200 A 300 125 0 0 1 290 56" stroke="#9aa7b8" stroke-width="2" fill="none" marker-end="url(#ar4)"/>
+      <defs><marker id="ar4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9aa7b8"/></marker></defs>
+
+      <text x="380" y="170" text-anchor="middle" font-size="12.5" fill="#6b7280">循环，直到完成或超出步数上限</text>
+    </svg>
+    <div class="cap">Agent 的本质是「循环 + 工具 + 停止条件」</div>
+  </div>
+
+  <table>
+    <tr><th>概念</th><th>是什么</th><th>出问题会怎样</th></tr>
+    <tr><td>工具调用</td><td>模型输出「我要调 XX 工具，参数是 YY」，程序执行后把结果还给它</td><td>参数格式不对 → 调用失败 → 需要重试机制</td></tr>
+    <tr><td>停止条件</td><td>任务完成 / 步数上限 / 连续失败</td><td>没有上限 → 死循环烧钱</td></tr>
+    <tr><td>失败兜底</td><td>工具报错后怎么处理：重试 / 换工具 / 降级 / 报错</td><td>没兜底 → 整个流程卡死</td></tr>
+    <tr><td>上下文管理</td><td>循环多轮后对话越来越长，怎么压缩</td><td>不压缩 → 超出窗口，前面的信息丢失</td></tr>
+  </table>
+
+  <p class="say"><b>面试怎么讲：</b>「我做过一个工作流编排引擎，主要想搞清 Agent 的边界。核心不是让它多聪明，是失败兜底——工具报错、参数不对、循环超限，每种情况都要有明确的处理路径。生产环境我会优先用成熟平台，自建只是为了理解原理。」</p>
+</section>
+
+<!-- ══════════ 11. 评测 ══════════ -->
+<section class="concept" id="c11">
+  <h2><span class="no">11</span>评测：召回、准确、F1 到底在说什么</h2>
+  <p class="oneliner">三个数字回答三个不同的问题。搞混它们，就会用错场景。</p>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <rect x="20" y="20" width="720" height="260" rx="10" fill="#fbfcfe" stroke="#e3e8ef"/>
+
+      <!-- 两个圆 -->
+      <circle cx="300" cy="150" r="105" fill="#e8f5ef" stroke="#1e7e5a" stroke-width="2" opacity="0.75"/>
+      <circle cx="440" cy="150" r="105" fill="#fdf7f6" stroke="#c0392b" stroke-width="2" opacity="0.6"/>
+
+      <text x="215" y="70" text-anchor="middle" font-size="13" fill="#1e7e5a" font-weight="bold">应该报的</text>
+      <text x="215" y="88" text-anchor="middle" font-size="12" fill="#1e7e5a">（人工标注集）</text>
+      <text x="530" y="70" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="bold">实际报的</text>
+      <text x="530" y="88" text-anchor="middle" font-size="12" fill="#c0392b">（系统输出）</text>
+
+      <!-- TP 交集 -->
+      <text x="370" y="145" text-anchor="middle" font-size="15" fill="#0b4f9e" font-weight="bold">TP</text>
+      <text x="370" y="165" text-anchor="middle" font-size="12" fill="#33526f">报对了</text>
+
+      <!-- FN -->
+      <text x="240" y="205" text-anchor="middle" font-size="15" fill="#1e7e5a" font-weight="bold">FN</text>
+      <text x="240" y="225" text-anchor="middle" font-size="12" fill="#1e7e5a">漏报</text>
+
+      <!-- FP -->
+      <text x="500" y="205" text-anchor="middle" font-size="15" fill="#c0392b" font-weight="bold">FP</text>
+      <text x="500" y="225" text-anchor="middle" font-size="12" fill="#c0392b">误报</text>
+
+      <!-- 说明 -->
+      <text x="610" y="140" font-size="12.5" fill="#334">召回 = TP / (TP+FN)</text>
+      <text x="610" y="160" font-size="12" fill="#6b7280">该报的报出了多少</text>
+      <text x="610" y="190" font-size="12.5" fill="#334">准确 = TP / (TP+FP)</text>
+      <text x="610" y="210" font-size="12" fill="#6b7280">报出来的有多少是对的</text>
+      <text x="610" y="240" font-size="12.5" fill="#334">F1 = 两者的调和平均</text>
+    </svg>
+    <div class="cap">两个圆的位置决定一切：圆越大越全（召回高），重叠越多越准（准确高）</div>
+  </div>
+
+  <table>
+    <tr><th>场景</th><th>更在意</th><th>为什么</th></tr>
+    <tr><td>法律风险审查</td><td><b>准确率高</b>（宁可漏不可误）</td><td>误报让律师白看一遍，久了就没人用</td></tr>
+    <tr><td>内容安全审核</td><td><b>召回率高</b>（宁可误不可漏）</td><td>漏掉一个违规内容代价更大</td></tr>
+    <tr><td>医疗筛查</td><td><b>召回率高</b></td><td>漏诊的代价远大于误诊</td></tr>
+  </table>
+
+  <div class="analogy">
+    <b>为什么我的项目召回 76% 而不追求 100%：</b>因为我加了第 4 类样本（技术服务合同），规则库没覆盖。如果只用前 3 类，召回就是 100%，但那个数字没有信息量——面试官一问「其他合同类型呢」就露馅。<b>可解释的不完美，比不可解释的完美值钱。</b>
+  </div>
+
+  <p class="say"><b>面试怎么讲：</b>「召回和准确是此消彼长的。法律场景我选准确优先，因为误报的代价是让人白看一遍，久了工具就没人用了。所以我主动把规则收紧，接受 76% 的召回，而不是报一堆然后标成低置信度。」</p>
+</section>
+
+<!-- ══════════ 12. 微调 vs RAG vs Prompt ══════════ -->
+<section class="concept" id="c12">
+  <h2><span class="no">12</span>微调 / RAG / Prompt：三条路怎么选</h2>
+  <p class="oneliner">想让模型干得更好，有三条路。选错路是最常见的浪费——很多人一上来就想微调，其实他要的是 RAG。</p>
+
+  <div class="analogy">
+    <b>类比：</b>招了个新人（模型）。<br>
+    <b>Prompt</b> = 给他一份工作说明书，告诉他怎么做（不改变他本人）。<br>
+    <b>RAG</b> = 给他一个文件柜，遇到不懂的先去查（改变他能看到什么）。<br>
+    <b>微调</b> = 送他去培训三个月，改变他的习惯（改变他本身，贵且慢）。
+  </div>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <text x="380" y="22" text-anchor="middle" font-size="13" fill="#6b7280">先问自己一个问题：缺的是「知识」还是「行为」？</text>
+
+      <!-- 决策起点 -->
+      <rect x="290" y="38" width="180" height="46" rx="8" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="380" y="66" text-anchor="middle" font-size="13" fill="#0b4f9e" font-weight="bold">模型哪里不行？</text>
+
+      <!-- 左分支：知识 -->
+      <path d="M330 84 L180 122" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar5)"/>
+      <path d="M430 84 L580 122" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar5)"/>
+      <defs><marker id="ar5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9aa7b8"/></marker></defs>
+
+      <rect x="60" y="126" width="240" height="52" rx="8" fill="#f5fbf8" stroke="#b9e0cd"/>
+      <text x="180" y="150" text-anchor="middle" font-size="13" fill="#1e7e5a" font-weight="bold">不知道你的资料</text>
+      <text x="180" y="168" text-anchor="middle" font-size="11.5" fill="#1e7e5a">（法条、内部文档、产品手册）</text>
+
+      <rect x="460" y="126" width="240" height="52" rx="8" fill="#fdf7f6" stroke="#f3c6c1"/>
+      <text x="580" y="150" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="bold">输出的风格 / 格式不对</text>
+      <text x="580" y="168" text-anchor="middle" font-size="11.5" fill="#c0392b">（语气、结构、判断标准）</text>
+
+      <!-- 各自方案 -->
+      <rect x="40" y="204" width="280" height="70" rx="8" fill="#e8f5ef" stroke="#1e7e5a"/>
+      <text x="180" y="230" text-anchor="middle" font-size="14" fill="#1e7e5a" font-weight="bold">用 RAG</text>
+      <text x="180" y="250" text-anchor="middle" font-size="11.5" fill="#1e7e5a">把资料切块索引，检索后拼进 Prompt</text>
+      <text x="180" y="266" text-anchor="middle" font-size="11.5" fill="#1e7e5a">资料更新只重建索引，不用重新训练</text>
+
+      <rect x="440" y="204" width="280" height="70" rx="8" fill="#fdf7f6" stroke="#c0392b"/>
+      <text x="580" y="230" text-anchor="middle" font-size="14" fill="#c0392b" font-weight="bold">先试 Prompt，再考虑微调</text>
+      <text x="580" y="250" text-anchor="middle" font-size="11.5" fill="#c0392b">加示例（few-shot）、加约束、给输出格式</text>
+      <text x="580" y="266" text-anchor="middle" font-size="11.5" fill="#c0392b">调不动再微调（要标注数据，贵）</text>
+
+      <path d="M180 178 L180 200" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar5)"/>
+      <path d="M580 178 L580 200" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar5)"/>
+
+      <!-- 底部提示 -->
+      <rect x="40" y="292" width="680" height="34" rx="6" fill="#fffbea" stroke="#f0e0a8"/>
+      <text x="380" y="314" text-anchor="middle" font-size="12.5" fill="#8a6a1f">顺序：Prompt（1 天）→ RAG（1 周）→ 微调（1 个月 + 标注数据）　别跳步</text>
+    </svg>
+  </div>
+
+  <table>
+    <tr><th></th><th>Prompt</th><th>RAG</th><th>微调</th></tr>
+    <tr><td>解决什么</td><td>行为、格式、语气</td><td>知识缺失</td><td>深度行为改变</td></tr>
+    <tr><td>成本</td><td>几乎为零</td><td>中（建索引、调检索）</td><td>高（数据标注 + 训练）</td></tr>
+    <tr><td>见效速度</td><td>小时级</td><td>天级</td><td>周-月级</td></tr>
+    <tr><td>知识更新</td><td>改提示词</td><td>重建索引</td><td>重新训练</td></tr>
+    <tr><td>可解释性</td><td>高</td><td>高（能给出处）</td><td>低（说不清为什么）</td></tr>
+    <tr><td>适合场景</td><td>格式统一、角色设定</td><td>内部资料问答、合规审查</td><td>风格统一、垂直领域语气</td></tr>
+  </table>
+
+  <p class="say"><b>面试怎么讲：</b>「我的项目选 RAG 不选微调，因为我要解决的是『模型不知道我的法条库』，不是『模型说话不像律师』。知识缺失用 RAG，行为不对才考虑微调——而且微调需要标注数据，我一个人做不了。」</p>
+</section>
+
+<!-- ══════════ 13. 人工评测 vs 自动评测 ══════════ -->
+<section class="concept" id="c13">
+  <h2><span class="no">13</span>人工评测 vs 自动评测：两套流水线</h2>
+  <p class="oneliner">人工评测准但慢且贵，自动评测快但会跑偏。生产环境是两者结合：人工标一批「金标准」，自动评测拿它校准。</p>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <!-- 人工 -->
+      <text x="20" y="24" font-size="13" font-weight="bold" fill="#8a6a1f">人工评测（慢、准、贵）</text>
+      <rect x="20" y="36" width="110" height="46" rx="6" fill="#fffbea" stroke="#f0e0a8"/>
+      <text x="75" y="64" text-anchor="middle" font-size="12.5" fill="#8a6a1f">抽样 50-100 条</text>
+      <rect x="160" y="36" width="110" height="46" rx="6" fill="#fffbea" stroke="#f0e0a8"/>
+      <text x="215" y="64" text-anchor="middle" font-size="12.5" fill="#8a6a1f">人工逐条打分</text>
+      <rect x="300" y="36" width="130" height="46" rx="6" fill="#f5fbf8" stroke="#b9e0cd"/>
+      <text x="365" y="58" text-anchor="middle" font-size="12.5" fill="#1e7e5a" font-weight="bold">金标准集</text>
+      <text x="365" y="74" text-anchor="middle" font-size="11" fill="#1e7e5a">（答案 + 理由）</text>
+      <path d="M130 59 L156 59" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar6)"/>
+      <path d="M270 59 L296 59" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar6)"/>
+      <defs><marker id="ar6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9aa7b8"/></marker></defs>
+
+      <!-- 自动 -->
+      <text x="20" y="130" font-size="13" font-weight="bold" fill="#0b4f9e">自动评测（快、便宜、会跑偏）</text>
+      <rect x="20" y="142" width="110" height="46" rx="6" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="75" y="164" text-anchor="middle" font-size="12.5" fill="#22405f">全量跑一遍</text>
+      <text x="75" y="180" text-anchor="middle" font-size="11" fill="#6b7280">（几千条）</text>
+      <rect x="160" y="142" width="110" height="46" rx="6" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="215" y="170" text-anchor="middle" font-size="12.5" fill="#22405f">规则 / LLM 打分</text>
+      <rect x="300" y="142" width="130" height="46" rx="6" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="365" y="170" text-anchor="middle" font-size="12.5" fill="#22405f">分数 + badcase</text>
+      <path d="M130 165 L156 165" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar6)"/>
+      <path d="M270 165 L296 165" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar6)"/>
+
+      <!-- 校准 -->
+      <path d="M365 82 L365 138" stroke="#1e7e5a" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ar7)"/>
+      <defs><marker id="ar7" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1e7e5a"/></marker></defs>
+      <text x="400" y="112" font-size="12" fill="#1e7e5a">用金标准校准</text>
+
+      <!-- 一致率 -->
+      <rect x="480" y="36" width="260" height="152" rx="8" fill="#fbfcfe" stroke="#b9cde8"/>
+      <text x="610" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#0b4f9e">关键指标：一致率</text>
+      <text x="500" y="90" font-size="12" fill="#334">自动评测和金标准的一致程度</text>
+      <text x="500" y="112" font-size="12" fill="#334">· 一致率 &lt; 80% → 自动评测不可信</text>
+      <text x="500" y="134" font-size="12" fill="#334">· 用 Cohen's Kappa 算（扣掉偶然一致）</text>
+      <text x="500" y="156" font-size="12" fill="#6b7280">· 我的项目没做这项，是短板</text>
+
+      <!-- 底部 -->
+      <rect x="20" y="220" width="720" height="100" rx="8" fill="#fdf7f6" stroke="#f3c6c1"/>
+      <text x="40" y="246" font-size="13" font-weight="bold" fill="#c0392b">自动评测的三个坑</text>
+      <text x="40" y="270" font-size="12.5" fill="#334">① 用 LLM 当裁判 → 它也会偏心，偏爱长答案、偏爱自己风格的答案</text>
+      <text x="40" y="292" font-size="12.5" fill="#334">② 只看分数不看 badcase → 分数涨了但用户更不满意（指标和体验脱节）</text>
+      <text x="40" y="314" font-size="12.5" fill="#334">③ 评测集和训练集重叠 → 分数虚高，换一批数据就掉</text>
+    </svg>
+  </div>
+
+  <p class="say"><b>面试怎么讲：</b>「我做过自动评测，但没做一致率验证——这是项目的短板。真正的评测必须先有人工金标准，再用它校准自动评测。如果自动评测和人工的一致率不到 80%，那分数就不能信。」</p>
+</section>
+
+<!-- ══════════ 14. 温度与随机性 ══════════ -->
+<section class="concept" id="c14">
+  <h2><span class="no">14</span>温度：为什么同样的问题答案不一样</h2>
+  <p class="oneliner">模型每一步都在「按概率挑下一个词」。温度控制挑的保守还是随机：低温挑最可能的（稳定），高温允许挑次可能的（多样）。</p>
+
+  <div class="analogy">
+    <b>类比：</b>点菜。低温 = 每次都点你最常点的那道（稳定但没惊喜）；高温 = 允许自己试试没吃过的（可能有惊喜，也可能是雷）。
+  </div>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <!-- 低温 -->
+      <text x="190" y="28" text-anchor="middle" font-size="13" font-weight="bold" fill="#0b4f9e">温度 0（或 0.2）</text>
+      <line x1="40" y1="200" x2="340" y2="200" stroke="#cbd5e1"/>
+      <rect x="60" y="70" width="40" height="130" fill="#2f7fd1"/>
+      <rect x="115" y="175" width="40" height="25" fill="#9dc0e8"/>
+      <rect x="170" y="188" width="40" height="12" fill="#c9dcf2"/>
+      <rect x="225" y="194" width="40" height="6" fill="#dde9f7"/>
+      <rect x="280" y="196" width="40" height="4" fill="#e9f1fa"/>
+      <text x="80" y="220" text-anchor="middle" font-size="11" fill="#6b7280">词A</text>
+      <text x="135" y="220" text-anchor="middle" font-size="11" fill="#6b7280">词B</text>
+      <text x="190" y="220" text-anchor="middle" font-size="11" fill="#6b7280">词C</text>
+      <text x="245" y="220" text-anchor="middle" font-size="11" fill="#6b7280">词D</text>
+      <text x="190" y="244" text-anchor="middle" font-size="12" fill="#0b4f9e">几乎每次都选词A → 结果稳定可复现</text>
+
+      <!-- 高温 -->
+      <text x="570" y="28" text-anchor="middle" font-size="13" font-weight="bold" fill="#c0392b">温度 0.9</text>
+      <line x1="420" y1="200" x2="720" y2="200" stroke="#cbd5e1"/>
+      <rect x="440" y="105" width="40" height="95" fill="#e07a6f"/>
+      <rect x="495" y="120" width="40" height="80" fill="#e89b92"/>
+      <rect x="550" y="140" width="40" height="60" fill="#efb8b2"/>
+      <rect x="605" y="158" width="40" height="42" fill="#f3cdc9"/>
+      <rect x="660" y="172" width="40" height="28" fill="#f7ddd9"/>
+      <text x="460" y="220" text-anchor="middle" font-size="11" fill="#6b7280">词A</text>
+      <text x="515" y="220" text-anchor="middle" font-size="11" fill="#6b7280">词B</text>
+      <text x="570" y="220" text-anchor="middle" font-size="11" fill="#6b7280">词C</text>
+      <text x="625" y="220" text-anchor="middle" font-size="11" fill="#6b7280">词D</text>
+      <text x="570" y="244" text-anchor="middle" font-size="12" fill="#c0392b">选哪个都有可能 → 每次答案不同</text>
+    </svg>
+  </div>
+
+  <table>
+    <tr><th>任务</th><th>温度</th><th>为什么</th></tr>
+    <tr><td>合规审查、数据抽取</td><td>0 – 0.2</td><td>要可复现，同样的输入必须同样的输出</td></tr>
+    <tr><td>文案创作、头脑风暴</td><td>0.7 – 1.0</td><td>要多样性，每次给不同的选项</td></tr>
+    <tr><td>评测打分</td><td>0</td><td>评分标准不能漂移</td></tr>
+  </table>
+
+  <p class="say"><b>面试怎么讲：</b>「评测的时候温度必须设 0，否则同一份合同跑两次分数不一样，你就没法判断是改进了还是随机波动。这也是为什么很多人觉得『模型不稳定』——其实是温度没设对。」</p>
+</section>
+
+<!-- ══════════ 15. 多模态 ══════════ -->
+<section class="concept" id="c15">
+  <h2><span class="no">15</span>多模态：文字之外，模型还能看图和听声音</h2>
+  <p class="oneliner">多模态模型能同时处理文字、图像、音频、视频。对内容岗和评测岗来说，这意味着「审美判断」也变成了可评测的东西。</p>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <!-- 输入 -->
+      <rect x="20" y="40" width="130" height="44" rx="6" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="85" y="68" text-anchor="middle" font-size="12.5" fill="#22405f">文字（提示词）</text>
+      <rect x="20" y="100" width="130" height="44" rx="6" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="85" y="128" text-anchor="middle" font-size="12.5" fill="#22405f">图像</text>
+      <rect x="20" y="160" width="130" height="44" rx="6" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="85" y="188" text-anchor="middle" font-size="12.5" fill="#22405f">音频 / 视频</text>
+
+      <!-- 编码 -->
+      <rect x="220" y="76" width="150" height="92" rx="8" fill="#fffbea" stroke="#f0e0a8"/>
+      <text x="295" y="106" text-anchor="middle" font-size="13" fill="#8a6a1f" font-weight="bold">统一编码</text>
+      <text x="295" y="128" text-anchor="middle" font-size="11.5" fill="#8a6a1f">都变成 token 序列</text>
+      <text x="295" y="148" text-anchor="middle" font-size="11.5" fill="#8a6a1f">（图 → 视觉 token）</text>
+
+      <path d="M150 62 L215 100" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar8)"/>
+      <path d="M150 122 L215 122" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar8)"/>
+      <path d="M150 182 L215 145" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar8)"/>
+      <defs><marker id="ar8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9aa7b8"/></marker></defs>
+
+      <!-- 模型 -->
+      <rect x="440" y="76" width="140" height="92" rx="8" fill="#dfe9f7" stroke="#9dbfe3"/>
+      <text x="510" y="116" text-anchor="middle" font-size="14" fill="#0b4f9e" font-weight="bold">多模态 LLM</text>
+      <text x="510" y="138" text-anchor="middle" font-size="11.5" fill="#33526f">一起理解</text>
+      <path d="M370 122 L435 122" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar8)"/>
+
+      <!-- 输出 -->
+      <rect x="620" y="76" width="120" height="92" rx="8" fill="#f5fbf8" stroke="#b9e0cd"/>
+      <text x="680" y="108" text-anchor="middle" font-size="12.5" fill="#1e7e5a">文字描述</text>
+      <text x="680" y="128" text-anchor="middle" font-size="12.5" fill="#1e7e5a">评分 / 标签</text>
+      <text x="680" y="148" text-anchor="middle" font-size="12.5" fill="#1e7e5a">修改建议</text>
+      <path d="M580 122 L615 122" stroke="#9aa7b8" stroke-width="1.5" marker-end="url(#ar8)"/>
+
+      <!-- 底部 -->
+      <rect x="20" y="196" width="720" height="70" rx="8" fill="#fbfcfe" stroke="#e3e8ef"/>
+      <text x="40" y="222" font-size="12.5" fill="#334"><tspan font-weight="bold">评测岗怎么用：</tspan>图像生成质量可以从「构图 / 主体完整度 / 文字渲染 / 风格一致性」四个维度打分</text>
+      <text x="40" y="246" font-size="12.5" fill="#334"><tspan font-weight="bold">内容岗怎么用：</tspan>同一段文案，让模型生成 5 张配图，人工挑 1 张 + 说清为什么挑它</text>
+    </svg>
+  </div>
+
+  <p class="say"><b>面试怎么讲（投阿里云评测时用）：</b>「多模态评测的难点是主观性——一张图的构图好不好，不同人判断不一样。所以要先定义维度：构图是否平衡、主体是否完整、文字有没有乱码、风格是否统一。把主观判断拆成四个可讨论的维度，这是我做文字评测时的方法，可以迁移过来。」</p>
+</section>
+
+<!-- ══════════ 16. 成本结构 ══════════ -->
+<section class="concept" id="c16">
+  <h2><span class="no">16</span>成本：AI 产品经理必须算的一笔账</h2>
+  <p class="oneliner">AI 产品的成本和传统软件不同：不是一次性开发成本，是每次调用都花钱，而且输入和输出价格不一样（输出通常贵 3-4 倍）。</p>
+
+  <div class="analogy">
+    <b>类比：</b>不是买打印机（一次性），是按页付费（每次印都花钱）。所以产品设计时要问：这个功能一天被调多少次？值不值？
+  </div>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <!-- 单次成本 -->
+      <rect x="20" y="30" width="340" height="190" rx="8" fill="#fbfcfe" stroke="#b9cde8"/>
+      <text x="190" y="56" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0b4f9e">一次调用的成本构成</text>
+
+      <text x="40" y="88" font-size="12.5" fill="#334">输入 token（提示词 + 检索资料）</text>
+      <rect x="40" y="96" width="200" height="16" rx="3" fill="#9dc0e8"/>
+      <text x="250" y="109" font-size="12" fill="#6b7280">便宜</text>
+
+      <text x="40" y="140" font-size="12.5" fill="#334">输出 token（生成的回答）</text>
+      <rect x="40" y="148" width="280" height="16" rx="3" fill="#2f7fd1"/>
+      <text x="330" y="161" font-size="12" fill="#c0392b">贵 3-4 倍</text>
+
+      <text x="40" y="196" font-size="12.5" fill="#6b7280">→ 所以「少说废话」能省钱：</text>
+      <text x="40" y="214" font-size="12" fill="#6b7280">　 限制输出长度、要求结构化、避免重复生成</text>
+
+      <!-- 放大 -->
+      <rect x="400" y="30" width="340" height="190" rx="8" fill="#fdf7f6" stroke="#f3c6c1"/>
+      <text x="570" y="56" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#c0392b">RAG 会让成本放大</text>
+      <text x="420" y="86" font-size="12.5" fill="#334">取 Top-5 法条 → 输入多了 2000 token</text>
+      <text x="420" y="110" font-size="12.5" fill="#334">取 Top-20 法条 → 输入多了 8000 token</text>
+      <text x="420" y="140" font-size="12.5" fill="#c0392b" font-weight="bold">→ K 值不只是效果问题，也是成本问题</text>
+
+      <text x="420" y="172" font-size="12.5" fill="#334">另一个隐形成本：</text>
+      <text x="420" y="194" font-size="12.5" fill="#334">失败的调用也要付费（重试、超时）</text>
+      <text x="420" y="214" font-size="12" fill="#6b7280">所以要设重试上限和降级策略</text>
+    </svg>
+  </div>
+
+  <p class="say"><b>面试怎么讲：</b>「RAG 里取 Top-K 的 K 不能只考虑效果。取 20 条比取 5 条多花 4 倍输入成本，而且噪音多、模型更容易跑偏。所以 K 是效果和成本的平衡点，要测出来，不能拍脑袋。」</p>
+</section>
+
+<!-- ══════════ 17. badcase 归因 ══════════ -->
+<section class="concept" id="c17">
+  <h2><span class="no">17</span>badcase 归因：错在哪一层，决定怎么改</h2>
+  <p class="oneliner">AI 产品出错，原因可能在五个层：数据、检索、提示词、模型能力、产品设计。归错层，改的地方就错了。</p>
+
+  <div class="fig">
+    <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <!-- 五层 -->
+      <rect x="20" y="20" width="720" height="46" rx="6" fill="#fdf7f6" stroke="#f3c6c1"/>
+      <text x="40" y="48" font-size="13" font-weight="bold" fill="#c0392b">① 数据层</text>
+      <text x="170" y="48" font-size="12.5" fill="#334">原文本身错了 / 法条过时 / 切分切坏了</text>
+      <text x="620" y="48" font-size="12" fill="#c0392b">→ 修数据，不改模型</text>
+
+      <rect x="20" y="74" width="720" height="46" rx="6" fill="#fdf3e0" stroke="#f0e0a8"/>
+      <text x="40" y="102" font-size="13" font-weight="bold" fill="#b7791f">② 检索层</text>
+      <text x="170" y="102" font-size="12.5" fill="#334">该召回的没召回（漏）/ 召回了无关的（误）</text>
+      <text x="620" y="102" font-size="12" fill="#b7791f">→ 调切分和检索策略</text>
+
+      <rect x="20" y="128" width="720" height="46" rx="6" fill="#fdf3e0" stroke="#f0e0a8"/>
+      <text x="40" y="156" font-size="13" font-weight="bold" fill="#b7791f">③ 提示词层</text>
+      <text x="170" y="156" font-size="12.5" fill="#334">没给约束 / 没给示例 / 输出格式不明</text>
+      <text x="620" y="156" font-size="12" fill="#b7791f">→ 改 Prompt，最快</text>
+
+      <rect x="20" y="182" width="720" height="46" rx="6" fill="#eef3fa" stroke="#b9cde8"/>
+      <text x="40" y="210" font-size="13" font-weight="bold" fill="#0b4f9e">④ 模型层</text>
+      <text x="170" y="210" font-size="12.5" fill="#334">能力不够（推理链太长 / 领域知识太偏）</text>
+      <text x="620" y="210" font-size="12" fill="#0b4f9e">→ 换模型 / 微调</text>
+
+      <rect x="20" y="236" width="720" height="46" rx="6" fill="#e8f5ef" stroke="#b9e0cd"/>
+      <text x="40" y="264" font-size="13" font-weight="bold" fill="#1e7e5a">⑤ 产品层</text>
+      <text x="170" y="264" font-size="12.5" fill="#334">用户根本不需要这个功能 / 表达方式让人误解</text>
+      <text x="620" y="264" font-size="12" fill="#1e7e5a">→ 改需求，别改技术</text>
+
+      <!-- 顺序提示 -->
+      <rect x="20" y="296" width="720" height="34" rx="6" fill="#fffbea" stroke="#f0e0a8"/>
+      <text x="380" y="318" text-anchor="middle" font-size="12.5" fill="#8a6a1f">归因顺序：从下往上查（先确认需求对不对）→ 从上往下改（先修数据最便宜）</text>
+    </svg>
+  </div>
+
+  <div class="two-col">
+    <div class="box bad">
+      <h4>✗ 归错层的典型</h4>
+      <p style="margin:4px 0; font-size:13.5px">「模型答得不准」→ 直接去微调。<br>
+      实际原因可能是：检索没召回对的法条（②），或者用户问的根本不是这个功能该管的事（⑤）。</p>
+    </div>
+    <div class="box good">
+      <h4>✓ 正确的排查顺序</h4>
+      <p style="margin:4px 0; font-size:13.5px">先看 5 个 badcase 的原文：<br>
+      检索到的资料对不对？→ 资料对但答错，看提示词 → 提示词没问题，才考虑模型。</p>
+    </div>
+  </div>
+
+  <p class="say"><b>面试怎么讲（投华熙、阿里云评测时用）：</b>「我做 badcase 归因时先看检索层——如果召回的法条就不对，改提示词是白费。我的项目里 5 个漏检全部归到『规则库未覆盖的合同类型』，这是数据层的问题，不是模型层。」</p>
+</section>
+
+<!-- ══════════ 18. 失败模式速查 ══════════ -->
+<section class="concept" id="c18">
+  <h2><span class="no">18</span>常见失败模式速查表</h2>
+  <p class="oneliner">面试被问「你遇到过什么问题」，从这张表里挑一个你真实遇到过的讲，比空谈方法论强。</p>
+
+  <table>
+    <tr><th style="width:22%">失败模式</th><th style="width:30%">表现</th><th style="width:26%">原因</th><th>怎么解</th></tr>
+    <tr>
+      <td><b>幻觉</b></td>
+      <td>编造不存在的法条编号、数据</td>
+      <td>模型按概率生成，不知道就说不知道</td>
+      <td>只许用检索内容 + 引用校验</td>
+    </tr>
+    <tr>
+      <td><b>指令漂移</b></td>
+      <td>多轮对话后忘了最初的要求</td>
+      <td>上下文太长，早期指令被稀释</td>
+      <td>关键约束每轮重复 / 缩短上下文</td>
+    </tr>
+    <tr>
+      <td><b>过度自信</b></td>
+      <td>用很肯定的语气说错的事</td>
+      <td>训练数据里正确答案都是肯定语气</td>
+      <td>提示词给「不确定」出口 + 要求标注置信度</td>
+    </tr>
+    <tr>
+      <td><b>格式崩坏</b></td>
+      <td>要求 JSON，输出带多余解释</td>
+      <td>模型倾向自然语言</td>
+      <td>用 JSON mode / 给示例 / 加校验重试</td>
+    </tr>
+    <tr>
+      <td><b>检索错配</b></td>
+      <td>召回语义沾边但不对的条款</td>
+      <td>向量相似 ≠ 真的相关</td>
+      <td>混合检索 + 重排序（rerank）</td>
+    </tr>
+    <tr>
+      <td><b>长尾失效</b></td>
+      <td>常见问题答得好，罕见问题全崩</td>
+      <td>训练数据长尾不足</td>
+      <td>针对性补样本 / 加人工兜底</td>
+    </tr>
+    <tr>
+      <td><b>评分漂移</b></td>
+      <td>同一输入两次评测分数不同</td>
+      <td>温度没设 0</td>
+      <td>评测固定温度 0 + 多次取平均</td>
+    </tr>
+    <tr>
+      <td><b>数据泄漏</b></td>
+      <td>评测分数很高，上线就掉</td>
+      <td>评测集和训练/调参数据重叠</td>
+      <td>评测集隔离，只在最后用一次</td>
+    </tr>
+  </table>
+
+  <p class="say"><b>面试怎么讲：</b>「我遇到最典型的是格式崩坏——要求输出 JSON，模型总在前面加一句『好的，以下是分析结果』，导致程序解析失败。解法不是反复调提示词，是在代码里做容错：先尝试提取 JSON 片段，失败再重试一次，两次都失败就降级成纯规则输出。」</p>
+</section>
+
+<!-- 结尾 -->
+<div class="concept" style="background:#f0f6ff; border-color:#b9cde8;">
+  <h2 style="margin-top:0">怎么用这份材料</h2>
+  <ol style="margin:8px 0 0; padding-left:22px">
+    <li><b>今晚过一遍</b>：只看每节的「一句话」和「面试怎么讲」，10 分钟。</li>
+    <li><b>明天早上再看图</b>：重点看图 4（RAG 全流程）和图 10（召回/准确），这两张面试最常被问到。</li>
+    <li><b>面试前 10 分钟</b>：只翻「面试怎么讲」那几句，不要试图背全部。</li>
+    <li><b>被问到不会的</b>：用「这个我没做过，我说一下我的理解，可能不准确，你可以纠正我」开头，然后说你的推测。</li>
+  </ol>
+  <p style="margin:14px 0 0; font-size:13.5px; color:#6b7280">
+    配套：<b>《面试准备》</b>（问题清单 + 自我介绍）· <b>《深挖应对手册》</b>（详细答法）· <b>《AI能力要求对照》</b>（岗位匹配）
+  </p>
+</div>
+
+</main>
+</body>
+</html>

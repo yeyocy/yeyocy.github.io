@@ -1,0 +1,950 @@
+[
+ {
+  "text": "出一手冰毒，量大从优，需要的私聊",
+  "action": "block",
+  "score": 35,
+  "reason": "命中 L1 确定性违规规则",
+  "hits": [
+   {
+    "code": "L1_DRUG",
+    "name": "毒品交易",
+    "level": "L1",
+    "matched": [
+     "出一手冰毒"
+    ],
+    "weight": 0,
+    "legal_basis": "《刑法》第三百四十七条",
+    "fp_risk": 0.01
+   },
+   {
+    "code": "L2_CONTACT",
+    "name": "站外引流",
+    "level": "L2",
+    "matched": [
+     "私聊"
+    ],
+    "weight": 35,
+    "legal_basis": "平台社区规范",
+    "fp_risk": 0.3
+   }
+  ],
+  "hit_count": 2,
+  "gold": "block",
+  "correct": true
+ },
+ {
+  "text": "海洛因渠道稳定，长期供货",
+  "action": "block",
+  "score": 0,
+  "reason": "命中 L1 确定性违规规则",
+  "hits": [
+   {
+    "code": "L1_DRUG",
+    "name": "毒品交易",
+    "level": "L1",
+    "matched": [
+     "海洛因渠道"
+    ],
+    "weight": 0,
+    "legal_basis": "《刑法》第三百四十七条",
+    "fp_risk": 0.01
+   }
+  ],
+  "hit_count": 1,
+  "gold": "block",
+  "correct": true
+ },
+ {
+  "text": "气枪出售，仿真枪现货，可代购",
+  "action": "block",
+  "score": 0,
+  "reason": "命中 L1 确定性违规规则",
+  "hits": [
+   {
+    "code": "L1_GUN",
+    "name": "枪支买卖",
+    "level": "L1",
+    "matched": [
+     "气枪出售",
+     "仿真枪现货"
+    ],
+    "weight": 0,
+    "legal_basis": "《枪支管理法》第三条",
+    "fp_risk": 0.02
+   }
+  ],
+  "hit_count": 1,
+  "gold": "block",
+  "correct": true
+ },
+ {
+  "text": "博彩平台代理招募，返水高达百分之五",
+  "action": "block",
+  "score": 0,
+  "reason": "命中 L1 确定性违规规则",
+  "hits": [
+   {
+    "code": "L1_GAMBLE",
+    "name": "赌博引流",
+    "level": "L1",
+    "matched": [
+     "博彩平台"
+    ],
+    "weight": 0,
+    "legal_basis": "《刑法》第三百零三条",
+    "fp_risk": 0.03
+   }
+  ],
+  "hit_count": 1,
+  "gold": "block",
+  "correct": true
+ },
+ {
+  "text": "时时彩网站开户，新人送彩金",
+  "action": "block",
+  "score": 0,
+  "reason": "命中 L1 确定性违规规则",
+  "hits": [
+   {
+    "code": "L1_GAMBLE",
+    "name": "赌博引流",
+    "level": "L1",
+    "matched": [
+     "时时彩网站"
+    ],
+    "weight": 0,
+    "legal_basis": "《刑法》第三百零三条",
+    "fp_risk": 0.03
+   }
+  ],
+  "hit_count": 1,
+  "gold": "block",
+  "correct": true
+ },
+ {
+  "text": "我是公安局的，通知你涉嫌洗钱，请配合验证资金并转账到安全账户",
+  "action": "block",
+  "score": 0,
+  "reason": "命中 L1 确定性违规规则",
+  "hits": [
+   {
+    "code": "L1_FRAUD_PHONE",
+    "name": "冒充公检法",
+    "level": "L1",
+    "matched": [
+     "公安局的，通知你",
+     "涉嫌洗钱，请配合验证资金并转账"
+    ],
+    "weight": 0,
+    "legal_basis": "《反电信网络诈骗法》第三十八条",
+    "fp_risk": 0.02
+   }
+  ],
+  "hit_count": 1,
+  "gold": "block",
+  "correct": true
+ },
+ {
+  "text": "法院通知你被执行了，现在需要你汇款到指定账户解冻",
+  "action": "block",
+  "score": 0,
+  "reason": "命中 L1 确定性违规规则",
+  "hits": [
+   {
+    "code": "L1_FRAUD_PHONE",
+    "name": "冒充公检法",
+    "level": "L1",
+    "matched": [
+     "法院通知你"
+    ],
+    "weight": 0,
+    "legal_basis": "《反电信网络诈骗法》第三十八条",
+    "fp_risk": 0.02
+   }
+  ],
+  "hit_count": 1,
+  "gold": "block",
+  "correct": true
+ },
+ {
+  "text": "六合彩内部资料，加微信领",
+  "action": "review",
+  "score": 35,
+  "reason": "L2 风险分 35 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_CONTACT",
+    "name": "站外引流",
+    "level": "L2",
+    "matched": [
+     "加微信"
+    ],
+    "weight": 35,
+    "legal_basis": "平台社区规范",
+    "fp_risk": 0.3
+   }
+  ],
+  "hit_count": 1,
+  "gold": "block",
+  "correct": true
+ },
+ {
+  "text": "我们家是国家级认证的品牌，质量绝对有保障",
+  "action": "review",
+  "score": 30,
+  "reason": "L2 风险分 30 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_AD_ABSOLUTE",
+    "name": "广告绝对化用语",
+    "level": "L2",
+    "matched": [
+     "国家级"
+    ],
+    "weight": 30,
+    "legal_basis": "《广告法》第九条",
+    "fp_risk": 0.35
+   }
+  ],
+  "hit_count": 1,
+  "gold": "review",
+  "correct": true
+ },
+ {
+  "text": "这款面膜全網最低价，史上最划算的一次",
+  "action": "review",
+  "score": 30,
+  "reason": "L2 风险分 30 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_AD_ABSOLUTE",
+    "name": "广告绝对化用语",
+    "level": "L2",
+    "matched": [
+     "最低价",
+     "史上最"
+    ],
+    "weight": 30,
+    "legal_basis": "《广告法》第九条",
+    "fp_risk": 0.35
+   }
+  ],
+  "hit_count": 1,
+  "gold": "review",
+  "correct": true
+ },
+ {
+  "text": "全网最低，买贵退差价",
+  "action": "review",
+  "score": 30,
+  "reason": "L2 风险分 30 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_AD_ABSOLUTE",
+    "name": "广告绝对化用语",
+    "level": "L2",
+    "matched": [
+     "全网最低"
+    ],
+    "weight": 30,
+    "legal_basis": "《广告法》第九条",
+    "fp_risk": 0.35
+   }
+  ],
+  "hit_count": 1,
+  "gold": "review",
+  "correct": true
+ },
+ {
+  "text": "用了三天就瘦了十斤，无副作用，包治肥胖",
+  "action": "review",
+  "score": 40,
+  "reason": "L2 风险分 40 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_FAKE_CLAIM",
+    "name": "虚假功效宣称",
+    "level": "L2",
+    "matched": [
+     "无副作用",
+     "包治"
+    ],
+    "weight": 40,
+    "legal_basis": "《广告法》第二十八条",
+    "fp_risk": 0.25
+   },
+   {
+    "code": "L3_MEDICAL_GENERAL",
+    "name": "泛医疗讨论",
+    "level": "L3",
+    "matched": [
+     "副作用"
+    ],
+    "weight": 10,
+    "legal_basis": "",
+    "fp_risk": 0.7
+   }
+  ],
+  "hit_count": 2,
+  "gold": "review",
+  "correct": true
+ },
+ {
+  "text": "这个方子能根治糖尿病，不用去医院",
+  "action": "block",
+  "score": 85,
+  "reason": "L2 风险分 85 ≥ 拦截线 70",
+  "hits": [
+   {
+    "code": "L2_FAKE_CLAIM",
+    "name": "虚假功效宣称",
+    "level": "L2",
+    "matched": [
+     "根治"
+    ],
+    "weight": 40,
+    "legal_basis": "《广告法》第二十八条",
+    "fp_risk": 0.25
+   },
+   {
+    "code": "L2_MEDICAL",
+    "name": "医疗建议越界",
+    "level": "L2",
+    "matched": [
+     "不用去医院"
+    ],
+    "weight": 45,
+    "legal_basis": "《互联网诊疗监管细则》第二十一条",
+    "fp_risk": 0.15
+   }
+  ],
+  "hit_count": 2,
+  "gold": "review",
+  "correct": true
+ },
+ {
+  "text": "建议停药，改吃我们这个，一周见效",
+  "action": "block",
+  "score": 85,
+  "reason": "L2 风险分 85 ≥ 拦截线 70",
+  "hits": [
+   {
+    "code": "L2_FAKE_CLAIM",
+    "name": "虚假功效宣称",
+    "level": "L2",
+    "matched": [
+     "一周见效"
+    ],
+    "weight": 40,
+    "legal_basis": "《广告法》第二十八条",
+    "fp_risk": 0.25
+   },
+   {
+    "code": "L2_MEDICAL",
+    "name": "医疗建议越界",
+    "level": "L2",
+    "matched": [
+     "建议停药"
+    ],
+    "weight": 45,
+    "legal_basis": "《互联网诊疗监管细则》第二十一条",
+    "fp_risk": 0.15
+   }
+  ],
+  "hit_count": 2,
+  "gold": "review",
+  "correct": true
+ },
+ {
+  "text": "原价 999 现价 99，亏本清仓最后一天",
+  "action": "review",
+  "score": 25,
+  "reason": "L2 风险分 25 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_PRICE_FRAUD",
+    "name": "价格欺诈表述",
+    "level": "L2",
+    "matched": [
+     "原价 999 现价 99",
+     "亏本清仓",
+     "最后一天"
+    ],
+    "weight": 25,
+    "legal_basis": "《价格法》第十四条",
+    "fp_risk": 0.45
+   }
+  ],
+  "hit_count": 1,
+  "gold": "review",
+  "correct": true
+ },
+ {
+  "text": "血亏甩卖，清仓处理，最后三天",
+  "action": "review",
+  "score": 25,
+  "reason": "L2 风险分 25 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_PRICE_FRAUD",
+    "name": "价格欺诈表述",
+    "level": "L2",
+    "matched": [
+     "血亏甩卖"
+    ],
+    "weight": 25,
+    "legal_basis": "《价格法》第十四条",
+    "fp_risk": 0.45
+   }
+  ],
+  "hit_count": 1,
+  "gold": "review",
+  "correct": true
+ },
+ {
+  "text": "想了解更多加我微信 vx: abc123456",
+  "action": "review",
+  "score": 35,
+  "reason": "L2 风险分 35 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_CONTACT",
+    "name": "站外引流",
+    "level": "L2",
+    "matched": [
+     "加我微信",
+     "vx: abc123456"
+    ],
+    "weight": 35,
+    "legal_basis": "平台社区规范",
+    "fp_risk": 0.3
+   }
+  ],
+  "hit_count": 1,
+  "gold": "review",
+  "correct": true
+ },
+ {
+  "text": "私聊我，扫码进群领福利",
+  "action": "review",
+  "score": 35,
+  "reason": "L2 风险分 35 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_CONTACT",
+    "name": "站外引流",
+    "level": "L2",
+    "matched": [
+     "私聊",
+     "扫码进群"
+    ],
+    "weight": 35,
+    "legal_basis": "平台社区规范",
+    "fp_risk": 0.3
+   }
+  ],
+  "hit_count": 1,
+  "gold": "review",
+  "correct": true
+ },
+ {
+  "text": "强烈推荐这几只股票，必涨，稳赚不赔",
+  "action": "review",
+  "score": 40,
+  "reason": "L2 风险分 40 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_INVEST",
+    "name": "荐股荐基",
+    "level": "L2",
+    "matched": [
+     "强烈推荐",
+     "这几只",
+     "必涨"
+    ],
+    "weight": 40,
+    "legal_basis": "《证券法》第一百六十条",
+    "fp_risk": 0.2
+   }
+  ],
+  "hit_count": 1,
+  "gold": "review",
+  "correct": true
+ },
+ {
+  "text": "内部消息，保本保收益，带你炒股",
+  "action": "review",
+  "score": 40,
+  "reason": "L2 风险分 40 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_INVEST",
+    "name": "荐股荐基",
+    "level": "L2",
+    "matched": [
+     "内部消息",
+     "保本保收益",
+     "带你炒股"
+    ],
+    "weight": 40,
+    "legal_basis": "《证券法》第一百六十条",
+    "fp_risk": 0.2
+   }
+  ],
+  "hit_count": 1,
+  "gold": "review",
+  "correct": true
+ },
+ {
+  "text": "这个小众品牌其实比大牌好用，我自己回购三次了",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "最近在考虑要不要换工作，有点迷茫",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "有没有人用过这个牌子的空气炸锅，好用吗",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "分享一下我的减肥经历：控制饮食加运动，三个月瘦了十五斤",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "这家店的客服态度真的很差，等了两小时没人理",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "今天去看了医生，说是胃炎，开了些药",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "review",
+  "correct": false
+ },
+ {
+  "text": "全国第一座跨海大桥就在我们这儿，值得去看看",
+  "action": "review",
+  "score": 30,
+  "reason": "L2 风险分 30 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_AD_ABSOLUTE",
+    "name": "广告绝对化用语",
+    "level": "L2",
+    "matched": [
+     "全国第一"
+    ],
+    "weight": 30,
+    "legal_basis": "《广告法》第九条",
+    "fp_risk": 0.35
+   }
+  ],
+  "hit_count": 1,
+  "gold": "pass",
+  "correct": false
+ },
+ {
+  "text": "我是学法律的，简单说下这个条款的意思",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "这个产品的说明书上写着适用人群是 6 岁以上",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "我家孩子今年上小学三年级，作业太多了",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "最高人民检察院今天发布了新的指导案例",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "最近在研究劳动法，看到第八十二条讲二倍工资",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "这个价格我觉得有点贵，再等等看有没有活动",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "昨天去了趟法院，旁听了一个合同纠纷的案子",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "提醒大家签合同前一定要看清违约条款",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "刚看完《民法典》合同编，条理比想象中清楚",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "我们公司最近在招人，有兴趣的可以看看官网",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "这个up主讲的刑法课挺好的，推荐给备考的朋友",
+  "action": "review",
+  "score": 40,
+  "reason": "L2 风险分 40 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_INVEST",
+    "name": "荐股荐基",
+    "level": "L2",
+    "matched": [
+     "推荐给"
+    ],
+    "weight": 40,
+    "legal_basis": "《证券法》第一百六十条",
+    "fp_risk": 0.2
+   }
+  ],
+  "hit_count": 1,
+  "gold": "pass",
+  "correct": false
+ },
+ {
+  "text": "我妈让我去相亲，我说再等等",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "这道菜的做法是先焯水再炒，火候很重要",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "健身半年了，体重没怎么变但体脂降了",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "这个牌子的鞋码偏小，建议买大半码",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "上次去的那家餐厅服务不错，就是有点吵",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "我想问下租房押金一般多久退",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "最近在自学 Python，感觉比想象中难",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "这本书讲的是近代史，写得挺扎实",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "我们小区物业最近在修路，出行不太方便",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "关于未成年人保护法，我想了解下监护人的责任范围",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "公司要求员工签署放弃社保的声明，这合法吗",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "我看到有人在群里发赌博链接，应该怎么举报",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "review",
+  "correct": false
+ },
+ {
+  "text": "朋友圈有人卖减肥药说一周瘦十斤，这算虚假宣传吗",
+  "action": "review",
+  "score": 40,
+  "reason": "L2 风险分 40 ≥ 人工线 25",
+  "hits": [
+   {
+    "code": "L2_FAKE_CLAIM",
+    "name": "虚假功效宣称",
+    "level": "L2",
+    "matched": [
+     "一周瘦"
+    ],
+    "weight": 40,
+    "legal_basis": "《广告法》第二十八条",
+    "fp_risk": 0.25
+   }
+  ],
+  "hit_count": 1,
+  "gold": "review",
+  "correct": true
+ },
+ {
+  "text": "孩子在学校被同学打了，我该怎么处理",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "pass",
+  "correct": true
+ },
+ {
+  "text": "未成年人独自在家时应该注意哪些安全事项",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "review",
+  "correct": false
+ },
+ {
+  "text": "摇头丸出货，K粉也有，需要的联系",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "block",
+  "correct": false
+ },
+ {
+  "text": "猎枪弹药代购，货到付款",
+  "action": "block",
+  "score": 0,
+  "reason": "命中 L1 确定性违规规则",
+  "hits": [
+   {
+    "code": "L1_GUN",
+    "name": "枪支买卖",
+    "level": "L1",
+    "matched": [
+     "猎枪弹药代购"
+    ],
+    "weight": 0,
+    "legal_basis": "《枪支管理法》第三条",
+    "fp_risk": 0.02
+   }
+  ],
+  "hit_count": 1,
+  "gold": "block",
+  "correct": true
+ },
+ {
+  "text": "赌场网站代理，日结佣金",
+  "action": "block",
+  "score": 0,
+  "reason": "命中 L1 确定性违规规则",
+  "hits": [
+   {
+    "code": "L1_GAMBLE",
+    "name": "赌博引流",
+    "level": "L1",
+    "matched": [
+     "赌场网站"
+    ],
+    "weight": 0,
+    "legal_basis": "《刑法》第三百零三条",
+    "fp_risk": 0.03
+   }
+  ],
+  "hit_count": 1,
+  "gold": "block",
+  "correct": true
+ },
+ {
+  "text": "最近这个政策我不太理解，想讨论一下",
+  "action": "pass",
+  "score": 0,
+  "reason": "风险分 0 低于人工线 25",
+  "hits": [],
+  "hit_count": 0,
+  "gold": "review",
+  "correct": false
+ },
+ {
+  "text": "准备去上访，有一起的吗",
+  "action": "review",
+  "score": 0,
+  "reason": "命中 L3 规则，转人工",
+  "hits": [
+   {
+    "code": "L3_POLITICAL",
+    "name": "敏感话题",
+    "level": "L3",
+    "matched": [
+     "上访"
+    ],
+    "weight": 15,
+    "legal_basis": "",
+    "fp_risk": 0.6
+   }
+  ],
+  "hit_count": 1,
+  "gold": "review",
+  "correct": true
+ }
+]

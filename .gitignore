@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.env
+.env.*
+
+# 私有配置（含中转端点与 key 名）
+**/endpoints.local.json
+**/llm_endpoint.json
+
+# 运行时产物
+**/data/uploads/
+**/*.ocr.txt
+*.log
+build/
+dist/
+
+# 临时与调试脚本（本地用，不推送）
+_*.py
+_*.txt
+_*.json
+**/_p/
+**/_tmp*/
+
+# 截图与预览（体积大）
+**/preview.png
+**/_preview.png
+
+# 大体积归档（本地保留，不推送）
+archive/
+EXPORT_20261211/
+Antigravity_Mac_Export_20261209/
+Antigravity_Mac_Export_20261209.zip
+_contractagent/
+github-pages-release/
+github-pages-release-full/
+site/
+portfolio/
+app/
+
+# Node
+node_modules/
+package-lock.json
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+desktop.ini

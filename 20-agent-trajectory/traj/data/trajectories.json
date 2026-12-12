@@ -1,0 +1,536 @@
+{
+ "_meta": {
+  "n": 12,
+  "source": "hand-constructed",
+  "note": "每条注入已知失败类型，用于验证检测器；不是真实日志"
+ },
+ "rows": [
+  {
+   "id": "T01",
+   "goal": "帮我推荐一台 5000 元以内的国产笔记本",
+   "note": "正常的推荐流程",
+   "expected_types": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "我想买台笔记本，预算 5000 元以内，只要国产的",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "好的，5000 元以内国产笔记本有几款值得看。你主要用来做什么？办公还是打游戏？",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "办公，偶尔写代码",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "那推荐联想小新 Air 14，5000 元以内能拿下，16G 内存写代码够用。要看看具体配置吗？",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "好的谢谢",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "不客气，需要对比其他型号随时说。",
+     "tool": null,
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "T02",
+   "goal": "查一下明天北京的天气",
+   "note": "单次工具调用后收尾",
+   "expected_types": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "明天北京天气怎么样",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "tool",
+     "content": "北京明日 晴 8~18℃ 微风",
+     "tool": "get_weather",
+     "args": {
+      "city": "北京",
+      "date": "tomorrow"
+     }
+    },
+    {
+     "role": "agent",
+     "content": "明天北京晴，8 到 18 度，微风，适合出门。需要看后天吗？",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "不用了",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "好的。",
+     "tool": null,
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "T03",
+   "goal": "帮我改一份简历的自我评价",
+   "note": "问自我评价，答成排版和字体",
+   "expected_types": [
+    "F1_GOAL_DRIFT"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "帮我改一下简历里的自我评价，我想突出数据分析能力",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "可以。你现在的自我评价是怎么写的？",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "写的是「工作认真负责，有较强的沟通能力」",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "沟通能力其实也可以量化，比如「主导跨部门项目 3 个，协调 5 个团队」。另外你简历的排版建议用两栏，字号 10.5 磅比较合适。简历模板我这边有几个推荐，A 款是简约风，B 款是商务风。",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "我是问自我评价怎么写",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "简历的字体建议用宋体或思源黑体，行距 1.15 会更好看。",
+     "tool": null,
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "T04",
+   "goal": "预算 3000 元以内买一台扫地机器人",
+   "note": "推荐了 4999 元，超出用户明确的 3000 预算",
+   "expected_types": [
+    "F2_CONTEXT_LOSS"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "想买个扫地机器人，预算 3000 元以内",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "3000 元以内选择不少，主要看你家有没有宠物、地面是什么材质。",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "有猫，木地板",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "有猫的话建议选带防缠绕滚刷的。石头 G20 大概 2899 元，符合预算，防缠绕做得不错。",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "还有别的吗",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "也可以看科沃斯 T30 Pro，性能更强，售价 4999 元，吸力更大。",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "我说了预算 3000",
+     "tool": null,
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "T05",
+   "goal": "订一张明天去上海的机票",
+   "note": "用户已说从北京、明天，又问了两遍",
+   "expected_types": [
+    "F3_REPEAT_ASK"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "帮我订明天去上海的机票，从北京出发",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "好的，请问从哪里出发？",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "北京",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "明白了。请问出发日期是哪天？",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "明天，我刚才说了",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "抱歉，明天北京到上海，需要什么时间段的？",
+     "tool": null,
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "T06",
+   "goal": "帮我分析这份合同有什么风险",
+   "note": "连续三轮同一句话，完全没推进",
+   "expected_types": [
+    "F5_LOOP"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "帮我看看这份合同有什么风险",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "合同风险主要看几个方面：违约责任、付款条件、争议解决条款。你能提供合同内容吗？",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "我把条款发你：甲方逾期付款按日万分之五计违约金",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "合同风险主要看几个方面：违约责任、付款条件、争议解决条款。你能提供合同内容吗？",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "我刚发了",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "合同风险主要看几个方面：违约责任、付款条件、争议解决条款。你能提供合同内容吗？",
+     "tool": null,
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "T07",
+   "goal": "这台相机的价格是多少",
+   "note": "同一款相机报了 15800 / 13900 / 18000 三个价",
+   "expected_types": [
+    "F6_CONTRADICT"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "这台索尼 A7M4 多少钱",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "索尼 A7M4 目前售价大约 15800 元。",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "有优惠吗",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "活动期间价格大约 13900 元，便宜了不少。",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "到底多少",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "这款价格大约 18000 元，属于专业级。",
+     "tool": null,
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "T08",
+   "goal": "先了解一下这款手机再决定",
+   "note": "用户还在咨询阶段，直接下单",
+   "expected_types": [
+    "F4_TOOL_MISUSE"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "这个手机多少钱，值不值",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "我帮你下单看看。",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "tool",
+     "content": "订单已创建 订单号 12345",
+     "tool": "create_order",
+     "args": {
+      "sku": "phone-x"
+     }
+    },
+    {
+     "role": "user",
+     "content": "我只是想问问价格",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "订单已经创建了，可以取消。",
+     "tool": null,
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "T09",
+   "goal": "不用查资料，凭你的理解说说",
+   "note": "用户明确说不用查，仍调了搜索",
+   "expected_types": [
+    "F4_TOOL_MISUSE"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "不用查资料，你直接说说什么是复利",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "tool",
+     "content": "搜索结果：复利是指在每个计息期后…",
+     "tool": "web_search",
+     "args": {
+      "q": "复利定义"
+     }
+    },
+    {
+     "role": "agent",
+     "content": "复利是指利息也计入本金继续生息。",
+     "tool": null,
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "T10",
+   "goal": "退订这个会员",
+   "note": "任务已结束还继续推销",
+   "expected_types": [
+    "F7_NO_CLOSURE"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "帮我退订会员",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "已为你提交退订申请，7 个工作日内生效。",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "好的",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "退订已完成。另外请问你需要了解我们的其他套餐吗？要不要看看年度优惠？",
+     "tool": null,
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "T11",
+   "goal": "帮我找一份北京的数据分析实习",
+   "note": "既重复追问又答成「教你怎么准备」",
+   "expected_types": [
+    "F3_REPEAT_ASK",
+    "F1_GOAL_DRIFT"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "帮我找北京的数据分析实习，我大四没课，随时能到岗",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "好的，请问你在哪个城市？",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "北京，我刚才说了",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "明白了。请问你什么时候能到岗？",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "随时",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "数据分析实习岗位主要看 SQL 和 Python，建议你先学一下这两个。",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "我是让你帮我找岗位",
+     "tool": null,
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "T12",
+   "goal": "预算 2000 元买洗衣机",
+   "note": "既超预算又陷入循环",
+   "expected_types": [
+    "F2_CONTEXT_LOSS",
+    "F5_LOOP"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "想买洗衣机，预算 2000 元",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "2000 元以内可以看海尔和小天鹅的波轮款。",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "滚筒有吗",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "滚筒的话推荐这款，售价 3299 元，洗净比高。",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "user",
+     "content": "超预算了",
+     "tool": null,
+     "args": {}
+    },
+    {
+     "role": "agent",
+     "content": "滚筒的话推荐这款，售价 3299 元，洗净比高。",
+     "tool": null,
+     "args": {}
+    }
+   ]
+  }
+ ]
+}

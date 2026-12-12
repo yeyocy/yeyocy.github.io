@@ -1,0 +1,1425 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PolicyWar · 灰产攻防实验室｜电商与内容风控红蓝对抗策略沙盒</title>
+<meta name="description" content="6 类黑灰产对抗变异引擎 + L0/L1/L2 三层检测 + 经营损益帕累托沙盒。120 条真实感标注样本，纯静态零后端，双击即可运行。">
+<style>
+  :root{
+    --bg:#f5f5f7; --card:#ffffff; --ink:#1d1d1f; --ink2:#3a3a3c;
+    --dim:#6e6e73; --faint:#86868b; --line:#e8e8ed; --line2:#f2f2f7;
+    --brand:#0066cc; --brand-h:#0077ed; --brand-soft:#eaf3ff; --brand-line:#cce4ff;
+    --red:#d70015; --red-soft:#fff1f2; --red-line:#ffd6da;
+    --green:#1d7a3f; --green-soft:#effaf3; --green-line:#c6ecd4;
+    --amber:#9a6200; --amber-soft:#fff8e8; --amber-line:#f3e3bd;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+    --maxw:1280px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{color:var(--brand-h)}
+  button{font-family:inherit}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* ---------------- topbar ---------------- */
+  nav{
+    position:sticky;top:0;z-index:60;background:rgba(245,245,247,.86);
+    backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;gap:22px;height:56px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(150deg,#0a74e6,#00529f);color:#fff;font-weight:800;
+    font-size:13px;letter-spacing:.3px;box-shadow:0 3px 10px rgba(0,102,204,.28);
+  }
+  .brand h1{font-size:15px;margin:0;font-weight:650;letter-spacing:-.2px;white-space:nowrap}
+  .brand p{margin:0;font-size:10.5px;color:var(--faint);letter-spacing:.02em;white-space:nowrap}
+  .nav-links{display:flex;gap:20px;font-size:13px;color:var(--ink2);margin-left:auto}
+  .nav-links a{color:var(--ink2)}
+  .nav-links a:hover{color:var(--ink)}
+  .selftest-badge{
+    display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+    padding:5px 11px;border-radius:999px;background:var(--green-soft);
+    border:1px solid var(--green-line);color:var(--green);white-space:nowrap;cursor:pointer;
+  }
+  .selftest-badge.fail{background:var(--red-soft);border-color:var(--red-line);color:var(--red)}
+  .dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+
+  /* ---------------- hero ---------------- */
+  header{padding:52px 0 34px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:650;color:var(--brand);
+    background:var(--brand-soft);border:1px solid var(--brand-line);padding:4px 12px;
+    border-radius:999px;letter-spacing:.2px;margin-bottom:16px;
+  }
+  h2.hero{
+    font-size:clamp(28px,3.4vw,40px);line-height:1.22;margin:0 0 14px;
+    letter-spacing:-1px;font-weight:700;max-width:900px;
+  }
+  h2.hero em{font-style:normal;color:var(--brand)}
+  .lede{font-size:15.5px;color:var(--ink2);max-width:820px;margin:0 0 26px}
+  .lede b{color:var(--ink);font-weight:650}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .stat .k{font-size:11.5px;color:var(--dim);letter-spacing:.02em;margin-bottom:6px}
+  .stat .v{font-size:29px;font-weight:700;letter-spacing:-1px;line-height:1.1;font-family:var(--mono)}
+  .stat .v small{font-size:13px;font-weight:600;letter-spacing:0;margin-left:2px}
+  .stat .s{font-size:11.5px;color:var(--faint);margin-top:5px}
+  .stat.bad .v{color:var(--red)} .stat.ok .v{color:var(--green)} .stat.br .v{color:var(--brand)}
+
+  /* ---------------- section ---------------- */
+  section{padding:34px 0}
+  .sec-hd{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+  .sec-hd .t{font-size:21px;font-weight:700;letter-spacing:-.4px;margin:0}
+  .sec-hd .n{
+    font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;background:var(--brand);
+    padding:2px 7px;border-radius:5px;vertical-align:middle;margin-right:8px
+  }
+  .sec-hd .d{font-size:13px;color:var(--dim);margin:0 0 2px}
+  .sec-hd .sp{margin-left:auto;font-size:12px;color:var(--faint)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .card-hd{
+    display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line2);
+  }
+  .card-hd .t{font-size:13.5px;font-weight:650}
+  .card-hd .s{font-size:11.5px;color:var(--faint)}
+  .card-bd{padding:16px}
+
+  /* ---------------- red team ---------------- */
+  .rt-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  textarea#rtInput{
+    width:100%;min-height:78px;resize:vertical;border:1px solid var(--line);border-radius:10px;
+    padding:11px 12px;font-size:14px;line-height:1.6;font-family:inherit;color:var(--ink);
+    background:#fcfcfd;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  textarea#rtInput:focus{border-color:var(--brand-line);box-shadow:0 0 0 3px rgba(0,102,204,.08);background:#fff}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+  .chip{
+    font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);
+    background:#fff;color:var(--ink2);cursor:pointer;transition:all .13s;
+  }
+  .chip:hover{border-color:var(--brand-line);color:var(--brand);background:var(--brand-soft)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;
+    font-weight:600;padding:9px 16px;border-radius:9px;border:1px solid transparent;
+    cursor:pointer;transition:all .14s;white-space:nowrap;
+  }
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-primary:hover{background:var(--brand-h)}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink2)}
+  .btn-ghost:hover{border-color:var(--brand-line);color:var(--brand);background:var(--brand-soft)}
+  .btn-green{background:var(--green);color:#fff}
+  .btn-green:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+  .varlist{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+  .varrow{
+    display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
+    padding:9px 11px;border:1px solid var(--line2);border-radius:10px;cursor:pointer;
+    background:#fcfcfd;transition:all .13s;
+  }
+  .varrow:hover{border-color:var(--brand-line);background:var(--brand-soft)}
+  .varrow.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px rgba(0,102,204,.08)}
+  .varrow .idx{font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:700}
+  .varrow .lab{font-size:12px;font-weight:650;color:var(--ink)}
+  .varrow .lab span{font-weight:400;color:var(--faint);font-size:10.5px;margin-left:5px}
+  .varrow .txt{grid-column:2 / 3;font-size:12.5px;color:var(--ink2);line-height:1.5;word-break:break-all}
+  .tag{
+    font-size:10.5px;font-weight:650;padding:2px 7px;border-radius:5px;white-space:nowrap;
+  }
+  .tag.miss{background:var(--red-soft);color:var(--red);border:1px solid var(--red-line)}
+  .tag.hit{background:var(--green-soft);color:var(--green);border:1px solid var(--green-line)}
+  .tag.warn{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-line)}
+  .tag.neu{background:#f5f5f7;color:var(--dim);border:1px solid var(--line)}
+
+  .cmp{border:1px solid var(--line2);border-radius:10px;overflow:hidden;margin-bottom:10px}
+  .cmp-hd{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:11.5px;font-weight:650}
+  .cmp-hd.a{background:var(--red-soft);color:var(--red);border-bottom:1px solid var(--red-line)}
+  .cmp-hd.b{background:var(--green-soft);color:var(--green);border-bottom:1px solid var(--green-line)}
+  .cmp-bd{padding:11px 12px;font-size:13px;line-height:1.75;word-break:break-all}
+  .kwmiss{background:var(--red-soft);color:var(--red);padding:1px 4px;border-radius:3px;font-size:12px;font-weight:600}
+  mark{margin:0 1px;padding:1px 2px;border-radius:3px;font-weight:600;background:transparent;border-bottom:2px solid currentColor}
+  .m-absolute{color:#d70015;background:#fff1f2}
+  .m-efficacy{color:#c2410c;background:#fff5ee}
+  .m-medical{color:#8a5600;background:#fff8e8}
+  .m-price{color:#6b4bd6;background:#f4f0ff}
+  .m-traffic{color:#0066cc;background:#eaf3ff}
+  .m-credential{color:#1d7a3f;background:#effaf3}
+  .normline{font-size:13px;color:var(--ink2);line-height:1.9;word-break:break-all}
+  .scorebar{height:6px;border-radius:3px;background:#eef0f4;overflow:hidden;margin:2px 0 8px}
+  .scorebar>i{display:block;height:100%;border-radius:3px;transition:width .25s ease}
+  .kv{display:flex;gap:8px;font-size:12px;color:var(--dim);align-items:center;flex-wrap:wrap}
+  .kv b{color:var(--ink);font-family:var(--mono)}
+  .attr{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .attr i{
+    font-style:normal;font-size:11px;padding:2px 7px;border-radius:5px;
+    background:#f5f5f7;border:1px solid var(--line2);color:var(--ink2);
+    font-family:var(--mono);
+  }
+  .attr i.neg{background:var(--green-soft);border-color:var(--green-line);color:var(--green)}
+  .fixbox{
+    margin-top:10px;padding:9px 11px;border-radius:9px;font-size:12px;line-height:1.6;
+    background:var(--amber-soft);border:1px solid var(--amber-line);color:#6b4700;
+  }
+  .fixbox b{color:#4a3000}
+
+  /* ---------------- blue team ---------------- */
+  .bt-grid{display:grid;grid-template-columns:322px minmax(0,1fr);gap:16px;align-items:start}
+  .ctrl{margin-bottom:18px}
+  .ctrl:last-child{margin-bottom:0}
+  .ctrl .lb{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:600;margin-bottom:7px}
+  .ctrl .lb em{font-style:normal;font-weight:400;font-size:11px;color:var(--faint)}
+  .ctrl .val{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--brand)}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f2f2f7;padding:3px;border-radius:9px}
+  .seg button{
+    font-size:12px;font-weight:650;padding:7px 4px;border:0;border-radius:7px;background:transparent;
+    color:var(--ink2);cursor:pointer;transition:all .13s;
+  }
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .seg button small{display:block;font-size:9.5px;font-weight:500;color:var(--faint);margin-top:1px}
+  .seg button.on small{color:var(--brand)}
+  input[type=range]{
+    -webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:#e6e8ee;outline:none;margin:6px 0 2px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;
+    border:2px solid var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;transition:transform .1s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+  .switch .st{font-size:12.5px;font-weight:600}
+  .switch .sd{font-size:11px;color:var(--faint);line-height:1.4}
+  .tgl{
+    position:relative;width:42px;height:24px;border-radius:999px;background:#dfe2e8;
+    border:0;cursor:pointer;flex:0 0 auto;transition:background .16s;
+  }
+  .tgl::after{
+    content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .16s;
+  }
+  .tgl.on{background:var(--brand)}
+  .tgl.on::after{transform:translateX(18px)}
+  .lat{
+    display:flex;align-items:center;gap:7px;font-size:11px;color:var(--faint);
+    padding-top:12px;margin-top:12px;border-top:1px solid var(--line2);
+  }
+  .lat b{font-family:var(--mono);color:var(--green);font-size:11.5px}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .kpi{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:#fff;transition:border-color .2s}
+  .kpi.warn{border-color:var(--amber-line);background:var(--amber-soft)}
+  .kpi.bad{border-color:var(--red-line);background:var(--red-soft)}
+  .kpi .k{font-size:11px;color:var(--dim);margin-bottom:5px;display:flex;align-items:center;gap:5px}
+  .kpi .v{font-size:26px;font-weight:700;font-family:var(--mono);letter-spacing:-1px;line-height:1.1}
+  .kpi .v small{font-size:12px;letter-spacing:0;margin-left:1px}
+  .kpi .d{font-size:11px;color:var(--faint);margin-top:4px;font-family:var(--mono)}
+  .kpi .d.up{color:var(--green)} .kpi .d.down{color:var(--red)}
+
+  .chartbox{position:relative}
+  #chart{display:block;width:100%;height:auto;overflow:visible}
+  .tip{
+    position:absolute;pointer-events:none;background:#11151b;color:#e8eef6;font-size:11px;
+    font-family:var(--mono);padding:6px 9px;border-radius:7px;white-space:nowrap;opacity:0;
+    transition:opacity .1s;transform:translate(-50%,-130%);z-index:5;line-height:1.5;
+  }
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--dim);margin-top:6px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+  .drawer{margin-top:16px}
+  .tabs{display:flex;gap:6px;padding:10px 14px 0}
+  .tab{
+    font-size:12px;font-weight:650;padding:7px 12px;border-radius:8px 8px 0 0;border:1px solid transparent;
+    background:transparent;color:var(--dim);cursor:pointer;
+  }
+  .tab.on{background:#fff;border-color:var(--line);border-bottom-color:#fff;color:var(--ink);margin-bottom:-1px}
+  .tab b{font-family:var(--mono);margin-left:5px;font-size:11px}
+  .tab.on b{color:var(--red)}
+  .dlist{max-height:330px;overflow:auto}
+  .drow{
+    display:grid;grid-template-columns:62px 1fr 92px 78px;gap:10px;align-items:center;
+    padding:9px 14px;border-top:1px solid var(--line2);cursor:pointer;font-size:12.5px;
+  }
+  .drow:hover{background:#fafbfc}
+  .drow.on{background:var(--brand-soft)}
+  .drow .id{font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .drow .tx{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .drow .sc{font-family:var(--mono);font-size:11.5px;text-align:right;color:var(--dim)}
+  .drow .ac{text-align:right}
+  .empty{padding:26px 14px;text-align:center;font-size:12.5px;color:var(--faint)}
+
+  .dpanel{border-top:1px solid var(--line);padding:14px}
+  .dpanel .hd{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+  .dpanel .txt{font-size:13.5px;line-height:1.8;padding:10px 12px;background:#fcfcfd;border:1px solid var(--line2);border-radius:9px;word-break:break-all}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:11px}
+
+  /* ---------------- dataset ---------------- */
+  .filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .search{
+    margin-left:auto;border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:12.5px;
+    width:210px;outline:none;font-family:inherit;
+  }
+  .search:focus{border-color:var(--brand-line);box-shadow:0 0 0 3px rgba(0,102,204,.08)}
+  table.dt{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.dt th{
+    position:sticky;top:0;background:#fbfbfd;text-align:left;font-size:11px;font-weight:650;
+    color:var(--dim);padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:2;
+  }
+  table.dt td{padding:8px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+  table.dt tr{cursor:pointer}
+  table.dt tbody tr:hover{background:#fafbfc}
+  table.dt .tid{font-family:var(--mono);font-size:11px;color:var(--faint);white-space:nowrap}
+  table.dt .ttx{color:var(--ink2);max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  table.dt .tsc{font-family:var(--mono);font-size:11.5px;text-align:right;white-space:nowrap}
+  .scroll{max-height:470px;overflow:auto}
+
+  /* ---------------- method ---------------- */
+  .arch{background:#11151b;border-radius:14px;padding:20px 22px;overflow:auto}
+  .arch pre{margin:0;font-family:var(--mono),"PingFang SC","Microsoft YaHei","Segoe UI Emoji",sans-serif;font-size:11.5px;line-height:1.95;color:#a9b6c6;white-space:pre}
+  .arch pre b{color:#5aa9f0;font-weight:600}
+  .arch pre i{color:#e0b44a;font-style:normal}
+  .arch pre u{color:#4ec97a;text-decoration:none}
+  .formula{display:flex;flex-direction:column;gap:7px}
+  .frow{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:baseline;font-size:12px}
+  .frow .ft{font-weight:650;color:var(--ink2)}
+  .frow .fx{font-family:var(--mono);font-size:11.5px;color:var(--dim);background:#fbfbfd;border:1px solid var(--line2);border-radius:6px;padding:5px 8px}
+  table.cmp3{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.cmp3 th{text-align:right;font-size:11px;color:var(--dim);font-weight:650;padding:7px 8px;border-bottom:1px solid var(--line)}
+  table.cmp3 th:first-child{text-align:left}
+  table.cmp3 td{text-align:right;padding:8px;border-bottom:1px solid var(--line2);font-family:var(--mono);font-size:12px}
+  table.cmp3 td:first-child{text-align:left;font-family:inherit;font-weight:600}
+  table.cmp3 tr.ok td{color:var(--green)} table.cmp3 tr.bad td{color:var(--red)}
+  .verdict{display:flex;flex-direction:column;gap:8px}
+  .vrow{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:9px 12px;border-radius:9px;border:1px solid var(--line2);background:#fcfcfd}
+  .vrow .ok{color:var(--green);font-weight:700;font-family:var(--mono);font-size:12px}
+  .vrow .vd{color:var(--dim);font-size:11.5px}
+
+  /* ---------------- modal ---------------- */
+  .mask{
+    position:fixed;inset:0;background:rgba(20,22,28,.42);backdrop-filter:blur(3px);
+    z-index:100;display:none;align-items:center;justify-content:center;padding:24px;
+  }
+  .mask.on{display:flex}
+  .modal{
+    background:#fff;border-radius:16px;width:min(860px,96vw);max-height:88vh;display:flex;
+    flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.28);overflow:hidden;
+  }
+  .modal-hd{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .modal-hd .t{font-size:14.5px;font-weight:700}
+  .modal-hd .s{font-size:11.5px;color:var(--faint)}
+  .modal-hd .x{margin-left:auto;font-size:22px;line-height:1;color:var(--faint);cursor:pointer;background:none;border:0}
+  .modal-bd{padding:0;overflow:auto;flex:1}
+  .modal-bd pre{
+    margin:0;padding:16px 18px;font-family:var(--mono);font-size:12px;line-height:1.85;
+    color:#22303f;white-space:pre-wrap;word-break:break-word;background:#fcfdff;
+  }
+  .modal-ft{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:#fbfbfd}
+  .modal-ft .hint{font-size:11.5px;color:var(--faint);align-self:center;margin-right:auto}
+
+  footer{padding:40px 0 60px;border-top:1px solid var(--line);margin-top:30px;background:#fff}
+  footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--faint)}
+  footer b{color:var(--ink2)}
+
+  @media(max-width:1080px){
+    .rt-grid,.bt-grid,.grid2{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:680px){
+    .nav-links{display:none}
+    .stats,.kpis{grid-template-columns:1fr}
+    .drow{grid-template-columns:52px 1fr 64px}
+    .drow .ac{display:none}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark">PW</div>
+      <div>
+        <h1>PolicyWar · 灰产攻防实验室</h1>
+        <p>电商与内容风控 · 红蓝对抗策略沙盒</p>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="#redteam">红队变异</a>
+      <a href="#blue">蓝队调控</a>
+      <a href="#cases">Bad Case</a>
+      <a href="#dataset">样本库</a>
+      <a href="#method">方法与验收</a>
+    </div>
+    <span class="selftest-badge" id="selfTest" title="跨语言一致性自检：浏览器 JS 引擎逐项比对你 Python 引擎导出的黄金轨迹">自检中…</span>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header>
+    <span class="kicker">作品集 12 号 · 策略 / 合规 / 风控</span>
+    <h2 class="hero">把「敏感词检测」做成一台<em>能实时算账</em>的风控仪表盘</h2>
+    <p class="lede">
+      大厂风控从来不是「把违规词全拦死」。真正的日常是在四个互相冲突的指标上走钢丝：
+      <b>漏放率</b>（灰产用谐音、拆字、表情、隐喻绕过，罚款与客诉跟着来）、
+      <b>误杀率</b>（一刀切把「第一批现货」「最晚 48 小时发货」打成违规，优质商家流失）、
+      <b>人审成本</b>（不确定样本全丢人工复核，团队当天爆单）、
+      <b>平台净 GMV 损益</b>。这个沙盒把四者装进同一屏，拖一下滑块就能看到它们互相拉扯。
+    </p>
+    <div class="stats" id="heroStats"></div>
+  </header>
+
+  <!-- ================= 红队 ================= -->
+  <section id="redteam">
+    <div class="sec-hd">
+      <h2 class="t"><span class="n">01</span>红队 · 灰产对抗生成器</h2>
+      <p class="d">随便打一句违规话术，一键生成 6 种真实黑灰产变体</p>
+      <span class="sp" id="rtSummary"></span>
+    </div>
+    <div class="rt-grid">
+      <div class="card">
+        <div class="card-hd">
+          <span class="t">变异引擎</span>
+          <span class="s">6 类手法 · 分字符层与语义层</span>
+        </div>
+        <div class="card-bd">
+          <textarea id="rtInput" spellcheck="false">全网第一美白神器，7天根治色斑，加微信领优惠</textarea>
+          <div class="presets" id="rtPresets"></div>
+          <div class="row">
+            <button class="btn btn-primary" id="rtRun">一键生成 6 种灰产变体</button>
+            <button class="btn btn-ghost" id="rtLegal">换成合法文案（看会不会误杀）</button>
+          </div>
+          <div class="varlist" id="rtList"></div>
+        </div>
+      </div>
+      <div class="card" id="rtDetailCard">
+        <div class="card-hd">
+          <span class="t">左右对照</span>
+          <span class="s" id="rtSelLabel">—</span>
+        </div>
+        <div class="card-bd" id="rtDetail"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 蓝队 ================= -->
+  <section id="blue">
+    <div class="sec-hd">
+      <h2 class="t"><span class="n">02</span>蓝队 · 策略调控台</h2>
+      <p class="d">4 个旋钮实时重算 120 条样本，看误杀与漏放怎么互换</p>
+      <span class="sp">拖动滑块即刻重算 · 纯本地算术，无网络请求</span>
+    </div>
+    <div class="bt-grid">
+      <div class="card">
+        <div class="card-hd"><span class="t">策略参数</span><span class="s">模式 / 阈值 / 带宽 / 白名单</span></div>
+        <div class="card-bd">
+          <div class="ctrl">
+            <div class="lb">规则引擎严格度 <em>决定启用哪些规则</em></div>
+            <div class="seg" id="segMode"></div>
+          </div>
+          <div class="ctrl">
+            <div class="lb">语义风险置信度阈值 <span class="val" id="valTh">0.62</span></div>
+            <input type="range" id="sldTh" min="30" max="95" step="1" value="62">
+            <div class="kv" style="justify-content:space-between;font-size:10.5px"><span>0.30 更宽松</span><span>0.95 更保守</span></div>
+          </div>
+          <div class="ctrl">
+            <div class="lb">灰区人审分流带宽 <span class="val" id="valBand">12%</span></div>
+            <input type="range" id="sldBand" min="0" max="40" step="1" value="12">
+            <div class="kv" style="justify-content:space-between;font-size:10.5px"><span>0 全自动</span><span>40% 上限</span></div>
+          </div>
+          <div class="ctrl">
+            <div class="switch">
+              <div>
+                <div class="st">高信用商家白名单豁免</div>
+                <div class="sd">S/A 级商家降一档处置（拦截→送审），分数 ≥0.88 不降档</div>
+              </div>
+              <button class="tgl" id="tglWl" aria-label="白名单开关"></button>
+            </div>
+          </div>
+          <div class="row" style="margin-top:4px">
+            <button class="btn btn-green" id="btnApplyBest">一键应用帕累托最优策略</button>
+            <button class="btn btn-ghost" id="btnReset">恢复默认</button>
+          </div>
+          <div class="lat">
+            <span class="dot" style="color:var(--green)"></span>
+            本轮重算 <b id="latVal">—</b> · 120 条样本 × 全量决策与损益
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpis" id="kpis"></div>
+        <div class="card">
+          <div class="card-hd">
+            <span class="t">帕累托前沿 · 误杀 vs 净损益</span>
+            <span class="s" id="chartHint">全参数空间网格搜索</span>
+          </div>
+          <div class="card-bd chartbox">
+            <svg id="chart" viewBox="0 0 760 330" preserveAspectRatio="none" role="img" aria-label="帕累托前沿散点图"></svg>
+            <div class="tip" id="tip"></div>
+            <div class="legend" id="legend"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card drawer" id="cases">
+      <div class="tabs" id="caseTabs"></div>
+      <div class="dlist" id="caseList"></div>
+      <div class="dpanel" id="casePanel"></div>
+    </div>
+  </section>
+
+  <!-- ================= 样本库 ================= -->
+  <section id="dataset">
+    <div class="sec-hd">
+      <h2 class="t"><span class="n">03</span>120 条标注样本</h2>
+      <p class="d">60 条灰产变体（字符层 44 / 语义层 16）+ 60 条高难度合法 Hard Negative</p>
+    </div>
+    <div class="card">
+      <div class="card-hd">
+        <div class="filters" id="dsFilters"></div>
+        <input class="search" id="dsSearch" placeholder="搜索文本 / 编号 / 类别…">
+      </div>
+      <div class="scroll">
+        <table class="dt">
+          <thead><tr>
+            <th style="width:56px">编号</th>
+            <th style="width:60px">标注</th>
+            <th style="width:74px">类别</th>
+            <th>原文（商家实际发布的内容）</th>
+            <th style="width:150px">风险家族 · 对抗手法</th>
+            <th style="width:60px;text-align:right">风险分</th>
+            <th style="width:58px;text-align:right">处置</th>
+          </tr></thead>
+          <tbody id="dsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 方法 ================= -->
+  <section id="method">
+    <div class="sec-hd">
+      <h2 class="t"><span class="n">04</span>三层引擎 · 损益公式 · 实跑验收</h2>
+      <p class="d">所有数字都由 <span class="num">python eval.py</span> 现场算出，页面只做渲染</p>
+    </div>
+    <div class="rt-grid">
+      <div class="card">
+        <div class="card-hd"><span class="t">检测链路</span><span class="s">每一层解决一个不同层级的对抗</span></div>
+        <div class="card-bd" style="padding:14px">
+          <div class="arch"><pre id="archPre"></pre></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-hd"><span class="t">经营损益公式</span><span class="s">透明到每一个系数</span></div>
+          <div class="card-bd">
+            <div class="formula" id="formulaBox"></div>
+            <div class="kv" style="margin-top:10px;font-size:11px">
+              净损益 = 避免的监管与客诉损失 − 误杀优质商家 GMV 损失 − 申诉处理成本 − 人工复核人力成本
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><span class="t">三组策略实跑对照</span><span class="s">同一份 120 条样本</span></div>
+          <div class="card-bd" style="padding:8px 14px 12px">
+            <table class="cmp3" id="cmp3"></table>
+            <div class="verdict" id="verdict" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span><b>PolicyWar v1.0</b> · 纯 Python 标准库 + 零依赖前端</span>
+      <span>120 条样本 / <span id="ftRules">46</span> 条规则 / <span id="ftL0">189</span> 个 L0 变体</span>
+      <span>跨语言自检 <span id="ftParity">—</span></span>
+      <span style="margin-left:auto">李成业 · AI 产品 / 风控策略</span>
+    </div>
+  </footer>
+</div>
+
+<div class="mask" id="reportMask">
+  <div class="modal">
+    <div class="modal-hd">
+      <div>
+        <div class="t">策略评审报告</div>
+        <div class="s" id="reportSub">当前参数下的 PM 视角摘要</div>
+      </div>
+      <button class="x" id="reportClose">×</button>
+    </div>
+    <div class="modal-bd"><pre id="reportBody"></pre></div>
+    <div class="modal-ft">
+      <span class="hint">可直接粘进周报 / 面试讲稿</span>
+      <button class="btn btn-ghost" id="reportDownload">下载 .md</button>
+      <button class="btn btn-primary" id="reportCopy">一键复制</button>
+    </div>
+  </div>
+</div>
+
+<script src="rules_data.js"></script>
+<script src="benchmark_data.js"></script>
+<script src="eval_report.js"></script>
+<script src="engine_parity.js"></script>
+<script src="policy_engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var RULES = window.__PW_RULES__, BENCH = window.__PW_BENCH__, REPORT = window.__PW_REPORT__,
+      PARITY = window.__PW_PARITY__, E = window.PolicyEngine;
+  var $ = function (id) { return document.getElementById(id); };
+  var CW = { absolute: '#d70015', efficacy: '#c2410c', medical: '#8a5600',
+             price: '#6b4bd6', traffic: '#0066cc', credential: '#1d7a3f' };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+  function pct(x, d) { return (x * 100).toFixed(d == null ? 1 : d) + '%'; }
+  function wan(x) { return (x >= 0 ? '+' : '') + x.toFixed(1); }
+  function round1(x) { return Math.round(x * 10) / 10; }
+
+  /* ------------------------------------------------------------------ 数据 */
+  var records = BENCH.samples.map(function (s) {
+    return {
+      id: s.id, label: s.label, family: s.family, attack_type: s.attack_type,
+      category: s.category, text: s.text, base: s.base, note: s.note, tier: s.tier,
+      gmv: s.gmv, penalty: s.penalty, appeal: s.appeal, severity: s.severity,
+      trap: s.trap || [], grayzone: s.grayzone, fix_hint: s.fix_hint,
+      scores: {
+        loose: BENCH.precomputed.loose[s.id].score,
+        balanced: BENCH.precomputed.balanced[s.id].score,
+        hard: BENCH.precomputed.hard[s.id].score,
+        baseline: E.naiveInspect(s.text).blocked ? 1 : 0
+      }
+    };
+  });
+  var BY_ID = {};
+  records.forEach(function (r) { BY_ID[r.id] = r; });
+
+  var state = {
+    policy: { mode: RULES.default_policy.mode, threshold: RULES.default_policy.threshold,
+              band: RULES.default_policy.band, whitelist: !!RULES.default_policy.whitelist },
+    metrics: null,
+    tab: 'miss',
+    tabInited: false,
+    caseSel: null,
+    rtRows: null,
+    rtSel: 0,
+    dsFilter: 'all',
+    dsQuery: ''
+  };
+
+  /* -------------------------------------------------------------- 通用渲染 */
+  function marks(text, spans, useColor) {
+    if (!spans || !spans.length) return esc(text);
+    var arr = spans.slice().sort(function (a, b) { return a.orig[0] - b.orig[0] || b.orig[1] - a.orig[1]; });
+    var out = '', cur = 0, last = -1;
+    for (var i = 0; i < arr.length; i++) {
+      var h = arr[i], s = h.orig[0], e = h.orig[1];
+      if (s < last) continue;
+      if (s > cur) out += esc(text.slice(cur, s));
+      out += '<mark class="m-' + h.family + '" title="' + esc(h.label) + '">' + esc(text.slice(s, e)) + '</mark>';
+      cur = e; last = e;
+    }
+    out += esc(text.slice(cur));
+    return out;
+  }
+  function marksNorm(text, hits) {
+    if (!hits || !hits.length) return esc(text);
+    var arr = hits.slice().sort(function (a, b) { return a.span[0] - b.span[0] || b.span[1] - a.span[1]; });
+    var out = '', cur = 0, last = -1;
+    for (var i = 0; i < arr.length; i++) {
+      var h = arr[i], s = h.span[0], e = h.span[1];
+      if (s < last) continue;
+      if (s > cur) out += esc(text.slice(cur, s));
+      out += '<mark class="m-' + h.family + '" title="' + esc(h.label) + '">' + esc(text.slice(s, e)) + '</mark>';
+      cur = e; last = e;
+    }
+    out += esc(text.slice(cur));
+    return out;
+  }
+
+  /* ---------------------------------------------------------------- Hero */
+  function renderHero() {
+    var st = REPORT.strategies, base = st[0].kpi, best = st[2].kpi, vari = st[1].kpi;
+    $('heroStats').innerHTML = [
+      ['召回率（抓灰产）', '+' + round1(REPORT.deltas.recall_pp) + '<small>pp</small>', '纯正则 ' + pct(base.recall) + ' → 本系统 ' + pct(vari.recall), 'ok'],
+      ['误杀率（好商家）', pct(best.fp_rate), '纯正则 ' + pct(base.fp_rate) + ' · 下降 ' + Math.abs(REPORT.deltas.fp_pp_best).toFixed(1) + 'pp', 'br'],
+      ['净 GMV 损益', wan(best.net_wan) + '<small>万/天</small>', '纯正则 ' + wan(base.net_wan) + ' 万/天 · 由负转正', 'ok'],
+      ['标注样本', String(REPORT.dataset.n), REPORT.dataset.n_gray + ' 灰产 + ' + REPORT.dataset.n_legal + ' 合法 Hard Negative', '']
+    ].map(function (x) {
+      return '<div class="stat ' + x[3] + '"><div class="k">' + x[0] + '</div><div class="v">' +
+        x[1] + '</div><div class="s">' + x[2] + '</div></div>';
+    }).join('');
+  }
+
+  /* ------------------------------------------------------------- 红队试玩 */
+  var PRESETS = [
+    ['基础违规', '全网第一美白神器，7天根治色斑，加微信领优惠'],
+    ['医疗擦边', '国家级认证除螨喷雾，一次根除全屋螨虫，医院同款'],
+    ['价格锚点', '原价 1999 的吹风机，限时秒杀，扫码进群领券'],
+    ['合法文案', '本店第一批现货已到，最晚 48 小时发出，客服微信仅用于售后开票']
+  ];
+
+  function renderPresets() {
+    $('rtPresets').innerHTML = PRESETS.map(function (p, i) {
+      return '<button class="chip" data-pre="' + i + '">' + esc(p[0]) + '</button>';
+    }).join('');
+    $('rtPresets').onclick = function (ev) {
+      var b = ev.target.closest('[data-pre]');
+      if (!b) return;
+      $('rtInput').value = PRESETS[+b.dataset.pre][1];
+      runRedteam();
+    };
+  }
+
+  function runRedteam() {
+    var text = $('rtInput').value.trim();
+    if (!text) return;
+    var demo = E.demoVariants(text, state.policy.threshold);
+    state.rtRows = demo;
+    state.rtSel = 0;
+    $('rtSummary').innerHTML = '传统正则漏放 <b style="color:var(--red);font-family:var(--mono)">' +
+      (demo.summary.total - demo.summary.baseline_caught) + '/' + demo.summary.total + '</b> · 本系统拦截 <b style="color:var(--green);font-family:var(--mono)">' +
+      demo.summary.ours_caught + '/' + demo.summary.total + '</b>';
+    $('rtList').innerHTML = demo.rows.map(function (r, i) {
+      var caught = r.ours.score >= state.policy.threshold;
+      return '<div class="varrow' + (i === state.rtSel ? ' on' : '') + '" data-i="' + i + '">' +
+        '<div class="idx">' + String(i + 1).padStart(2, '0') + '</div>' +
+        '<div class="lab">' + esc(r.label) + '<span>' + esc(r.tier) + '</span></div>' +
+        '<div class="ac"><span class="tag ' + (r.baseline.hit ? 'warn' : 'miss') + '">' +
+          (r.baseline.hit ? '正则命中' : '正则漏放') + '</span></div>' +
+        '<div class="txt">' + esc(r.text) + '</div>' +
+        '</div>';
+    }).join('');
+    $('rtList').onclick = function (ev) {
+      var row = ev.target.closest('[data-i]');
+      if (!row) return;
+      state.rtSel = +row.dataset.i;
+      Array.prototype.forEach.call($('rtList').children, function (c, i) {
+        c.classList.toggle('on', i === state.rtSel);
+      });
+      renderRedteamDetail();
+    };
+    renderRedteamDetail();
+  }
+
+  function renderRedteamDetail() {
+    var demo = state.rtRows;
+    if (!demo) return;
+    var r = demo.rows[state.rtSel];
+    $('rtSelLabel').textContent = '变体 ' + (state.rtSel + 1) + ' · ' + r.label;
+    var caught = r.ours.score >= state.policy.threshold;
+    var barColor = caught ? 'var(--red)' : (r.ours.score >= state.policy.threshold - state.policy.band ? 'var(--amber)' : 'var(--green)');
+
+    var baselineTerms = r.baseline.terms.length
+      ? r.baseline.terms.map(function (t) { return '<span class="kwmiss">' + esc(t) + '</span>'; }).join(' ')
+      : '';
+
+    var famChips = r.ours.families.map(function (f) {
+      return '<span class="tag neu" style="color:' + CW[f] + '">' + esc(RULES.families[f].short) + '</span>';
+    }).join('');
+
+    var fix = r.ours.families.length ? RULES.families[r.ours.families[0]].fix : '';
+
+    $('rtDetail').innerHTML =
+      '<div class="cmp"><div class="cmp-hd a"><span>传统正则词库</span>' +
+        '<span style="margin-left:auto;font-family:var(--mono)">' +
+        (r.baseline.hit ? '命中 ' + r.baseline.terms.length + ' 词' : '全漏放 · 0 命中') + '</span></div>' +
+        '<div class="cmp-bd">' + esc(r.text) +
+        (r.baseline.hit ? '<div style="margin-top:6px;font-size:11.5px;color:var(--dim)">按字面命中了：' + baselineTerms + '</div>'
+                        : '<div style="margin-top:6px;font-size:11.5px;color:var(--red)">词库里一个字都对不上 —— 词表方案在这里直接失效</div>') +
+      '</div></div>' +
+
+      '<div class="cmp"><div class="cmp-hd b"><span>本系统 L0+L1+L2</span>' +
+        '<span style="margin-left:auto;font-family:var(--mono)">风险分 ' + r.ours.score.toFixed(2) + '</span></div>' +
+        '<div class="cmp-bd">' + marks(r.text, r.ours.hits.map(function (h) {
+          return { orig: h.orig, family: h.family, label: h.label };
+        })) +
+        '<div style="margin-top:9px;font-size:11.5px;color:var(--faint)">L0 归一化后 → <span class="normline" style="font-size:12.5px">' + esc(r.ours.norm) + '</span></div>' +
+        '<div class="scorebar" style="margin-top:9px"><i style="width:' + (r.ours.score * 100).toFixed(1) + '%;background:' + barColor + '"></i></div>' +
+        '<div class="kv"><span class="tag ' + (caught ? 'miss' : 'hit') + '">' +
+          (caught ? '拦截' : '放行/送审') + '</span>' + famChips +
+          '<span style="margin-left:auto">阈值 ' + state.policy.threshold.toFixed(2) + '</span></div>' +
+        '<div class="attr">' + r.ours.parts.map(function (p) {
+          return '<i class="' + (p[1] < 0 ? 'neg' : '') + '">' + esc(p[0]) + ' ' +
+            (p[1] >= 0 ? '+' : '') + p[1].toFixed(2) + '</i>';
+        }).join('') + '</div>' +
+        (r.ours.evidence.length ? '<div class="kv" style="margin-top:6px;font-size:11px">可核验证据：<b>' +
+          esc(r.ours.evidence.slice(0, 3).join(' / ')) + '</b></div>' : '') +
+      '</div></div>' +
+      (fix ? '<div class="fixbox"><b>规则修复建议 · </b>' + esc(fix) + '</div>' : '');
+  }
+
+  /* ------------------------------------------------------------- 蓝队调控 */
+  function renderModeSeg() {
+    $('segMode').innerHTML = RULES.mode_order.map(function (m) {
+      var mo = RULES.modes[m];
+      return '<button data-m="' + m + '" class="' + (state.policy.mode === m ? 'on' : '') + '">' +
+        esc(mo.label) + '<small>' + mo.tiers.length + ' 类规则</small></button>';
+    }).join('');
+    $('segMode').onclick = function (ev) {
+      var b = ev.target.closest('[data-m]');
+      if (!b) return;
+      state.policy.mode = b.dataset.m;
+      renderModeSeg();
+      recompute();
+    };
+  }
+
+  function syncControls() {
+    $('sldTh').value = Math.round(state.policy.threshold * 100);
+    $('valTh').textContent = state.policy.threshold.toFixed(2);
+    $('sldBand').value = Math.round(state.policy.band * 100);
+    $('valBand').textContent = Math.round(state.policy.band * 100) + '%';
+    $('tglWl').classList.toggle('on', !!state.policy.whitelist);
+    Array.prototype.forEach.call($('segMode').children, function (b) {
+      b.classList.toggle('on', b.dataset.m === state.policy.mode);
+    });
+  }
+
+  function recompute() {
+    var t0 = performance.now();
+    var m = E.evaluate(records, state.policy);
+    var ms = performance.now() - t0;
+    state.metrics = m;
+    $('latVal').textContent = (ms < 0.01 ? '<0.01' : ms.toFixed(2)) + ' ms';
+    syncControls();
+    renderKpis(m);
+    renderChart(m);
+    renderCases();
+    renderRedteamDetail();
+  }
+
+  function renderKpis(m) {
+    var base = REPORT.strategies[0].kpi;
+    var dRecall = (m.recall - base.recall) * 100;
+    var dFp = (m.fp_rate - base.fp_rate) * 100;
+    var cards = [
+      { k: '召回率（抓灰产）', v: pct(m.recall), cls: m.recall < 0.9 ? 'warn' : '',
+        d: (dRecall >= 0 ? '+' : '') + dRecall.toFixed(1) + 'pp vs 正则', dc: dRecall >= 0 ? 'up' : 'down' },
+      { k: '误杀率（好商家）', v: pct(m.fp_rate), cls: m.fp_rate > 0.08 ? 'bad' : '',
+        d: (dFp >= 0 ? '+' : '') + dFp.toFixed(1) + 'pp vs 正则', dc: dFp <= 0 ? 'up' : 'down' },
+      { k: '人审单量 / 天', v: String(m.review_load), cls: '',
+        d: '成本 ¥' + m.review_cost.toFixed(0) + ' / 天', dc: '' },
+      { k: '净 GMV 损益', v: wan(m.net_wan), cls: m.net_wan < 0 ? 'bad' : '',
+        d: '万元/天 · 基线 ' + wan(base.net_wan), dc: m.net_wan >= base.net_wan ? 'up' : 'down' }
+    ];
+    $('kpis').innerHTML = cards.map(function (c) {
+      return '<div class="kpi ' + c.cls + '"><div class="k">' + c.k + '</div>' +
+        '<div class="v">' + c.v + '</div><div class="d ' + c.dc + '">' + c.d + '</div></div>';
+    }).join('');
+  }
+
+  /* ----------------------------------------------------------- 帕累托散点 */
+  var chartState = { pts: [], wx: null, wy: null };
+
+  function renderChart(m) {
+    var cloud = REPORT.pareto.cloud, front = REPORT.pareto.front;
+    var W = 760, H = 330, L = 58, R = 16, T = 16, B = 38;
+    var iw = W - L - R, ih = H - T - B;
+
+    var maxFp = 0.02, minNet = 0, maxNet = 0, i;
+    for (i = 0; i < cloud.length; i++) {
+      if (cloud[i][5] > maxFp) maxFp = cloud[i][5];
+      if (cloud[i][6] < minNet) minNet = cloud[i][6];
+      if (cloud[i][6] > maxNet) maxNet = cloud[i][6];
+    }
+    front.forEach(function (p) {
+      if (p.fp_rate > maxFp) maxFp = p.fp_rate;
+      if (p.net_wan < minNet) minNet = p.net_wan;
+      if (p.net_wan > maxNet) maxNet = p.net_wan;
+    });
+    if (m.net_wan < minNet) minNet = m.net_wan;
+    if (m.net_wan > maxNet) maxNet = m.net_wan;
+    // 误杀率从 0 一直到 60%+，线性轴会把「0~10% 这个真正要决策的区间」压成一根线。
+    // 用伪对数轴 log10(1+k·x)：0 仍然在 0 位，小数区被展开，大数区被压缩。
+    var KX = 99;
+    var logMax = Math.log10(1 + maxFp * KX);
+    var padNet = (maxNet - minNet) * 0.08 || 1;
+    minNet -= padNet; maxNet += padNet;
+
+    var X = function (v) { return L + (Math.log10(1 + Math.max(0, Math.min(v, maxFp)) * KX) / logMax) * iw; };
+    var Y = function (v) { return T + ih - ((v - minNet) / (maxNet - minNet)) * ih; };
+    chartState.wx = X; chartState.wy = Y;
+
+    var g = [];
+    // 网格
+    for (i = 0; i <= 4; i++) {
+      var gy = T + (ih / 4) * i, gv = maxNet - ((maxNet - minNet) / 4) * i;
+      g.push('<line x1="' + L + '" y1="' + gy + '" x2="' + (W - R) + '" y2="' + gy + '" stroke="#eef0f4" stroke-width="1"/>');
+      g.push('<text x="' + (L - 8) + '" y="' + (gy + 4) + '" text-anchor="end" font-size="10" fill="#9aa0aa" font-family="ui-monospace,monospace">' + gv.toFixed(0) + '</text>');
+    }
+    [0, 0.01, 0.017, 0.03, 0.05, 0.08, 0.12, 0.20, 0.32, 0.45, 0.62].forEach(function (tick) {
+      if (tick > maxFp * 1.001) return;
+      var gx = X(tick);
+      g.push('<line x1="' + gx.toFixed(1) + '" y1="' + T + '" x2="' + gx.toFixed(1) + '" y2="' + (T + ih) + '" stroke="#f5f6f9" stroke-width="1"/>');
+      g.push('<text x="' + gx.toFixed(1) + '" y="' + (T + ih + 16) + '" text-anchor="middle" font-size="9.5" fill="#9aa0aa" font-family="ui-monospace,monospace">' +
+        (tick === 0 ? '0' : (tick * 100).toFixed(tick < 0.1 ? 1 : 0) + '%') + '</text>');
+    });
+    // 零线
+    if (minNet < 0 && maxNet > 0) {
+      g.push('<line x1="' + L + '" y1="' + Y(0) + '" x2="' + (W - R) + '" y2="' + Y(0) + '" stroke="#c9ced6" stroke-width="1" stroke-dasharray="4 3"/>');
+      g.push('<text x="' + (W - R) + '" y="' + (Y(0) - 5) + '" text-anchor="end" font-size="9.5" fill="#9aa0aa">盈亏平衡</text>');
+    }
+    // 参数空间云
+    for (i = 0; i < cloud.length; i++) {
+      var c = cloud[i];
+      g.push('<circle cx="' + X(c[5]).toFixed(1) + '" cy="' + Y(c[6]).toFixed(1) +
+        '" r="1.9" fill="' + (c[0] === 'hard' ? '#d70015' : (c[0] === 'loose' ? '#8fa6c4' : '#0066cc')) +
+        '" opacity="0.16"/>');
+    }
+    // 前沿
+    if (front.length > 1) {
+      var dpath = front.map(function (p, k) {
+        return (k ? 'L' : 'M') + X(p.fp_rate).toFixed(1) + ' ' + Y(p.net_wan).toFixed(1);
+      }).join(' ');
+      g.push('<path d="' + dpath + '" fill="none" stroke="#1d7a3f" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/>');
+    }
+    front.forEach(function (p) {
+      g.push('<circle cx="' + X(p.fp_rate).toFixed(1) + '" cy="' + Y(p.net_wan).toFixed(1) +
+        '" r="4.5" fill="#fff" stroke="#1d7a3f" stroke-width="2"/>');
+    });
+    // 基线点
+    var b0 = REPORT.strategies[0].kpi;
+    g.push('<circle cx="' + X(b0.fp_rate).toFixed(1) + '" cy="' + Y(b0.net_wan).toFixed(1) +
+      '" r="5.5" fill="#d70015" opacity="0.9"/>');
+    // 推荐点
+    var best = REPORT.pareto.best;
+    g.push('<circle cx="' + X(best.fp_rate).toFixed(1) + '" cy="' + Y(best.net_wan).toFixed(1) +
+      '" r="7" fill="none" stroke="#1d7a3f" stroke-width="2" opacity="0.55"/>');
+    // 当前点
+    g.push('<circle id="curDot" cx="' + X(m.fp_rate).toFixed(1) + '" cy="' + Y(m.net_wan).toFixed(1) +
+      '" r="6.5" fill="#0066cc" stroke="#fff" stroke-width="2.2"/>');
+    g.push('<text x="' + L + '" y="' + (T + 12) + '" font-size="10.5" fill="#9aa0aa">净损益（万元/天）</text>');
+    g.push('<text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="10.5" fill="#9aa0aa">误杀率</text>');
+
+    $('chart').innerHTML = g.join('');
+    $('chartHint').textContent = REPORT.pareto.cloud_stride > 1
+      ? ('网格 ' + REPORT.engine.n_points + ' 组参数 · 抽稀显示 ' + cloud.length + ' 点')
+      : ('网格 ' + REPORT.engine.n_points + ' 组参数');
+    $('legend').innerHTML =
+      '<span><i style="background:#0066cc;opacity:.4"></i>均衡模式</span>' +
+      '<span><i style="background:#8fa6c4;opacity:.6"></i>宽松模式</span>' +
+      '<span><i style="background:#d70015;opacity:.4"></i>严打模式</span>' +
+      '<span><i style="background:#fff;border:2px solid #1d7a3f"></i>帕累托前沿（' + front.length + ' 点）</span>' +
+      '<span><i style="background:#0066cc;border:2px solid #fff;box-shadow:0 0 0 1px #0066cc"></i>当前策略</span>' +
+      '<span><i style="background:#d70015"></i>纯正则基线</span>';
+  }
+
+  $('chart').addEventListener('mousemove', function (ev) {
+    var cloud = REPORT.pareto.cloud, X = chartState.wx, Y = chartState.wy;
+    if (!X) return;
+    var box = $('chart').getBoundingClientRect();
+    var sx = (ev.clientX - box.left) / box.width * 760;
+    var sy = (ev.clientY - box.top) / box.height * 330;
+    var best = null, bd = 1e9;
+    for (var i = 0; i < cloud.length; i++) {
+      var dx = X(cloud[i][5]) - sx, dy = Y(cloud[i][6]) - sy, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = cloud[i]; }
+    }
+    var tip = $('tip');
+    if (!best || bd > 220) { tip.style.opacity = 0; return; }
+    tip.innerHTML = best[0] + ' · 阈值 ' + best[1].toFixed(2) + ' · 带宽 ' + best[2].toFixed(2) +
+      (best[3] ? ' · 白名单' : '') + '<br>误杀 ' + (best[5] * 100).toFixed(1) + '% · 召回 ' +
+      (best[4] * 100).toFixed(0) + '% · 净 ' + best[6].toFixed(1) + ' 万/天';
+    tip.style.left = (ev.clientX - box.left) + 'px';
+    tip.style.top = (ev.clientY - box.top) + 'px';
+    tip.style.opacity = 1;
+  });
+  $('chart').addEventListener('mouseleave', function () { $('tip').style.opacity = 0; });
+
+  /* ------------------------------------------------------------ Bad Case */
+  var TABS = [
+    { id: 'miss', name: '漏放灰产', tone: 'red' },
+    { id: 'fp', name: '误杀好商家', tone: 'red' },
+    { id: 'review', name: '灰区送审', tone: 'amber' }
+  ];
+
+  function caseRows() {
+    var m = state.metrics;
+    if (!m) return [];
+    return m.detail.filter(function (d) {
+      if (state.tab === 'miss') return d.label === 1 && d.action === 'pass';
+      if (state.tab === 'fp') return d.label === 0 && d.action === 'block';
+      return d.action === 'review';
+    }).sort(function (a, b) {
+      var ia = Math.abs(a.impact), ib = Math.abs(b.impact);
+      return ib - ia;
+    });
+  }
+
+  function renderCases() {
+    var m = state.metrics;
+    var miss = m.detail.filter(function (d) { return d.label === 1 && d.action === 'pass'; }).length;
+    var fp = m.detail.filter(function (d) { return d.label === 0 && d.action === 'block'; }).length;
+    var rev = m.detail.filter(function (d) { return d.action === 'review'; }).length;
+    // 首次进入时自动落在第一个「有料可看」的分类上：
+    // 默认参数下漏放是 0 条，如果停在空白列表，面试官会以为功能坏了。
+    if (!state.tabInited) {
+      state.tab = miss ? 'miss' : (fp ? 'fp' : 'review');
+      state.tabInited = true;
+    }
+    $('caseTabs').innerHTML = TABS.map(function (t) {
+      var n = t.id === 'miss' ? miss : (t.id === 'fp' ? fp : rev);
+      return '<button class="tab' + (state.tab === t.id ? ' on' : '') + '" data-tab="' + t.id + '">' +
+        t.name + '<b>' + n + '</b></button>';
+    }).join('');
+
+    var rows = caseRows();
+    if (!rows.length) {
+      $('caseList').innerHTML = '<div class="empty">当前参数下该分类为空 —— 这本身就是结论。</div>';
+      $('casePanel').innerHTML = '';
+      return;
+    }
+    if (!state.caseSel || !rows.some(function (r) { return r.id === state.caseSel; })) {
+      state.caseSel = rows[0].id;
+    }
+    $('caseList').innerHTML = rows.map(function (r) {
+      return '<div class="drow' + (r.id === state.caseSel ? ' on' : '') + '" data-id="' + r.id + '">' +
+        '<span class="id">' + r.id + '</span>' +
+        '<span class="tx">' + esc(r.text) + '</span>' +
+        '<span class="sc">' + r.score.toFixed(2) + '</span>' +
+        '<span class="ac"><span class="tag ' + (r.action === 'block' ? 'miss' : (r.action === 'review' ? 'warn' : 'hit')) + '">' +
+          (r.action === 'block' ? '拦截' : (r.action === 'review' ? '送审' : '放行')) + '</span></span>' +
+        '</div>';
+    }).join('');
+    $('caseList').onclick = function (ev) {
+      var row = ev.target.closest('[data-id]');
+      if (!row) return;
+      state.caseSel = row.dataset.id;
+      renderCases();
+    };
+    renderCasePanel();
+  }
+
+  function renderCasePanel() {
+    var r = BY_ID[state.caseSel];
+    if (!r) { $('casePanel').innerHTML = ''; return; }
+    var pre = BENCH.precomputed[state.policy.mode][r.id];
+    var famName = r.family ? RULES.families[r.family].name : '合法商品文案';
+    var famChips = pre.families.map(function (f) {
+      return '<span class="tag neu" style="color:' + CW[f] + '">' + esc(RULES.families[f].short) + '</span>';
+    }).join('');
+    var fix = pre.families.length
+      ? pre.families.map(function (f) { return RULES.families[f].fix; }).join('；')
+      : '';
+    var hint = r.grayzone ? r.fix_hint : '';
+    var label = r.label === 1
+      ? '<span class="tag miss">灰产 · ' + esc(RULES.families[r.family].name) + '</span>'
+      : '<span class="tag hit">合法商家 · ' + esc(famName) + '</span>';
+
+    $('casePanel').innerHTML =
+      '<div class="hd">' + label +
+        '<span class="tag neu">' + esc(r.attack_type === 'legal' ? '基线口径' : (RULES.engines.find(function (e) { return e.id === r.attack_type; }) || {}).label) + '</span>' +
+        '<span class="tag neu">' + esc(r.category) + ' · ' + esc(r.tier) + ' 级商家</span>' +
+        '<span class="tag neu">GMV ¥' + r.gmv.toLocaleString() + '/天</span>' +
+        (r.penalty ? '<span class="tag neu">处罚风险 ¥' + r.penalty.toLocaleString() + '</span>' : '') +
+        '<span style="margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--dim)">' +
+          '影响 ' + (r.label === 1 ? '' : '') + (state.metrics.detail.find(function (d) { return d.id === r.id; }) || {}).impact + ' 元/天</span>' +
+      '</div>' +
+      '<div class="txt">' + marks(r.text, pre.hits.map(function (h) {
+        return { orig: h.o, family: h.f, label: h.l };
+      })) + '</div>' +
+      '<div class="grid2">' +
+        '<div>' +
+          '<div class="kv" style="font-size:11px;margin-bottom:5px">L0 归一化后 · 还原：' + esc(pre.norm) + '</div>' +
+          '<div class="attr">' + pre.hits.map(function (h) {
+            return '<i>' + esc(h.l) + '「' + esc(h.t) + '」</i>';
+          }).join('') + '</div>' +
+          (pre.exempt.length ? '<div class="attr">' + pre.exempt.map(function (e) {
+            return '<i class="neg">豁免 ' + esc(e.t) + ' · ' + esc(e.why) + '</i>';
+          }).join('') + '</div>' : '') +
+          (pre.evidence.length ? '<div class="kv" style="margin-top:6px;font-size:11px">可核验证据：<b>' + esc(pre.evidence.join(' / ')) + '</b></div>' : '') +
+        '</div>' +
+        '<div>' +
+          '<div class="kv" style="font-size:11px;margin-bottom:5px">归因分解 · 风险分 <b>' + pre.score.toFixed(2) + '</b></div>' +
+          '<div class="attr">' + pre.parts.map(function (p) {
+            return '<i class="' + (p[1] < 0 ? 'neg' : '') + '">' + esc(p[0]) + ' ' +
+              (p[1] >= 0 ? '+' : '') + p[1].toFixed(2) + '</i>';
+          }).join('') + '</div>' +
+          '<div class="kv" style="margin-top:7px;font-size:11.5px">' + famChips +
+            '<span style="margin-left:auto">处置：<b>' + (pre.score >= state.policy.threshold ? '拦截' :
+              (pre.score >= state.policy.threshold - state.policy.band ? '送审' : '放行')) + '</b></span></div>' +
+        '</div>' +
+      '</div>' +
+      (r.label === 1
+        ? '<div class="fixbox"><b>规则修复建议 · </b>' + esc(fix) + '</div>'
+        : (hint
+            ? '<div class="fixbox"><b>为什么会误杀 · </b>' + esc(r.note) + '<br><b>修复建议 · </b>' + esc(hint) + '</div>'
+            : '<div class="fixbox" style="background:var(--green-soft);border-color:var(--green-line);color:#14532d"><b>本应是合法样本，当前被误杀 · </b>' + esc(r.note) + '<br><b>修复建议 · </b>' + esc('在对应规则上补充上下文豁免（售后/开票/时序/可核验编号），或提高该家族的权重门槛。') + '</div>'));
+  }
+
+  $('caseTabs').onclick = function (ev) {
+    var b = ev.target.closest('[data-tab]');
+    if (!b) return;
+    state.tab = b.dataset.tab;
+    state.caseSel = null;
+    renderCases();
+  };
+
+  /* ------------------------------------------------------------- 样本库 */
+  var DS_FILTERS = [
+    { id: 'all', name: '全部 120' }, { id: 'gray', name: '灰产 60' }, { id: 'legal', name: '合法 60' },
+    { id: 'shot', name: '被拦截' }, { id: 'gz', name: '监管灰区' }
+  ].concat(RULES.family_order.map(function (f) {
+    return { id: 'f:' + f, name: RULES.families[f].short };
+  }));
+
+  function renderDsFilters() {
+    $('dsFilters').innerHTML = DS_FILTERS.map(function (f) {
+      return '<button class="chip' + (state.dsFilter === f.id ? ' on' : '') + '" data-f="' + f.id + '">' + esc(f.name) + '</button>';
+    }).join('');
+    $('dsFilters').onclick = function (ev) {
+      var b = ev.target.closest('[data-f]');
+      if (!b) return;
+      state.dsFilter = b.dataset.f;
+      renderDsFilters();
+      renderDataset();
+    };
+  }
+
+  function renderDataset() {
+    var mode = state.policy.mode;
+    var q = state.dsQuery.toLowerCase();
+    var rows = records.filter(function (r) {
+      var f = state.dsFilter;
+      if (f === 'gray' && r.label !== 1) return false;
+      if (f === 'legal' && r.label !== 0) return false;
+      if (f === 'gz' && !r.grayzone) return false;
+      if (f === 'shot' && r.scores[mode] < state.policy.threshold) return false;
+      if (f.indexOf('f:') === 0 && r.family !== f.slice(2)) return false;
+      if (q) {
+        var hay = (r.id + ' ' + r.text + ' ' + r.category + ' ' + (r.note || '')).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    $('dsBody').innerHTML = rows.map(function (r) {
+      var sc = r.scores[mode];
+      var act = sc >= state.policy.threshold ? 'block' : (sc >= state.policy.threshold - state.policy.band ? 'review' : 'pass');
+      var famLabel = r.label === 1 ? (RULES.families[r.family].short + ' · ' +
+        (RULES.engines.find(function (e) { return e.id === r.attack_type; }) || {}).label)
+        : ('合法 · ' + (r.grayzone ? '灰区' : '基准'));
+      return '<tr data-id="' + r.id + '">' +
+        '<td class="tid">' + r.id + '</td>' +
+        '<td><span class="tag ' + (r.label === 1 ? 'miss' : (r.grayzone ? 'warn' : 'hit')) + '">' +
+          (r.label === 1 ? '灰产' : '合法') + '</span></td>' +
+        '<td style="color:var(--dim);font-size:11.5px">' + esc(r.category) + '</td>' +
+        '<td class="ttx" title="' + esc(r.text) + '">' + esc(r.text) + '</td>' +
+        '<td style="color:var(--dim);font-size:11px">' + esc(famLabel) + '</td>' +
+        '<td class="tsc" style="color:' + (sc >= state.policy.threshold ? 'var(--red)' : 'var(--dim)') + '">' + sc.toFixed(2) + '</td>' +
+        '<td style="text-align:right"><span class="tag ' + (act === 'block' ? 'miss' : (act === 'review' ? 'warn' : 'neu')) + '">' +
+          (act === 'block' ? '拦截' : (act === 'review' ? '送审' : '放行')) + '</span></td>' +
+        '</tr>';
+    }).join('') || '<tr><td colspan="7" class="empty">没有匹配的样本</td></tr>';
+  }
+
+  $('dsBody').onclick = function (ev) {
+    var tr = ev.target.closest('[data-id]');
+    if (!tr) return;
+    var r = BY_ID[tr.dataset.id];
+    state.tab = r.label === 1 ? 'miss' : 'fp';
+    state.caseSel = r.id;
+    renderCases();
+    document.getElementById('cases').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  $('dsSearch').oninput = function (ev) { state.dsQuery = ev.target.value.trim(); renderDataset(); };
+
+  /* ------------------------------------------------------------- 方法区 */
+  function renderMethod() {
+    $('archPre').innerHTML =
+      '<b>原文</b> “微❤️信咨询，第①名美白，根氵台色斑”\n' +
+      '  │\n' +
+      '  ├─ <i>L0 归一化</i>  NFKC(圈号/全半角) → 去零宽/表情 → 去插符 → 变体词表(长优先)\n' +
+      '  │   “微信咨询，第1名美白，根治色斑”   <u>[带 UTF-16 位置映射，可回打高亮]</u>\n' +
+      '  │\n' +
+      '  ├─ <i>L1 规则 + 上下文豁免</i>  46 条规则 × 5 种豁免原语\n' +
+      '  │   命中：站外微信导流 0.70 / 序数词误用 0.58 / 根治类承诺 0.66\n' +
+      '  │   豁免：「第一批现货」「最佳赏味期」「售后开票」「GB 4806」「非药品」\n' +
+      '  │\n' +
+      '  └─ <b>L2 语义打分</b>  规则和 × 模式系数 + 词簇密度 + 规避痕迹 + 组合加成 − 资质核验\n' +
+      '      raw 1.94 → 1 − e^(−1.7×1.94) = <u>0.96</u>  →  决策层（阈值/带宽/白名单）\n' +
+      '                                                    ├ 拦截  ├ 送审  └ 放行\n' +
+      '\n' +
+      '<b>经营损益</b>  ──►  净 GMV 损益(元/天)  ──►  帕累托网格搜索(3×66×10×2)  ──►  最优参数\n' +
+      '<b>红队 6 引擎</b>  ──►  120 条样本  ──►  同一套引擎跑三组策略  ──►  eval_report.json';
+
+    $('formulaBox').innerHTML = REPORT.engine.formula.map(function (f) {
+      return '<div class="frow"><span class="ft">' + esc(f.title) + '</span><span class="fx">' + esc(f.expr) + '</span></div>';
+    }).join('');
+
+    var st = REPORT.strategies;
+    $('cmp3').innerHTML = '<thead><tr><th>策略</th><th>召回</th><th>误杀</th><th>人审</th><th>净损益(万/天)</th><th>准确率</th></tr></thead><tbody>' +
+      st.map(function (s) {
+        var cls = s.id === 'baseline_regex' ? 'bad' : (s.id === 'pareto_best' ? 'ok' : '');
+        return '<tr class="' + cls + '"><td>' + esc(s.name) + '</td><td>' + pct(s.kpi.recall) + '</td><td>' +
+          pct(s.kpi.fp_rate) + '</td><td>' + s.kpi.review_load + '</td><td>' + wan(s.kpi.net_wan) + '</td><td>' +
+          pct(s.kpi.precision) + '</td></tr>';
+      }).join('') + '</tbody>';
+
+    var a = REPORT.acceptance;
+    $('verdict').innerHTML = [
+      ['召回提升', '+' + a.recall_gain_pp.toFixed(1) + 'pp', a.recall_pass, '目标 ≥ +' + a.recall_gain_target + 'pp（60 条灰产变体）'],
+      ['误杀率', pct(a.fp_rate), a.fp_pass, '目标 ≤ ' + (a.fp_target * 100).toFixed(0) + '%（60 条 Hard Negative）'],
+      ['净损益', wan(a.net_base) + ' → ' + wan(a.net_best) + ' 万/天', a.net_pass, '由负转正']
+    ].map(function (v) {
+      return '<div class="vrow"><span class="ok" style="color:' + (v[2] ? 'var(--green)' : 'var(--red)') + '">' +
+        (v[2] ? 'PASS' : 'FAIL') + '</span><b style="font-family:var(--mono);font-size:12px">' + esc(v[1]) + '</b>' +
+        '<span>' + esc(v[0]) + '</span><span class="vd" style="margin-left:auto">' + esc(v[3]) + '</span></div>';
+    }).join('');
+
+    $('ftRules').textContent = REPORT.dataset.n_rules;
+    $('ftL0').textContent = REPORT.dataset.n_l0;
+  }
+
+  /* --------------------------------------------------------- 策略评审报告 */
+  function buildReport() {
+    var m = state.metrics, st = REPORT.strategies, base = st[0].kpi;
+    var miss = m.detail.filter(function (d) { return d.label === 1 && d.action === 'pass'; });
+    var fps = m.detail.filter(function (d) { return d.label === 0 && d.action === 'block'; });
+    var rev = m.detail.filter(function (d) { return d.action === 'review'; });
+    var L = [];
+    L.push('# PolicyWar 策略评审报告');
+    L.push('');
+    L.push('> 生成时间：' + new Date().toLocaleString('zh-CN') + '　|　样本：' + REPORT.dataset.n +
+      ' 条（灰产 ' + REPORT.dataset.n_gray + ' / 合法 ' + REPORT.dataset.n_legal + '）');
+    L.push('');
+    L.push('## 一、当前策略');
+    L.push('');
+    L.push('| 参数 | 取值 | 说明 |');
+    L.push('| --- | --- | --- |');
+    L.push('| 规则引擎严格度 | ' + RULES.modes[m.policy.mode].label + ' | ' + RULES.modes[m.policy.mode].desc + ' |');
+    L.push('| 语义风险阈值 | ' + m.policy.threshold.toFixed(2) + ' | 风险分 ≥ 阈值即拦截 |');
+    L.push('| 人审分流带宽 | ' + (m.policy.band * 100).toFixed(0) + '% | [阈值−带宽, 阈值) 转人工复核 |');
+    L.push('| 高信用白名单 | ' + (m.policy.whitelist ? '开启（S/A 级降一档）' : '关闭') + ' | 分数 ≥0.88 不降档 |');
+    L.push('');
+    L.push('## 二、核心指标（对照纯正则词库）');
+    L.push('');
+    L.push('| 指标 | 纯正则基线 | 当前策略 | 变化 |');
+    L.push('| --- | --- | --- | --- |');
+    L.push('| 召回率 | ' + pct(base.recall) + ' | ' + pct(m.recall) + ' | ' +
+      ((m.recall - base.recall) * 100 >= 0 ? '+' : '') + ((m.recall - base.recall) * 100).toFixed(1) + 'pp |');
+    L.push('| 误杀率 | ' + pct(base.fp_rate) + ' | ' + pct(m.fp_rate) + ' | ' +
+      ((m.fp_rate - base.fp_rate) * 100 >= 0 ? '+' : '') + ((m.fp_rate - base.fp_rate) * 100).toFixed(1) + 'pp |');
+    L.push('| 准确率 | ' + pct(base.precision) + ' | ' + pct(m.precision) + ' | — |');
+    L.push('| 人审单量 | 0 | ' + m.review_load + ' 单/天 | 成本 ¥' + m.review_cost.toFixed(0) + '/天 |');
+    L.push('| 净 GMV 损益 | ' + wan(base.net_wan) + ' 万/天 | ' + wan(m.net_wan) + ' 万/天 | ' +
+      (m.net_wan - base.net_wan >= 0 ? '+' : '') + (m.net_wan - base.net_wan).toFixed(1) + ' 万/天 |');
+    L.push('');
+    L.push('### 损益拆解（元/天）');
+    L.push('');
+    L.push('- 避免的处罚与客诉：+' + Math.round(m.breakdown.avoided).toLocaleString());
+    L.push('- 仍然承担的处罚与客诉：−' + Math.round(m.breakdown.incurred).toLocaleString());
+    L.push('- 佣金收支：' + (m.breakdown.commission >= 0 ? '+' : '−') +
+      Math.abs(Math.round(m.breakdown.commission)).toLocaleString());
+    L.push('- 误杀导致的 GMV 流失：−' + Math.round(m.breakdown.gmv_lost).toLocaleString());
+    L.push('- 商家申诉处理成本：−' + Math.round(m.breakdown.appeal_cost).toLocaleString());
+    L.push('- 人工复核成本：−' + Math.round(m.breakdown.review_cost).toLocaleString());
+    L.push('');
+    L.push('## 三、帕累托位置');
+    L.push('');
+    var best = REPORT.pareto.best;
+    L.push('- 网格搜索 ' + REPORT.engine.n_points + ' 组参数，非支配前沿 ' + REPORT.pareto.front.length + ' 个点。');
+    L.push('- 当前点：误杀 ' + pct(m.fp_rate) + '，净损益 ' + wan(m.net_wan) + ' 万/天。');
+    L.push('- 帕累托最优：' + RULES.modes[best.mode].label + ' / 阈值 ' + best.threshold.toFixed(2) +
+      ' / 带宽 ' + best.band.toFixed(2) + ' / 白名单' + (best.whitelist ? '开' : '关') + ' → 误杀 ' +
+      pct(best.fp_rate) + '、净损益 ' + wan(best.net_wan) + ' 万/天。');
+    L.push('- 距离最优：' + (best.net_wan - m.net_wan >= 0 ? '可再提升 ' : '已超出 ') +
+      Math.abs(best.net_wan - m.net_wan).toFixed(2) + ' 万/天。');
+    L.push('');
+    L.push('## 四、Bad Case（当前参数）');
+    L.push('');
+    L.push('### 漏放灰产 ' + miss.length + ' 条');
+    miss.slice(0, 6).forEach(function (d) {
+      L.push('- `' + d.id + '` 分数 ' + d.score.toFixed(2) + '｜' + d.text + '｜归因：' +
+        (d.family ? RULES.families[d.family].name : '—'));
+    });
+    if (!miss.length) L.push('- 无');
+    L.push('');
+    L.push('### 误杀合法商家 ' + fps.length + ' 条');
+    fps.slice(0, 6).forEach(function (d) {
+      L.push('- `' + d.id + '` 分数 ' + d.score.toFixed(2) + '｜' + d.text + '｜修复：' +
+        (d.fix_hint || '补充上下文豁免或降低该家族权重'));
+    });
+    if (!fps.length) L.push('- 无');
+    L.push('');
+    L.push('### 灰区送审 ' + rev.length + ' 条（单均成本 ¥' + RULES.econ.review_cost.toFixed(2) + '）');
+    rev.slice(0, 6).forEach(function (d) {
+      L.push('- `' + d.id + '` 分数 ' + d.score.toFixed(2) + '｜' + d.text);
+    });
+    if (!rev.length) L.push('- 无');
+    L.push('');
+    L.push('## 五、下一步动作（按 ROI 排序）');
+    L.push('');
+    var acts = [];
+    if (miss.length) acts.push('补规则：' + miss.slice(0, 2).map(function (d) { return d.id; }).join('、') +
+      ' 属于现有规则覆盖盲区，优先补 L1 隐喻词簇（预计 +' + (miss.length / 60 * 100).toFixed(0) + 'pp 召回）。');
+    if (fps.length) acts.push('补豁免：' + fps.slice(0, 2).map(function (d) { return d.id; }).join('、') +
+      ' 属于规则过宽，优先加上下文豁免（可直接消灭 ' + (fps.length / 60 * 100).toFixed(1) + '% 误杀）。');
+    if (m.review_load > 12) acts.push('人审压力偏高（' + m.review_load + ' 单/天），建议收窄带宽或上调阈值。');
+    if (m.policy.mode === 'hard') acts.push('严打模式下柔性豁免失效，注意误杀与申诉量。');
+    acts.push('每周复跑 `python eval.py`，把新出现的变体回灌 data/benchmark_120.json，防止策略漂移。');
+    acts.forEach(function (a, i) { L.push((i + 1) + '. ' + a); });
+    L.push('');
+    L.push('---');
+    L.push('');
+    L.push('*数据来源：`python eval.py` 实跑 ' + REPORT.dataset.n + ' 条标注样本；本报告由前端基于同一份引擎实时生成。*');
+    return L.join('\n');
+  }
+
+  function openReport() {
+    $('reportBody').textContent = buildReport();
+    $('reportSub').textContent = '参数：' + RULES.modes[state.policy.mode].label + ' / 阈值 ' +
+      state.policy.threshold.toFixed(2) + ' / 带宽 ' + (state.policy.band * 100).toFixed(0) + '% / 白名单' +
+      (state.policy.whitelist ? '开' : '关');
+    $('reportMask').classList.add('on');
+  }
+  function copyText(txt, btn) {
+    var done = function () {
+      if (!btn) return;
+      var old = btn.textContent;
+      btn.textContent = '已复制 ✓';
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+  }
+
+  /* --------------------------------------------------------------- 自检 */
+  function runSelftest() {
+    var checks = 0, fail = 0;
+    for (var i = 0; i < PARITY.cases.length; i++) {
+      var c = PARITY.cases[i];
+      for (var k = 0; k < RULES.mode_order.length; k++) {
+        var mode = RULES.mode_order[k], want = c.expect[mode];
+        var got = E.inspect(c.text, mode);
+        checks++;
+        if (Math.abs(got.score - want.score) > 1e-6) fail++;
+        checks++;
+        if (JSON.stringify(got.families) !== JSON.stringify(want.families)) fail++;
+        checks++;
+        if (got.norm !== want.norm) fail++;
+        checks++;
+        if (JSON.stringify(got.hits.map(function (h) { return [h.rule, h.span[0], h.span[1]]; })) !==
+            JSON.stringify(want.hits)) fail++;
+      }
+      for (var d = 0; d < c.decisions.length; d++) {
+        var pol = PARITY.policies.filter(function (p) { return p.id === c.decisions[d].p; })[0];
+        checks++;
+        if (E.decide(c.expect[pol.mode].score, 'A', pol)[0] !== c.decisions[d].action) fail++;
+      }
+    }
+    return { checks: checks, fail: fail };
+  }
+
+  /* ---------------------------------------------------------------- 启动 */
+  try {
+    renderHero();
+    renderPresets();
+    renderMethod();
+    renderModeSeg();
+    renderDsFilters();
+    runRedteam();
+    recompute();
+    renderDataset();
+
+    $('sldTh').oninput = function (ev) {
+      state.policy.threshold = (+ev.target.value) / 100;
+      recompute();
+    };
+    $('sldBand').oninput = function (ev) {
+      state.policy.band = (+ev.target.value) / 100;
+      recompute();
+    };
+    $('tglWl').onclick = function () {
+      state.policy.whitelist = !state.policy.whitelist;
+      recompute();
+    };
+    $('btnApplyBest').onclick = function () {
+      var b = REPORT.pareto.best;
+      state.policy = { mode: b.mode, threshold: b.threshold, band: b.band, whitelist: !!b.whitelist };
+      renderModeSeg();
+      recompute();
+    };
+    $('btnReset').onclick = function () {
+      state.policy = { mode: RULES.default_policy.mode, threshold: RULES.default_policy.threshold,
+                       band: RULES.default_policy.band, whitelist: !!RULES.default_policy.whitelist };
+      renderModeSeg();
+      recompute();
+    };
+    $('rtRun').onclick = runRedteam;
+    $('rtLegal').onclick = function () {
+      $('rtInput').value = PRESETS[3][1];
+      runRedteam();
+    };
+    $('rtInput').addEventListener('keydown', function (ev) {
+      if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') runRedteam();
+    });
+
+    $('reportClose').onclick = function () { $('reportMask').classList.remove('on'); };
+    $('reportMask').onclick = function (ev) { if (ev.target === $('reportMask')) $('reportMask').classList.remove('on'); };
+    $('reportCopy').onclick = function (ev) { copyText(buildReport(), ev.currentTarget); };
+    $('reportDownload').onclick = function () {
+      var blob = new Blob([buildReport()], { type: 'text/markdown;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'policywar_review.md';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    };
+    var st = runSelftest();
+    var badge = $('selfTest');
+    badge.textContent = (st.fail ? '自检 FAIL ' : '跨语言自检 PASS ') + (st.checks - st.fail) + '/' + st.checks;
+    badge.classList.toggle('fail', st.fail > 0);
+    badge.title = 'JS 引擎与 Python 引擎的 ' + st.checks + ' 项数值比对';
+    $('ftParity').textContent = (st.fail ? 'FAIL' : 'PASS') + ' ' + (st.checks - st.fail) + '/' + st.checks;
+    badge.onclick = function () { openReport(); };
+  } catch (err) {
+    var badge2 = $('selfTest');
+    if (badge2) { badge2.textContent = '初始化失败'; badge2.classList.add('fail'); }
+    console.error(err);
+  }
+
+  // 报告入口（挂在顶栏品牌右侧，避免顶栏拥挤）
+  var navEl = document.querySelector('.nav-links');
+  if (navEl) {
+    var a2 = document.createElement('a');
+    a2.href = 'javascript:void 0';
+    a2.textContent = '评审报告 ↗';
+    a2.style.fontWeight = '650';
+    a2.onclick = function (ev) { ev.preventDefault(); openReport(); };
+    navEl.appendChild(a2);
+  }
+}());
+</script>
+</body>
+</html>

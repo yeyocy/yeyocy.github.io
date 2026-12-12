@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# 本地端点/凭证（含中转站与 key 名，不入库）
+endpoints.local.json
+llm_endpoint.json
+
+# 运行时产物
+data/uploads/
+*.ocr.txt
+*.log
+build/
+dist/
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

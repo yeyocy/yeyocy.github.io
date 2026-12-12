@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选题工作流</title>
+<style>
+  :root { --blue:#0b4f9e; --red:#c0392b; --amber:#b7791f; --green:#1e7e5a; --gray:#666; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:#f5f7fa; color:#1a1a1a; }
+  header { background:#fff; border-bottom:1px solid #e3e8ef; padding:16px 28px; display:flex; align-items:baseline; gap:16px; }
+  header h1 { font-size:18px; margin:0; color:var(--blue); letter-spacing:1px; }
+  header .sub { font-size:12.5px; color:var(--gray); }
+  header .metrics { margin-left:auto; font-size:12.5px; color:var(--gray); }
+  header .metrics b { color:var(--blue); }
+  main { display:grid; grid-template-columns: 380px 1fr; gap:18px; padding:18px 28px 40px; max-width:1440px; margin:0 auto; }
+  .card { background:#fff; border:1px solid #e3e8ef; border-radius:8px; padding:16px; }
+  label { display:block; font-size:12.5px; color:#444; margin:10px 0 4px; font-weight:600; }
+  input, textarea, select { width:100%; border:1px solid #d6dce5; border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit; }
+  textarea { resize:vertical; }
+  .hint { font-size:11.5px; color:#8a94a6; margin-top:3px; line-height:1.5; }
+  .btns { display:flex; gap:8px; margin-top:14px; }
+  button { border:0; border-radius:5px; padding:9px 16px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .primary { background:var(--blue); color:#fff; font-weight:600; }
+  .ghost { background:#eef2f8; color:var(--blue); }
+  .item { border:1px solid #e3e8ef; border-radius:8px; padding:12px 14px; margin-bottom:10px; background:#fbfcfe; }
+  .item.ready { border-left:3px solid var(--green); }
+  .item.draft { border-left:3px solid var(--amber); }
+  .itop { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .badge { font-size:11px; background:#eef2f8; color:var(--blue); border-radius:10px; padding:2px 8px; }
+  .sc { margin-left:auto; font-size:12px; color:var(--gray); }
+  .sc b { font-size:15px; }
+  .title { font-size:14.5px; font-weight:700; margin:6px 0 4px; }
+  .hook { font-size:12.5px; color:#3d4653; }
+  .hook span { color:var(--blue); }
+  .outline { font-size:12.5px; color:#3d4653; margin-top:6px; line-height:1.6; }
+  .outline li { margin-left:16px; }
+  .meta { font-size:11.5px; color:#8a94a6; margin-top:6px; }
+  .warn { font-size:12px; color:var(--amber); margin-top:6px; }
+  .empty { color:#8a94a6; font-size:13px; padding:30px 0; text-align:center; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>选题工作流</h1>
+  <span class="sub">人群 × 痛点 × 结构 × 平台约束 → 可执行的选题卡</span>
+  <span class="metrics" id="metrics">评测加载中…</span>
+</header>
+
+<main>
+  <section class="card">
+    <label>平台</label>
+    <select id="platform">
+      <option value="xhs">小红书</option>
+      <option value="douyin">抖音</option>
+      <option value="gzh">公众号</option>
+      <option value="shipin">视频号</option>
+    </select>
+    <div class="hint" id="pnote"></div>
+
+    <label>主题 / 产品</label>
+    <input id="topic" placeholder="例：AI 备考工具">
+
+    <label>目标人群</label>
+    <input id="audience" placeholder="例：考研党">
+
+    <label>痛点（一行一条）</label>
+    <textarea id="pains" rows="3" placeholder="复习没重点&#10;资料太散"></textarea>
+
+    <label>对比对象（可选，填了才有对比型）</label>
+    <input id="compare" placeholder="例：传统纸质笔记">
+
+    <label>常见误区（可选，填了才有反常识型）</label>
+    <input id="mis" placeholder="例：以为刷题量决定分数">
+
+    <label>真实结果（可选，填了才有故事型）</label>
+    <input id="result" placeholder="例：把复习时间从 6 小时压到 3 小时">
+
+    <div class="btns">
+      <button class="primary" onclick="run()">生成选题</button>
+      <button class="ghost" onclick="fillDemo()">载入示例</button>
+    </div>
+    <p class="hint">不填可选信息时，对应结构会标「待补」——工具不替你编没有的事。</p>
+  </section>
+
+  <section class="card" id="out">
+    <div class="empty">左侧填好后点「生成选题」</div>
+  </section>
+</main>
+
+<script>
+let platforms = {};
+async function loadMetrics() {
+  try {
+    const r = await fetch('/api/metrics').then(x => x.json());
+    document.getElementById('metrics').innerHTML =
+      `评测：${r.scenarios} 个场景 · ${r.items} 条选题 · 可直接用 <b>${r.ready}</b> 条 · 检查项通过率 <b>${(r.check_pass_rate*100).toFixed(0)}%</b>`;
+  } catch (e) { document.getElementById('metrics').textContent = '评测加载失败'; }
+}
+async function loadPlatforms() {
+  platforms = await fetch('/api/platforms').then(x => x.json());
+  showNote();
+}
+function showNote() {
+  const k = document.getElementById('platform').value;
+  const p = platforms[k];
+  document.getElementById('pnote').textContent = p
+    ? `标题上限 ${p.title_max} 字（建议 ${p.title_best[0]}-${p.title_best[1]}）· ${p.notes[0]}`
+    : '';
+}
+document.getElementById('platform').addEventListener('change', showNote);
+
+function fillDemo() {
+  document.getElementById('topic').value = 'AI 备考工具';
+  document.getElementById('audience').value = '考研党';
+  document.getElementById('pains').value = '复习没重点\n资料太散\n坚持不下来';
+  document.getElementById('compare').value = '传统纸质笔记';
+  document.getElementById('mis').value = '以为刷题量决定分数';
+  document.getElementById('result').value = '把复习时间从 6 小时压到 3 小时';
+}
+
+function render(it) {
+  const ready = it.score_card.ready;
+  const cls = ready ? 'ready' : 'draft';
+  const flag = ready ? '可直接用' : '需补信息';
+  const outline = it.outline.map((x, i) => `<li>${x}</li>`).join('');
+  const miss = it.missing_context.length
+    ? `<div class="warn">缺：${it.missing_context.join('、')}</div>` : '';
+  const checks = Object.entries(it.score_card.checks)
+    .map(([k, v]) => `${v ? '✓' : '✗'} ${({title_len:'标题长度',hook_strong:'钩子强度',outline_ok:'结构完整',has_cta:'有CTA',compliant:'合规',context_ok:'上下文齐全'})[k] || k}`)
+    .join(' · ');
+  return `<div class="item ${cls}">
+    <div class="itop">
+      <span class="badge">${it.structure_name}</span>
+      <span class="badge">${flag}</span>
+      <span class="sc"><b>${it.score_card.score}</b>/${it.score_card.max}</span>
+    </div>
+    <div class="title">${it.title}</div>
+    <div class="hook"><span>钩子：</span>${it.hook}</div>
+    <div class="outline"><b>结构：</b><ul>${outline}</ul></div>
+    <div class="meta">CTA：${it.cta} · 适合：${it.best_for.join('/')} · 风险：${it.risk}</div>
+    <div class="meta">${checks}</div>
+    ${miss}
+  </div>`;
+}
+
+async function run() {
+  const payload = {
+    topic: document.getElementById('topic').value,
+    audience: document.getElementById('audience').value,
+    pain_points: document.getElementById('pains').value,
+    platform: document.getElementById('platform').value,
+    compare_with: document.getElementById('compare').value,
+    misconception: document.getElementById('mis').value,
+    result: document.getElementById('result').value,
+  };
+  const box = document.getElementById('out');
+  box.innerHTML = '<div class="empty">生成中…</div>';
+  try {
+    const r = await fetch('/api/generate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(x => x.json());
+    if (r.error) { box.innerHTML = `<div class="empty">${r.error}</div>`; return; }
+    let html = `<div class="meta" style="margin-bottom:10px">${r.platform} · ${r.topic} · 目标人群 ${r.audience} · 共 ${r.summary.count} 条，可直接用 ${r.summary.ready} 条，待补 ${r.summary.need_context} 条</div>`;
+    html += r.items.map(render).join('');
+    html += `<div class="meta">平台约束：${r.platform_notes.join('；')}</div>`;
+    box.innerHTML = html;
+  } catch (e) {
+    box.innerHTML = `<div class="empty">请求失败：${e}</div>`;
+  }
+}
+loadMetrics();
+loadPlatforms();
+</script>
+</body>
+</html>

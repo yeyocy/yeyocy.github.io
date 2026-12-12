@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>律策 · AI 法律助手</title>
+<style>
+  :root{
+    --bg:#f5f5f7; --card:#ffffff; --ink:#1d1d1f; --ink2:#494949;
+    --dim:#6e6e73; --faint:#a1a1a6; --line:#e8e8ed;
+    --brand:#0066cc; --brand2:#f0f7ff; --brand-line:#cce3ff;
+    --user:#0066cc; --user-ink:#fff;
+    --ok:#1d7f3c; --warn:#8a6d00;
+    --mono:"SF Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",
+           "Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    display:flex;flex-direction:column;height:100vh;overflow:hidden;
+  }
+
+  /* ---------- header：毛玻璃 ---------- */
+  header{
+    position:sticky;top:0;z-index:10;
+    background:rgba(245,245,247,.82);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid rgba(0,0,0,.06);
+    padding:14px 24px;display:flex;align-items:center;gap:13px;flex-shrink:0;
+  }
+  .mark{
+    width:34px;height:34px;border-radius:10px;background:var(--brand);
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:16px;font-weight:800;flex-shrink:0;
+    box-shadow:0 1px 3px rgba(0,102,204,.3);
+  }
+  .h-txt h1{font-size:15.5px;margin:0;font-weight:700;letter-spacing:-.2px}
+  .h-txt p{font-size:11.5px;margin:2px 0 0;color:var(--faint)}
+  .h-act{margin-left:auto;display:flex;gap:9px;align-items:center}
+  .pill{
+    font-size:11px;padding:4px 11px;border-radius:999px;
+    background:var(--brand2);color:var(--brand);border:1px solid var(--brand-line);
+    font-weight:600;letter-spacing:.2px;
+  }
+  .newbtn{
+    font-size:12.5px;padding:7px 15px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.8);color:var(--ink2);
+    font-family:inherit;transition:.2s;
+  }
+  .newbtn:hover{border-color:var(--brand-line);color:var(--brand);background:#fff}
+  .seg{display:flex;background:rgba(0,0,0,.05);border-radius:999px;padding:3px}
+  .seg button{
+    font-size:12px;padding:6px 15px;border:0;cursor:pointer;font-family:inherit;
+    background:transparent;color:var(--dim);border-radius:999px;transition:.2s;
+  }
+  .seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+
+  /* ---------- chat ---------- */
+  #chat{flex:1;overflow-y:auto;padding:30px 0 10px;min-height:0}
+  .inner{max-width:720px;margin:0 auto;padding:0 24px}
+
+  .empty{
+    height:100%;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;gap:18px;padding-bottom:70px;
+  }
+  .empty .big{font-size:44px;opacity:.22}
+  .empty h2{font-size:30px;margin:0;font-weight:700;letter-spacing:-.6px}
+  .empty p{font-size:15px;color:var(--dim);margin:0;max-width:440px;line-height:1.8}
+  .samples{display:flex;flex-direction:column;gap:10px;margin-top:10px;width:100%;max-width:500px}
+  .sample{
+    text-align:left;font-size:13px;padding:14px 18px;border-radius:14px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink2);
+    font-family:inherit;transition:.2s;line-height:1.6;
+    box-shadow:0 1px 2px rgba(0,0,0,.02);
+  }
+  .sample:hover{border-color:var(--brand-line);background:var(--brand2);color:var(--brand);
+    transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,102,204,.08)}
+  .sample .t{display:block;font-weight:600;color:var(--ink);margin-bottom:2px;font-size:13px}
+  .sample .s{display:block;color:var(--dim);font-size:12px}
+
+  .row{display:flex;margin-bottom:20px;animation:in .3s ease}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .row.me{justify-content:flex-end}
+  .bubble{
+    max-width:84%;padding:13px 17px;border-radius:20px;
+    font-size:14.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;
+  }
+  .me .bubble{
+    background:var(--user);color:var(--user-ink);
+    border-bottom-right-radius:6px;
+    box-shadow:0 2px 8px rgba(0,102,204,.18);
+  }
+  .ai .bubble{
+    background:var(--card);border:1px solid var(--line);color:var(--ink2);
+    border-bottom-left-radius:6px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  .ai .bubble .lead{font-size:14.5px;color:var(--ink);margin-bottom:2px;font-weight:500}
+
+  /* trace */
+  .trace{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .trace summary{
+    font-size:12px;color:var(--faint);cursor:pointer;user-select:none;
+    list-style:none;display:flex;align-items:center;gap:6px;font-weight:500;
+  }
+  .trace summary::-webkit-details-marker{display:none}
+  .trace summary::before{content:"▸";font-size:10px;transition:.2s}
+  .trace[open] summary::before{content:"▾"}
+  .step{
+    display:flex;gap:9px;padding:6px 0;font-size:12px;
+    font-family:var(--mono);color:var(--dim);line-height:1.6;
+  }
+  .step .n{color:var(--faint);flex-shrink:0;width:18px}
+  .step .a{color:var(--brand);flex-shrink:0}
+  .step .o{color:var(--dim);word-break:break-all}
+
+  /* question */
+  .ask{margin-top:12px;background:#fffbf0;border:1px solid #f3e5c0;border-radius:14px;padding:13px 16px}
+  .ask .lbl{font-size:10.5px;color:var(--warn);font-weight:700;letter-spacing:1.5px;margin-bottom:6px}
+  .ask .q{font-size:14px;color:var(--ink);line-height:1.75;white-space:pre-wrap}
+
+  .bubble .team, .bubble .rep, .bubble .trace, .bubble .ask,
+  .bubble .meta, .bubble .rep-hd {white-space:normal}
+  .bubble .rep-bd{white-space:pre-wrap}
+
+  /* team */
+  .team{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .tm{
+    display:grid;grid-template-columns:18px 82px 46px 1fr;gap:9px;align-items:center;
+    padding:6px 0;font-size:12.5px;
+  }
+  .tm .ok{color:var(--ok);font-weight:800}
+  .tm .ok.no{color:var(--faint)}
+  .tm b{font-weight:600;color:var(--ink)}
+  .tm .st{font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .tm .dv{color:var(--dim);font-size:12px}
+
+  /* report */
+  .rep{
+    margin-top:12px;border:1px solid var(--brand-line);border-radius:16px;
+    overflow:hidden;background:#fdfeff;
+  }
+  .rep-hd{
+    padding:10px 16px;background:var(--brand2);font-size:12px;font-weight:650;
+    color:var(--brand);display:flex;align-items:center;gap:6px;
+  }
+  .rep-hd .cp{
+    margin-left:auto;font-size:11.5px;padding:3px 12px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--brand-line);background:#fff;color:var(--brand);
+    font-family:inherit;font-weight:600;
+  }
+  .rep-bd{
+    padding:15px 18px;font-size:13.5px;line-height:1.9;color:var(--ink2);
+    white-space:pre-wrap;max-height:460px;overflow-y:auto;
+  }
+
+  .meta{
+    margin-top:10px;font-size:12px;color:var(--faint);
+    display:flex;gap:16px;flex-wrap:wrap;
+  }
+  .meta b{color:var(--ok);font-weight:700}
+
+  /* ---------- composer ---------- */
+  .composer{
+    border-top:1px solid rgba(0,0,0,.05);
+    background:rgba(245,245,247,.9);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    backdrop-filter:saturate(180%) blur(20px);
+    padding:16px 24px 20px;flex-shrink:0;
+  }
+  .c-inner{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:flex-end}
+  textarea{
+    flex:1;resize:none;min-height:50px;max-height:150px;
+    font-family:inherit;font-size:14.5px;line-height:1.7;
+    padding:14px 18px;border-radius:16px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);outline:none;transition:.2s;
+    box-shadow:0 1px 3px rgba(0,0,0,.03);
+  }
+  textarea:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(0,102,204,.1)}
+  textarea:disabled{background:#f0f0f2;color:var(--faint)}
+  .send{
+    padding:0 26px;border:0;border-radius:16px;cursor:pointer;
+    background:var(--brand);color:#fff;font-size:14px;font-weight:600;
+    font-family:inherit;transition:.2s;flex-shrink:0;height:50px;
+    box-shadow:0 2px 8px rgba(0,102,204,.25);
+  }
+  .send:hover{background:#0052a3}
+  .send:disabled{background:#c7c7cc;cursor:not-allowed;box-shadow:none}
+  .upbtn{
+    width:50px;height:50px;flex-shrink:0;border-radius:16px;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--dim);
+    font-size:20px;display:flex;align-items:center;justify-content:center;
+    transition:.2s;position:relative;
+  }
+  .upbtn:hover{border-color:var(--brand-line);color:var(--brand);background:var(--brand2)}
+  .upbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .upbtn.uploading{pointer-events:none;color:var(--faint);background:#f0f0f2}
+  .upstatus{
+    max-width:720px;margin:10px auto 0;font-size:12px;color:var(--dim);
+    text-align:center;min-height:16px;
+  }
+  .upstatus .ok{color:var(--ok)}
+  .upstatus .err{color:var(--bad)}
+  .hint{
+    max-width:720px;margin:4px auto 0;font-size:11px;color:var(--faint);
+    text-align:center;
+  }
+  .uploaded{
+    margin-top:12px;background:#f0f7ff;border:1px solid var(--brand-line);
+    border-radius:14px;padding:12px 16px;
+  }
+  .uploaded .uh{font-size:11px;color:var(--brand);font-weight:700;letter-spacing:1px;margin-bottom:6px}
+  .uploaded .ut{font-size:12.5px;color:var(--ink2);white-space:pre-wrap;max-height:160px;overflow-y:auto;line-height:1.7}
+  .uploaded .uact{display:flex;gap:8px;margin-top:8px}
+  .uploaded .uact button{
+    font-size:12px;padding:6px 14px;border-radius:999px;cursor:pointer;font-family:inherit;
+    border:1px solid var(--brand-line);background:#fff;color:var(--brand);font-weight:600;
+  }
+  .uploaded .uact button:hover{background:var(--brand);color:#fff}
+  .typing{display:inline-flex;gap:4px;align-items:center}
+  .typing i{
+    width:5px;height:5px;border-radius:50%;background:var(--faint);
+    animation:bl 1.2s infinite;
+  }
+  .typing i:nth-child(2){animation-delay:.2s}
+  .typing i:nth-child(3){animation-delay:.4s}
+  @keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:1}}
+
+  @media(max-width:640px){
+    .bubble{max-width:92%}
+    header{padding:10px 16px}
+    .composer{padding:12px 16px 16px}
+    .empty h2{font-size:24px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="mark">⚖</div>
+  <div class="h-txt">
+    <h1>律策</h1>
+    <p>会追问、能自查引用的 AI 法律助手</p>
+  </div>
+  <div class="h-act">
+    <div class="seg" id="seg">
+      <button class="on" data-p="当事人">当事人</button>
+      <button data-p="律师">律师</button>
+      <button data-p="团队">团队</button>
+    </div>
+    <span class="pill" id="mode">加载中</span>
+    <button class="newbtn" onclick="reset()">新对话</button>
+  </div>
+</header>
+
+<div id="chat">
+  <div class="inner" id="inner">
+    <div class="empty" id="empty">
+      <div class="big">⚖</div>
+      <h2>说说你遇到的情况</h2>
+      <p>不用懂法律术语，用大白话说就行。信息不全我会问你，不会硬算。</p>
+      <div class="samples" id="samples"></div>
+    </div>
+  </div>
+</div>
+
+<div class="composer">
+  <div class="c-inner">
+    <button class="upbtn" id="upbtn" title="上传材料（截图 / 照片 / 文件）">
+      📎
+      <input type="file" id="file" accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.txt,.md,.pdf,.docx,image/*" multiple>
+    </button>
+    <textarea id="input" rows="1" placeholder="描述你的情况，比如：公司上周把我辞退了，什么补偿都没给…"></textarea>
+    <button class="send" id="send" onclick="submit()">发送</button>
+  </div>
+  <div class="upstatus" id="upstatus"></div>
+  <div class="hint">支持上传聊天记录截图、合同照片、PDF/Word 材料，自动识别文字后帮您分析。本工具输出仅供参考，不构成法律意见。</div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const compact = s => String(s).replace(/>\s+</g, "><").trim();
+
+let SID = null, rendered = 0, busy = false, PERSONA = "当事人";
+let CHAT_SID = "", LAST_STATUS = "";
+
+const SAMPLES = [
+  "我在公司干了 3 年 2 个月，月薪 12000，公司一直没签书面合同，上周说我严重违纪把我辞退了，没给任何补偿。",
+  "公司从去年开始就没给我交社保，我能不能直接走人？",
+  "我签了两次合同，第三次公司是不是该跟我签长期的？",
+];
+
+const LAWYER_CASE = {
+  title: "示例案卷：被以「严重违纪」辞退的运营专员",
+  files: ["劳动合同", "解除通知", "工资条", "微信聊天记录", "考勤记录"],
+  hint: "5 份材料。我会先分类，再建时间轴，然后交叉比对找矛盾——最后出一份案卷。",
+};
+
+function emptyHtml() {
+  if (PERSONA === "团队") {
+    return `<div class="empty" id="empty">
+      <div class="big">👥</div>
+      <h2>七位专员协同办案</h2>
+      <p>不是一个通用助手，是按律所岗位分工的一组专业 Agent。
+         它们共享案件上下文，前一个的产出就是后一个的输入。</p>
+      <div class="samples">
+        <button class="sample" onclick="runTeam('person')" style="text-align:center;font-weight:600">
+          当事人流水线：接待 → 分析 → 检索 → 计算 → 期限 → 文书 → 审查
+        </button>
+        <button class="sample" onclick="runTeam('lawyer')" style="text-align:center;font-weight:600">
+          律师流水线：材料 → 分析 → 检索 → 计算 → 期限 → 文书 → 审查
+        </button>
+      </div>
+    </div>`;
+  }
+  if (PERSONA === "律师") {
+    return `<div class="empty" id="empty">
+      <div class="big">📁</div>
+      <h2>${esc(LAWYER_CASE.title)}</h2>
+      <p>${esc(LAWYER_CASE.hint)}</p>
+      <div class="samples">
+        <button class="sample" onclick="runLawyer()" style="text-align:center;font-weight:600">
+          整理这份案卷 →
+        </button>
+      </div>
+      <p style="font-size:11.5px;color:var(--faint);margin-top:8px">
+        ${LAWYER_CASE.files.map(f => `「${esc(f)}」`).join(" · ")}
+      </p>
+    </div>`;
+  }
+  return `<div class="empty" id="empty">
+      <div class="big">⚖</div>
+      <h2>说说你遇到的情况</h2>
+      <p>不用懂法律术语，用大白话说就行。信息不全我会问你，不会硬算。</p>
+      <div class="samples" id="samples">
+        ${SAMPLES.map(s => `<button class="sample" onclick="pick(this)">${esc(s)}</button>`).join("")}
+      </div>
+    </div>`;
+}
+
+(async () => {
+  try {
+    const h = await (await fetch("/api/health")).json();
+    $("#mode").textContent = h.planner === "llm" ? "模型自主规划" : "规则引擎";
+  } catch {}
+
+  $("#seg").addEventListener("click", e => {
+    const b = e.target.closest("button[data-p]");
+    if (!b) return;
+    document.querySelectorAll("#seg button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    PERSONA = b.dataset.p;
+    reset();
+  });
+
+  reset();
+
+  const DEMO = new URLSearchParams(location.search).get("demo");
+  if (DEMO === "team" || DEMO === "teamlaw") {
+    PERSONA = "团队";
+    document.querySelectorAll("#seg button").forEach(x =>
+      x.classList.toggle("on", x.dataset.p === "团队"));
+    reset();
+    setTimeout(() => runTeam(DEMO === "teamlaw" ? "lawyer" : "person"), 400);
+  } else if (DEMO === "lawyer") {
+    PERSONA = "律师";
+    document.querySelectorAll("#seg button").forEach(x =>
+      x.classList.toggle("on", x.dataset.p === "律师"));
+    reset();
+    setTimeout(runLawyer, 400);
+  } else if (DEMO === "full") {
+    $("#input").value =
+      "我2023年3月1日入职北京一家科技公司，2026年5月15日被公司以严重违纪为由辞退，" +
+      "月工资12000，签了书面合同，没有加班也没有未休年假。";
+    setTimeout(submit, 400);
+  } else if (DEMO) {
+    $("#input").value = SAMPLES[0];
+    setTimeout(submit, 400);
+  }
+})();
+
+function runLawyer() {
+  const e = $("#empty"); if (e) e.remove();
+  addUser("帮我整理这份案卷（5 份材料）");
+  setBusy(true);
+  fetch("/api/start", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({query: "整理 data/case_demo 的材料", persona: "律师"})
+  }).then(r => r.json()).then(handle).catch(e => {
+    addAi({lead: "出错了：" + e.message}); setBusy(false);
+  });
+}
+
+function runTeam(mode) {
+  const e = $("#empty"); if (e) e.remove();
+  addUser(mode === "lawyer" ? "整理这份案卷（律师流水线）" : SAMPLES[0]);
+  setBusy(true);
+  fetch("/api/start", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      query: mode === "lawyer" ? "整理 data/case_demo 的材料" : SAMPLES[0],
+      persona: "团队", planner: mode
+    })
+  }).then(r => r.json()).then(p => renderTeam(p))
+    .catch(e => { addAi({lead: "出错：" + e.message}); setBusy(false); });
+}
+
+function renderTeam(p) {
+  SID = p.sid;
+  const rows = (p.handoffs || []).map(h => `
+    <div class="tm">
+      <span class="ok ${h.ok ? '' : 'no'}">${h.ok ? '✓' : '–'}</span>
+      <b>${esc(h.name)}</b>
+      <span class="st">${h.steps} 步</span>
+      <span class="dv">${esc(h.deliverable)}</span>
+    </div>`).join("");
+
+  const steps = (p.trace || []).filter(t => t.action !== "done").map(t => ({
+    n: t.n, action: t.by ? `${t.by} · ${t.action}` : t.action, brief: brief(t)
+  }));
+
+  const d = document.createElement("div");
+  d.className = "row ai";
+  let h = `<div class="bubble">
+    <div class="lead">${(p.handoffs || []).length} 位专员办完了，${p.ms} ms</div>
+    <div class="team">${rows}</div>`;
+
+  if (steps.length) {
+    h += `<details class="trace"><summary>全部轨迹 ${steps.length} 步</summary>`;
+    for (const s of steps) {
+      h += `<div class="step"><span class="n">${s.n}</span>
+        <span class="a">${esc(s.action)}</span>
+        <span class="o">${esc(s.brief)}</span></div>`;
+    }
+    h += `</details>`;
+  }
+
+  if (p.draft_text) {
+    h += `<div class="rep">
+      <div class="rep-hd">仲裁申请书（文书专员出稿）
+        <button class="cp" onclick="copyReport(this)">复制</button></div>
+      <div class="rep-bd">${esc(p.draft_text)}</div></div>`;
+  }
+
+  const s = p.summary || {};
+  h += `<div class="meta">
+    <span>可主张 <b>${(s.total || 0).toLocaleString()}</b> 元</span>
+    <span>成立 ${s.established} 项</span>
+    <span>待补证 ${s.pending} 项</span>
+    <span>文书 ${Object.keys(p.drafts || {}).length} 份</span></div></div>`;
+
+  d.innerHTML = compact(h);
+  $("#inner").appendChild(d);
+  scroll();
+  setBusy(false);
+}
+
+function pick(el) {
+  $("#input").value = el.textContent;
+  $("#input").focus();
+}
+
+function reset() {
+  SID = null; rendered = 0; busy = false;
+  CHAT_SID = ""; LAST_STATUS = "";
+  $("#inner").innerHTML = emptyHtml();
+  $("#input").value = ""; $("#input").disabled = false; $("#send").disabled = false;
+  $("#input").placeholder = PERSONA === "律师"
+    ? "律师模式：点上方按钮整理示例案卷"
+    : "描述你的情况，比如：公司上周把我辞退了，什么补偿都没给…";
+  $("#input").focus();
+}
+
+/* ---------- 发送 ---------- */
+async function submit() {
+  const v = $("#input").value.trim();
+  if (!v || busy) return;
+  if (!SID) {
+    const e = $("#empty"); if (e) e.remove();
+  }
+  addUser(v);
+  $("#input").value = "";
+  setBusy(true);
+
+  // agent 正在等用户补充 → 直接走回答通道
+  if (SID && LAST_STATUS === "paused") {
+    await answer(v);
+    return;
+  }
+
+  // 否则走智能入口：模型先判断是咨询还是真案情
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message: v, sid: CHAT_SID || (SID || ""), persona: PERSONA})
+    });
+    const p = await r.json();
+    if (p.mode === "chat") {
+      CHAT_SID = p.sid || CHAT_SID;
+      addAi({ lead: p.reply });
+      setBusy(false);
+    } else {
+      CHAT_SID = p.chat_sid || p.sid || CHAT_SID;
+      handle(p);
+    }
+  } catch (e) {
+    addAi({ lead: "抱歉，出了点问题：" + e.message });
+    setBusy(false);
+  }
+}
+
+async function answer(text) {
+  if (busy) return;
+  setBusy(true);
+  try {
+    const r = await fetch("/api/answer", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({sid: SID, answer: text})
+    });
+    handle(await r.json());
+  } catch (e) {
+    addAi({ lead: "抱歉，出了点问题：" + e.message });
+    setBusy(false);
+  }
+}
+
+function setBusy(b) {
+  busy = b;
+  $("#input").disabled = b;
+  $("#send").disabled = b;
+  $("#send").textContent = b ? "处理中" : "发送";
+  if (!b) $("#input").focus();
+}
+
+/* ---------- 渲染 ---------- */
+function addUser(text) {
+  const d = document.createElement("div");
+  d.className = "row me";
+  d.innerHTML = `<div class="bubble">${esc(text)}</div>`;
+  $("#inner").appendChild(d);
+  scroll();
+}
+
+function addAi({ lead, steps = [], question, report, summary }) {
+  const d = document.createElement("div");
+  d.className = "row ai";
+
+  let h = `<div class="bubble">`;
+  if (lead) h += `<div class="lead">${esc(lead)}</div>`;
+
+  if (steps.length) {
+    h += `<details class="trace"><summary>推理轨迹 ${steps.length} 步</summary>`;
+    for (const s of steps) {
+      h += `<div class="step"><span class="n">${s.n}</span>
+        <span class="a">${esc(s.action)}</span>
+        <span class="o">${esc(s.brief)}</span></div>`;
+    }
+    h += `</details>`;
+  }
+
+  if (question) {
+    h += `<div class="ask"><div class="lbl">需要你补充</div>
+      <div class="q">${esc(question.trim())}</div></div>`;
+  }
+
+  if (report) {
+    const title = PERSONA === "律师" ? "案卷" : "案件研判报告";
+    h += `<div class="rep">
+      <div class="rep-hd">${title}
+        <button class="cp" onclick="copyReport(this)">复制</button></div>
+      <div class="rep-bd">${esc(report)}</div></div>`;
+  }
+
+  if (summary) {
+    h += `<div class="meta">
+      <span>可主张 <b>${(summary.total || 0).toLocaleString()}</b> 元</span>
+      <span>成立 ${summary.established} 项</span>
+      <span>待补证 ${summary.pending} 项</span>
+      <span>${summary.steps} 步</span></div>`;
+  }
+
+  h += `</div>`;
+  d.innerHTML = h;
+  $("#inner").appendChild(d);
+  scroll();
+  return d;
+}
+
+function scroll() {
+  const c = $("#chat");
+  c.scrollTop = c.scrollHeight;
+}
+
+function copyReport(btn) {
+  const txt = btn.closest(".rep").querySelector(".rep-bd").textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    btn.textContent = "已复制";
+    setTimeout(() => btn.textContent = "复制", 1500);
+  });
+}
+
+/* ---------- 处理返回 ---------- */
+function handle(p) {
+  SID = p.sid;
+  LAST_STATUS = p.status || "";
+  const all = p.trace || [];
+  const fresh = all.slice(rendered);
+  rendered = all.length;
+
+  const steps = fresh
+    .filter(t => t.action !== "done")
+    .map(t => ({ n: t.n, action: t.action, brief: brief(t) }));
+
+  const last = all[all.length - 1];
+  let lead = "";
+  if (p.status === "paused") {
+    lead = last && last.thought ? last.thought : "我需要再确认一件事。";
+  } else if (p.status === "ok") {
+    lead = "办完了。下面是结论。";
+  } else if (p.status === "max_steps") {
+    lead = "步数用完了，先把已有的结论给你。";
+  } else {
+    lead = last && last.thought ? last.thought : "处理完成。";
+  }
+
+  const el = addAi({
+    lead, steps,
+    question: p.status === "paused" ? p.question : null,
+    report: p.status === "ok" ? p.report : null,
+    summary: p.status === "ok" ? p.summary : null,
+  });
+
+  setBusy(false);
+
+  if (p.status === "paused") {
+    const box = document.createElement("div");
+    box.className = "row ai";
+    box.innerHTML = `<div class="bubble" style="padding:11px 14px">
+      <div style="display:flex;gap:8px">
+        <input id="ans" placeholder="输入回答…" autocomplete="off"
+          style="flex:1;padding:10px 14px;border-radius:12px;border:1px solid #e8e8ed;
+                 font-family:inherit;font-size:13.5px;outline:none">
+        <button onclick="sendAnswer(this)" style="padding:10px 18px;border:0;border-radius:12px;
+          background:#0066cc;color:#fff;font-weight:600;font-family:inherit;cursor:pointer">回答</button>
+        <button onclick="sendAnswer(this,true)" style="padding:10px 15px;border:1px solid #e8e8ed;
+          border-radius:12px;background:#fff;color:#6e6e73;font-family:inherit;cursor:pointer">跳过</button>
+      </div></div>`;
+    $("#inner").appendChild(box);
+    const inp = box.querySelector("#ans");
+    inp.focus();
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); sendAnswer(box.querySelector("button")); }
+    });
+    scroll();
+  } else {
+    $("#input").disabled = false;
+    $("#send").disabled = false;
+    $("#input").focus();
+  }
+}
+
+function sendAnswer(btn, skip) {
+  const box = btn.closest(".row");
+  const inp = box.querySelector("#ans");
+  const val = skip ? "" : (inp.value || "").trim();
+  const txt = skip ? "（跳过）" : val || "（跳过）";
+  addUser(txt);
+  box.remove();
+  answer(val);
+}
+
+function brief(t) {
+  if (t.error) return "✗ " + t.error;
+  const d = t.data || {};
+  const a = t.action;
+  if (a === "extract_facts") {
+    const n = Object.keys(d.extracted || {}).length;
+    const m = (d.missing || []).length;
+    return `抽出 ${n} 项` + (m ? `，缺 ${m} 项` : "");
+  }
+  if (a === "ask_user") return d.answer ? `回答：${d.answer}` : "未提供";
+  if (a === "analyze_claims") {
+    const cs = d.claims || {};
+    const e = Object.values(cs).filter(v => v.status === "成立").length;
+    const p = Object.values(cs).filter(v => v.status === "待补证").length;
+    return `成立 ${e}、待补证 ${p}、合计 ${(d.total || 0).toLocaleString()} 元`;
+  }
+  if (a === "calc_claim") return `${d.claim} ${(d.amount || 0).toLocaleString()} 元`;
+  if (a === "search_statute") return `命中 ${(d.hits || []).length} 条`;
+  if (a === "get_statute") return `《${d.law}》${d.label}`;
+  if (a === "check_citations") return `校验 ${d.citations || 0} 处，高危 ${d.high || 0}`;
+  if (a === "write_report") return `报告 ${d.chars || 0} 字`;
+  if (a === "ingest_materials") {
+    const k = d.by_kind || {};
+    return `${d.count || 0} 份：` + Object.entries(k).map(([x, n]) => `${x}${n}`).join(" ");
+  }
+  if (a === "build_timeline") return `${d.count || 0} 个时间节点`;
+  if (a === "cross_check") {
+    const c = d.contradictions || [];
+    return c.length
+      ? `${c.length} 处矛盾：` + c.map(x => x.field).join("、")
+      : "未发现材料矛盾";
+  }
+  if (a === "write_casefile") return `案卷 ${d.chars || 0} 字`;
+  return "";
+}
+
+/* ---------- 输入框自适应高度 ---------- */
+$("#input").addEventListener("input", e => {
+  e.target.style.height = "auto";
+  e.target.style.height = Math.min(e.target.scrollHeight, 150) + "px";
+});
+$("#input").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); }
+});
+
+/* ---------- 文件上传 + OCR ---------- */
+let UPLOADED_TEXT = "";
+
+$("#file").addEventListener("change", e => {
+  const files = [...e.target.files];
+  if (!files.length) return;
+  handleFiles(files);
+  e.target.value = "";   // 允许重复选同一文件
+});
+
+async function handleFiles(files) {
+  const up = $("#upbtn"), st = $("#upstatus");
+  up.classList.add("uploading");
+  st.textContent = "";
+
+  for (const f of files) {
+    st.textContent = `正在识别「${f.name}」…`;
+    try {
+      const fd = new FormData();
+      fd.append("file", f);
+      const r = await fetch("/api/upload", { method: "POST", body: fd });
+      const d = await r.json();
+      if (d.ok) {
+        st.innerHTML = `<span class="ok">✓ 「${esc(f.name)}」识别完成 · 已本地脱敏</span>`;
+        // 把识别文字作为一条"用户上传"消息展示，并可一键让 agent 分析
+        showUploaded(f.name, d.masked || d.text, d.kind, d.text);
+        UPLOADED_TEXT += (UPLOADED_TEXT ? "\n\n" : "") + (d.masked || d.text);
+      } else {
+        st.innerHTML = `<span class="err">✗ ${esc(d.error || "识别失败")}</span>`;
+      }
+    } catch (err) {
+      st.innerHTML = `<span class="err">✗ 上传失败：${esc(err.message)}</span>`;
+    }
+  }
+  up.classList.remove("uploading");
+  setTimeout(() => { if (!up.classList.contains("uploading")) st.textContent = ""; }, 4000);
+}
+
+function showUploaded(fname, text, kind, rawText) {
+  const e = $("#empty"); if (e) e.remove();
+  const d = document.createElement("div");
+  d.className = "row me";
+  const kindLabel = kind === "image" ? "图片识别" : kind === "pdf" ? "PDF" : kind === "docx" ? "Word" : "文件";
+  const masked = rawText && rawText !== text;
+  d.innerHTML = `<div class="bubble">
+    <div style="font-size:11px;opacity:.75;margin-bottom:4px">📎 ${esc(fname)} · ${kindLabel}
+      ${masked ? '<span style="background:rgba(52,199,89,.25);border-radius:6px;padding:1px 6px">🛡 已脱敏</span>' : ''}</div>
+    <div class="uploaded" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);margin-top:6px">
+      <div class="uh">${masked ? "脱敏后的文字（手机号/身份证/银行卡等已本地打码，再发给模型）" : "识别出的文字"}</div>
+      <div class="ut">${esc(text)}</div>
+      <div class="uact">
+        <button onclick="analyzeUploaded(this)" style="background:rgba(255,255,255,.95);color:#0066cc;border-color:transparent">让 AI 分析这段材料 →</button>
+        ${masked ? `<button onclick="toggleRaw(this)" data-masked="${esc(text)}" data-raw="${esc(rawText)}" style="background:transparent;color:rgba(255,255,255,.8)">查看原文</button>` : ''}
+      </div>
+    </div>
+  </div>`;
+  $("#inner").appendChild(d);
+  scroll();
+}
+
+function toggleRaw(btn) {
+  const ut = btn.closest(".uploaded").querySelector(".ut");
+  const showingRaw = ut.textContent === btn.dataset.raw;
+  ut.textContent = showingRaw ? btn.dataset.masked : btn.dataset.raw;
+  btn.textContent = showingRaw ? "查看原文" : "回到脱敏稿";
+}
+
+async function analyzeUploaded(btn) {
+  const bubble = btn.closest(".bubble");
+  const text = bubble.querySelector(".ut").textContent;
+  if (!text || busy) return;
+  btn.textContent = "分析中…";
+  addUser("请帮我分析刚上传的这段材料");
+  setBusy(true);
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "这是当事人提供的材料（已脱敏）：\n" + text + "\n\n请分析这段材料对案件意味着什么，提取关键事实和时间节点。", sid: CHAT_SID || (SID || ""), persona: PERSONA })
+    });
+    const p = await r.json();
+    if (p.mode === "chat") {
+      CHAT_SID = p.sid || CHAT_SID;
+      addAi({ lead: p.reply });
+      setBusy(false);
+    } else {
+      CHAT_SID = p.chat_sid || p.sid || CHAT_SID;
+      handle(p);
+    }
+  } catch (e) {
+    addAi({ lead: "抱歉，出了点问题：" + e.message });
+    setBusy(false);
+  }
+}
+</script>
+</body>
+</html>

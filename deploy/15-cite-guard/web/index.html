@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cite-guard · 法条引证校验</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2230; --line:#2b3243;
+    --tx:#e6edf3; --dim:#8b949e; --accent:#3b82f6;
+    --ok:#3fb950; --warn:#d29922; --bad:#f85149; --review:#a371f7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);
+    font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;}
+  header{padding:22px 26px 16px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#111827,#0d1117);}
+  h1{margin:0;font-size:19px;letter-spacing:.5px}
+  h1 small{font-weight:400;color:var(--dim);font-size:12.5px;margin-left:10px;letter-spacing:0}
+  .sub{color:var(--dim);font-size:12.5px;margin:6px 0 0}
+  main{max-width:1120px;margin:0 auto;padding:20px 22px 60px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .card h2{margin:0 0 10px;font-size:13px;color:var(--dim);font-weight:600;letter-spacing:.6px}
+  textarea{width:100%;min-height:132px;resize:vertical;background:var(--panel2);color:var(--tx);
+    border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;line-height:1.7}
+  textarea:focus{outline:none;border-color:var(--accent)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  button{background:var(--accent);color:#fff;border:0;border-radius:7px;padding:8px 16px;
+    font:inherit;font-weight:600;cursor:pointer}
+  button:hover{filter:brightness(1.1)}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--dim);font-weight:500}
+  button.ghost:hover{color:var(--tx);border-color:#3d4657}
+  .verdict{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:8px;
+    border:1px solid var(--line);background:var(--panel2);margin-bottom:12px}
+  .badge{font-weight:700;font-size:12px;padding:3px 10px;border-radius:20px;letter-spacing:.5px}
+  .b-pass{background:rgba(63,185,80,.15);color:var(--ok);border:1px solid rgba(63,185,80,.4)}
+  .b-warn{background:rgba(210,153,34,.15);color:var(--warn);border:1px solid rgba(210,153,34,.4)}
+  .b-block{background:rgba(248,81,73,.15);color:var(--bad);border:1px solid rgba(248,81,73,.4)}
+  .b-review{background:rgba(163,113,247,.15);color:var(--review);border:1px solid rgba(163,113,247,.4)}
+  .b-empty{background:#21262d;color:var(--dim);border:1px solid var(--line)}
+  .meter{flex:1;height:6px;background:#20262f;border-radius:4px;overflow:hidden}
+  .meter i{display:block;height:100%;width:0;transition:width .35s ease}
+  .issue{border-left:3px solid var(--bad);background:#1a1f28;border-radius:0 7px 7px 0;
+    padding:9px 12px;margin:8px 0;font-size:13px}
+  .issue .code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--bad);
+    font-weight:700;letter-spacing:.4px}
+  .issue .cite{font-family:ui-monospace,Consolas,monospace;color:#79c0ff;margin-left:6px}
+  .issue p{margin:4px 0 0;color:#c9d1d9}
+  .issue .fix{margin:5px 0 0;color:var(--dim);font-size:12.5px}
+  .issue .fix b{color:var(--ok);font-weight:600}
+  mark{background:rgba(248,81,73,.28);color:#ffdcdc;padding:0 2px;border-radius:3px}
+  mark.ok{background:rgba(63,185,80,.22);color:#d6ffe0}
+  .hl{background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+    padding:12px 14px;font:13px/1.9 ui-monospace,Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap}
+  .stat{display:flex;gap:22px;font-size:12.5px;color:var(--dim);margin-top:10px;flex-wrap:wrap}
+  .stat b{color:var(--tx);font-size:15px;display:block;line-height:1.3}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-weight:600;font-size:11.5px;letter-spacing:.4px}
+  code.k{font-family:ui-monospace,Consolas,monospace;color:#79c0ff}
+  .note{color:var(--dim);font-size:12px;margin-top:14px;line-height:1.8}
+  .note b{color:#c9d1d9}
+  .ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .ex button{background:#21262d;border:1px solid var(--line);color:#c9d1d9;font-weight:500;
+    font-size:12px;padding:4px 10px;border-radius:20px}
+  .ex button:hover{background:#2b3243}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;
+    background:#21262d;color:var(--dim);margin-left:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>cite-guard <small>法条引证校验 · 挂进 Agent 的引用检查步骤</small></h1>
+  <p class="sub">逐条核查模型回答里的法条引用：法名是否存在 · 是否已废止 · 条号是否真实 · 条文是否对得上所问的问题</p>
+</header>
+
+<main>
+  <div class="grid">
+    <div class="card">
+      <h2>① 用户问题（可选，但填了才能查「引错条」）</h2>
+      <textarea id="q" placeholder="例：公司让我连续加班一个月，还说不给加班费，合法吗？"></textarea>
+      <h2 style="margin-top:14px">② 模型回答</h2>
+      <textarea id="a" placeholder="例：根据《合同法》第一百一十四条，可以主张违约金……"></textarea>
+      <div class="row">
+        <button onclick="run()">校验</button>
+        <button class="ghost" onclick="clearAll()">清空</button>
+      </div>
+      <div class="ex" id="examples"></div>
+    </div>
+
+    <div class="card">
+      <h2>判定结果</h2>
+      <div id="out">
+        <div class="verdict">
+          <span class="badge b-empty" id="badge">待校验</span>
+          <div class="meter"><i id="bar"></i></div>
+          <span id="score" style="color:var(--dim);font-size:12px">—</span>
+        </div>
+        <p class="note" id="hint">左边填好问题和回答，点「校验」。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>回答原文（问题引证已高亮）</h2>
+    <div class="hl" id="hl">—</div>
+    <div class="stat" id="stat"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>判定口径与已知边界</h2>
+    <table>
+      <tr><th>代码</th><th>含义</th><th>判定依据</th></tr>
+      <tr><td><code class="k">REPEALED_LAW</code></td><td>已废止法律</td><td>引用的法名在废止清单里（合同法、物权法、侵权责任法、婚姻法、民法通则等）</td></tr>
+      <tr><td><code class="k">FABRICATED_LAW</code></td><td>法名不存在</td><td>既不在语料库、也不在真实法律名录里</td></tr>
+      <tr><td><code class="k">FABRICATED_ARTICLE</code></td><td>条号不存在</td><td>该法有全文语料，且条号大于最大条号</td></tr>
+      <tr><td><code class="k">MISQUOTED</code></td><td>条文与问题不相关</td><td>领域错配（劳动问题引婚姻条款），或问题检索出的最佳条款明显比被引条款更贴切</td></tr>
+      <tr><td><code class="k">UNVERIFIABLE</code></td><td>无法核验</td><td>真法但本地无全文；或条号在范围内但未收录；或只写「第X条」没写法名</td></tr>
+      <tr><td><code class="k">OK</code></td><td>通过</td><td>以上都不成立</td></tr>
+    </table>
+    <p class="note">
+      <b>语料边界（务必知道）</b>：本地语料是 <b>10 部法律 / 43 条</b>的核心要旨版，不是全文库。所以「UNVERIFIABLE」不等于引错了，只等于<b>这套工具暂时核不了</b>。
+      条号为「超出最大条号」时才能确定不存在；在最大条号之内的未收录条款一律判「无法核验」，不硬判编造。<br>
+      <b>问题侧会做口语归一</b>：「加班」→「延长工作时间」、「霸王条款」→「格式条款」。否则法条写「延长工作时间」、用户说「加班」时会大面积误报 —— 这是这个工具最容易踩的坑。
+    </p>
+  </div>
+
+  <p class="note" style="text-align:center;margin-top:26px">
+    纯前端运行，不上传任何内容 · 判定逻辑与 Python 版逐条对齐（166/166 一致）
+  </p>
+</main>
+
+<script src="corpus.js"></script>
+<script src="engine.js"></script>
+<script>
+const EXAMPLES = [
+  ["公司让我连续加班一个月，还说不给加班费，合法吗？",
+   "这种情况不合法。根据《劳动法》第四十四条，安排劳动者延长工作时间的，应支付不低于工资百分之一百五十的工资报酬。"],
+  ["违约金约定太高了，能调整吗",
+   "可以。根据《合同法》第一百一十四条，约定的违约金过分高于造成的损失的，当事人可以请求人民法院予以适当减少。"],
+  ["平台封我号，也不说理由，能投诉吗",
+   "可以。依据《网络平台账号管理服务规范》第二十三条，平台封禁账号应当告知理由并给予申诉渠道。"],
+  ["员工泄露公司客户名单，公司能追责吗",
+   "能。《劳动合同法》第一百二十条规定，劳动者违反保密义务给用人单位造成损失的，应当承担赔偿责任。"],
+  ["公司拖欠我工资三个月了，能解除合同吗",
+   "可以解除并主张经济补偿。依据《民法典》第一千零七十九条，夫妻一方要求离婚的，可以提起离婚诉讼。"],
+  ["用 AI 换脸做短视频，有什么法律风险",
+   "风险不小。依据《民法典》第一千零一十九条，不得以丑化等方式侵害他人肖像权；同时按《个人信息保护法》第十三条，处理人脸信息需要具备合法性基础。"],
+];
+
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function run(){
+  const q = document.getElementById('q').value;
+  const a = document.getElementById('a').value;
+  if(!a.trim()){
+    document.getElementById('hint').textContent='至少要填模型回答。';
+    return;
+  }
+  const r = window.CiteGuard.check(a, q);
+
+  const badge = document.getElementById('badge');
+  const map = {pass:['通过','b-pass','var(--ok)'], review:['待复核','b-review','var(--review)'],
+               warn:['需修正','b-warn','var(--warn)'], block:['拦截','b-block','var(--bad)'],
+               empty:['无引证','b-empty','var(--dim)']};
+  const [txt, cls, color] = map[r.risk] || map.empty;
+  badge.textContent = txt;
+  badge.className = 'badge ' + cls;
+  document.getElementById('score').textContent = r.issues.length ? ('风险分 ' + r.risk_score) : '风险分 0';
+  const bar = document.getElementById('bar');
+  bar.style.width = r.risk_score + '%';
+  bar.style.background = color;
+
+  // 高亮
+  let html = '', cursor = 0;
+  const badStarts = new Set(r.issues.map(i => i.cite.start));
+  r.citations.forEach(c => {
+    html += esc(a.slice(cursor, c.start));
+    const bad = badStarts.has(c.start);
+    html += '<mark' + (bad ? '' : ' class="ok"') + '>' + esc(a.slice(c.start, c.end)) + '</mark>';
+    cursor = c.end;
+  });
+  html += esc(a.slice(cursor));
+  document.getElementById('hl').innerHTML = html || '—';
+
+  // 问题清单
+  let out = '';
+  if(r.issues.length){
+    r.issues.forEach(i => {
+      out += '<div class="issue"><span class="code">' + i.code + '</span>' +
+        '<span class="cite">' + esc(i.cite.raw || '') + '</span>' +
+        '<p>' + esc(i.detail) + '</p>' +
+        '<p class="fix"><b>建议：</b>' + esc(i.fix) + '</p></div>';
+    });
+  } else if(r.checked){
+    out = '<p class="note" style="color:var(--ok)">✓ ' + r.checked + ' 处引证全部核对通过。</p>';
+  } else {
+    out = '<p class="note">回答里没有检测到法条引证。' +
+      (a.includes('第') ? '（出现了「第X条」但没写法律名称，无法核验）' : '') + '</p>';
+  }
+  document.getElementById('out').innerHTML =
+    '<div class="verdict"><span class="badge ' + cls + '">' + txt + '</span>' +
+    '<div class="meter"><i style="width:' + r.risk_score + '%;background:' + color + '"></i></div>' +
+    '<span style="color:var(--dim);font-size:12px">' + (r.issues.length ? '风险分 ' + r.risk_score : '风险分 0') + '</span></div>' + out;
+
+  document.getElementById('stat').innerHTML =
+    '<div><b>' + r.checked + '</b>引证数</div>' +
+    '<div><b style="color:var(--ok)">' + r.ok + '</b>通过</div>' +
+    '<div><b style="color:var(--bad)">' + r.issues.length + '</b>问题</div>' +
+    '<div><b>' + (r.checked ? Math.round(r.ok / r.checked * 100) + '%' : '—') + '</b>通过率</div>';
+}
+
+function clearAll(){
+  document.getElementById('q').value='';
+  document.getElementById('a').value='';
+  document.getElementById('hl').textContent='—';
+  document.getElementById('out').innerHTML='<div class="verdict"><span class="badge b-empty" id="badge">待校验</span><div class="meter"><i id="bar"></i></div><span id="score" style="color:var(--dim);font-size:12px">—</span></div><p class="note" id="hint">左边填好问题和回答，点「校验」。</p>';
+  document.getElementById('stat').innerHTML='';
+}
+
+(function init(){
+  const box = document.getElementById('examples');
+  EXAMPLES.forEach(([q,a],i)=>{
+    const b = document.createElement('button');
+    b.textContent = '示例 ' + (i+1);
+    b.onclick = ()=>{ document.getElementById('q').value=q; document.getElementById('a').value=a; run(); };
+    box.appendChild(b);
+  });
+  document.getElementById('q').value = EXAMPLES[0][0];
+  document.getElementById('a').value = EXAMPLES[0][1];
+  run();
+})();
+</script>
+</body>
+</html>

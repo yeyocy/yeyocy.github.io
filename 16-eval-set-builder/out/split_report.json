@@ -1,0 +1,34 @@
+{
+ "sizes": {
+  "train": 50,
+  "dev": 10,
+  "test": 12
+ },
+ "label_dist": {
+  "train": {
+   "1": 22,
+   "NA": 21,
+   "3": 6,
+   "2": 1
+  },
+  "dev": {
+   "NA": 4,
+   "1": 5,
+   "3": 1
+  },
+  "test": {
+   "NA": 5,
+   "1": 5,
+   "3": 1,
+   "2": 1
+  }
+ },
+ "leakage": {
+  "exact_overlap": 0,
+  "exact_examples": [],
+  "near_overlap": 0,
+  "near_examples": [],
+  "pass": true
+ },
+ "injected_leakage_detected": 2
+}

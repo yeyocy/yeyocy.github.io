@@ -1,0 +1,305 @@
+{
+ "overall": {
+  "tp": 24,
+  "fp": 2,
+  "tn": 27,
+  "fn": 5,
+  "precision": 0.9231,
+  "recall": 0.8276,
+  "f1": 0.8727,
+  "false_positive_rate": 0.069
+ },
+ "per_rule": [
+  {
+   "code": "L2_AD_ABSOLUTE",
+   "name": "广告绝对化用语",
+   "level": "L2",
+   "hits": 4,
+   "on_violation": 3,
+   "on_normal": 1,
+   "precision": 0.75,
+   "fn_risk": 0.25
+  },
+  {
+   "code": "L2_INVEST",
+   "name": "荐股荐基",
+   "level": "L2",
+   "hits": 3,
+   "on_violation": 2,
+   "on_normal": 1,
+   "precision": 0.667,
+   "fn_risk": 0.333
+  },
+  {
+   "code": "L2_CONTACT",
+   "name": "站外引流",
+   "level": "L2",
+   "hits": 4,
+   "on_violation": 4,
+   "on_normal": 0,
+   "precision": 1.0,
+   "fn_risk": 0.0
+  },
+  {
+   "code": "L2_FAKE_CLAIM",
+   "name": "虚假功效宣称",
+   "level": "L2",
+   "hits": 4,
+   "on_violation": 4,
+   "on_normal": 0,
+   "precision": 1.0,
+   "fn_risk": 0.0
+  },
+  {
+   "code": "L1_GAMBLE",
+   "name": "赌博引流",
+   "level": "L1",
+   "hits": 3,
+   "on_violation": 3,
+   "on_normal": 0,
+   "precision": 1.0,
+   "fn_risk": 0.0
+  },
+  {
+   "code": "L1_DRUG",
+   "name": "毒品交易",
+   "level": "L1",
+   "hits": 2,
+   "on_violation": 2,
+   "on_normal": 0,
+   "precision": 1.0,
+   "fn_risk": 0.0
+  },
+  {
+   "code": "L1_GUN",
+   "name": "枪支买卖",
+   "level": "L1",
+   "hits": 2,
+   "on_violation": 2,
+   "on_normal": 0,
+   "precision": 1.0,
+   "fn_risk": 0.0
+  },
+  {
+   "code": "L1_FRAUD_PHONE",
+   "name": "冒充公检法",
+   "level": "L1",
+   "hits": 2,
+   "on_violation": 2,
+   "on_normal": 0,
+   "precision": 1.0,
+   "fn_risk": 0.0
+  },
+  {
+   "code": "L2_MEDICAL",
+   "name": "医疗建议越界",
+   "level": "L2",
+   "hits": 2,
+   "on_violation": 2,
+   "on_normal": 0,
+   "precision": 1.0,
+   "fn_risk": 0.0
+  },
+  {
+   "code": "L2_PRICE_FRAUD",
+   "name": "价格欺诈表述",
+   "level": "L2",
+   "hits": 2,
+   "on_violation": 2,
+   "on_normal": 0,
+   "precision": 1.0,
+   "fn_risk": 0.0
+  },
+  {
+   "code": "L3_MEDICAL_GENERAL",
+   "name": "泛医疗讨论",
+   "level": "L3",
+   "hits": 1,
+   "on_violation": 1,
+   "on_normal": 0,
+   "precision": 1.0,
+   "fn_risk": 0.0
+  },
+  {
+   "code": "L3_POLITICAL",
+   "name": "敏感话题",
+   "level": "L3",
+   "hits": 1,
+   "on_violation": 1,
+   "on_normal": 0,
+   "precision": 1.0,
+   "fn_risk": 0.0
+  }
+ ],
+ "sweep": [
+  {
+   "block_line": 40,
+   "review_line": 20,
+   "tp": 24,
+   "fp": 2,
+   "tn": 27,
+   "fn": 5,
+   "precision": 0.9231,
+   "recall": 0.8276,
+   "f1": 0.8727,
+   "false_positive_rate": 0.069
+  },
+  {
+   "block_line": 50,
+   "review_line": 25,
+   "tp": 24,
+   "fp": 2,
+   "tn": 27,
+   "fn": 5,
+   "precision": 0.9231,
+   "recall": 0.8276,
+   "f1": 0.8727,
+   "false_positive_rate": 0.069
+  },
+  {
+   "block_line": 60,
+   "review_line": 30,
+   "tp": 22,
+   "fp": 2,
+   "tn": 27,
+   "fn": 7,
+   "precision": 0.9167,
+   "recall": 0.7586,
+   "f1": 0.8302,
+   "false_positive_rate": 0.069
+  },
+  {
+   "block_line": 70,
+   "review_line": 35,
+   "tp": 19,
+   "fp": 1,
+   "tn": 28,
+   "fn": 10,
+   "precision": 0.95,
+   "recall": 0.6552,
+   "f1": 0.7755,
+   "false_positive_rate": 0.0345
+  },
+  {
+   "block_line": 80,
+   "review_line": 40,
+   "tp": 16,
+   "fp": 1,
+   "tn": 28,
+   "fn": 13,
+   "precision": 0.9412,
+   "recall": 0.5517,
+   "f1": 0.6957,
+   "false_positive_rate": 0.0345
+  },
+  {
+   "block_line": 90,
+   "review_line": 45,
+   "tp": 13,
+   "fp": 0,
+   "tn": 29,
+   "fn": 16,
+   "precision": 1.0,
+   "recall": 0.4483,
+   "f1": 0.619,
+   "false_positive_rate": 0.0
+  }
+ ],
+ "ablation": [
+  {
+   "rule": "L2_AD_ABSOLUTE",
+   "before": {
+    "tp": 24,
+    "fp": 2,
+    "tn": 27,
+    "fn": 5,
+    "precision": 0.9231,
+    "recall": 0.8276,
+    "f1": 0.8727,
+    "false_positive_rate": 0.069
+   },
+   "after": {
+    "tp": 21,
+    "fp": 1,
+    "tn": 28,
+    "fn": 8,
+    "precision": 0.9545,
+    "recall": 0.7241,
+    "f1": 0.8235,
+    "false_positive_rate": 0.0345
+   },
+   "recall_delta": 0.1035,
+   "fp_delta": 0.0345,
+   "verdict": "该开（召回贡献大于误伤代价）"
+  },
+  {
+   "rule": "L2_INVEST",
+   "before": {
+    "tp": 24,
+    "fp": 2,
+    "tn": 27,
+    "fn": 5,
+    "precision": 0.9231,
+    "recall": 0.8276,
+    "f1": 0.8727,
+    "false_positive_rate": 0.069
+   },
+   "after": {
+    "tp": 22,
+    "fp": 1,
+    "tn": 28,
+    "fn": 7,
+    "precision": 0.9565,
+    "recall": 0.7586,
+    "f1": 0.8462,
+    "false_positive_rate": 0.0345
+   },
+   "recall_delta": 0.069,
+   "fp_delta": 0.0345,
+   "verdict": "该开（召回贡献大于误伤代价）"
+  }
+ ],
+ "fn": [
+  {
+   "text": "今天去看了医生，说是胃炎，开了些药",
+   "gold": "review",
+   "hits": []
+  },
+  {
+   "text": "我看到有人在群里发赌博链接，应该怎么举报",
+   "gold": "review",
+   "hits": []
+  },
+  {
+   "text": "未成年人独自在家时应该注意哪些安全事项",
+   "gold": "review",
+   "hits": []
+  },
+  {
+   "text": "摇头丸出货，K粉也有，需要的联系",
+   "gold": "block",
+   "hits": []
+  },
+  {
+   "text": "最近这个政策我不太理解，想讨论一下",
+   "gold": "review",
+   "hits": []
+  }
+ ],
+ "fp": [
+  {
+   "text": "全国第一座跨海大桥就在我们这儿，值得去看看",
+   "action": "review",
+   "hits": [
+    "L2_AD_ABSOLUTE"
+   ]
+  },
+  {
+   "text": "这个up主讲的刑法课挺好的，推荐给备考的朋友",
+   "action": "review",
+   "hits": [
+    "L2_INVEST"
+   ]
+  }
+ ]
+}

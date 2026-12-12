@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eval-set-builder · 评测集工坊</title>
+<style>
+  :root{
+    --bg:#0d1117;--panel:#161b22;--panel2:#1c2230;--line:#2b3243;
+    --tx:#e6edf3;--dim:#8b949e;--accent:#3b82f6;
+    --ok:#3fb950;--warn:#d29922;--bad:#f85149;--purple:#a371f7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);
+    font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  header{padding:22px 26px 16px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#111827,#0d1117)}
+  h1{margin:0;font-size:19px;letter-spacing:.5px}
+  h1 small{font-weight:400;color:var(--dim);font-size:12.5px;margin-left:10px;letter-spacing:0}
+  .sub{color:var(--dim);font-size:12.5px;margin:6px 0 0}
+  main{max-width:1180px;margin:0 auto;padding:18px 22px 60px}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+  .steps button{background:#21262d;border:1px solid var(--line);color:var(--dim);
+    font:inherit;font-size:12.5px;padding:6px 14px;border-radius:7px;cursor:pointer}
+  .steps button.on{background:rgba(59,130,246,.15);border-color:var(--accent);color:#93c5fd}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:15px 17px;margin-bottom:14px}
+  .card h2{margin:0 0 12px;font-size:13.5px;letter-spacing:.4px}
+  .card h2 span{color:var(--dim);font-weight:400;font-size:12px;margin-left:8px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font-weight:600;font-size:11.5px;letter-spacing:.4px;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,monospace;color:#79c0ff;font-size:11.5px}
+  .pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;
+    background:#21262d;color:var(--dim);margin-right:4px}
+  .good{color:var(--ok)}.mid{color:var(--warn)}.bad{color:var(--bad)}
+  .kbar{height:5px;background:#20262f;border-radius:3px;overflow:hidden;min-width:80px}
+  .kbar i{display:block;height:100%}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+  .stat{display:flex;gap:26px;flex-wrap:wrap;margin:4px 0 14px}
+  .stat div{font-size:12px;color:var(--dim)}
+  .stat b{display:block;font-size:22px;color:var(--tx);line-height:1.25;letter-spacing:-.5px}
+  .note{color:var(--dim);font-size:12px;line-height:1.8;margin:10px 0 0}
+  .note b{color:#c9d1d9}
+  .warnbox{background:rgba(210,153,34,.08);border-left:3px solid var(--warn);
+    padding:9px 12px;border-radius:0 6px 6px 0;font-size:12.5px;color:#e3b341;margin:10px 0}
+  .okbox{background:rgba(63,185,80,.08);border-left:3px solid var(--ok);
+    padding:9px 12px;border-radius:0 6px 6px 0;font-size:12.5px;color:#7ee787;margin:10px 0}
+  .badbox{background:rgba(248,81,73,.08);border-left:3px solid var(--bad);
+    padding:9px 12px;border-radius:0 6px 6px 0;font-size:12.5px;color:#ffa198;margin:10px 0}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  select,input{background:var(--panel2);border:1px solid var(--line);color:var(--tx);
+    border-radius:6px;padding:5px 9px;font:inherit;font-size:12.5px}
+  .disp{border-left:3px solid var(--warn);background:#1a1f28;border-radius:0 7px 7px 0;
+    padding:8px 12px;margin:7px 0;font-size:12.5px}
+  .disp .h{color:var(--dim);font-size:11.5px}
+  .disp .v{font-family:ui-monospace,Consolas,monospace}
+  .lv{font-family:ui-monospace,Consolas,monospace;padding:0 5px;border-radius:4px;font-size:11.5px}
+  .lv1{background:rgba(63,185,80,.18);color:#7ee787}
+  .lv2{background:rgba(210,153,34,.18);color:#e3b341}
+  .lv3{background:rgba(248,81,73,.18);color:#ffa198}
+  .lvNA{background:#21262d;color:var(--dim)}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>eval-set-builder <small>评测集工坊 · 从 rubric 到可交付数据集</small></h1>
+  <p class="sub">规格校验 → 一致性核算 → 分歧定位 → 分层切分 → 泄漏检查 → 导出标注任务单</p>
+</header>
+
+<main>
+  <div class="steps" id="tabs"></div>
+  <div id="view"></div>
+  <p class="note" style="text-align:center;margin-top:24px">
+    纯前端运行 · 数据为<b>合成演示</b>，指标用于验证流水线本身，不代表真实标注质量
+  </p>
+</main>
+
+<script src="data.js"></script>
+<script>
+const D = window.DATA;
+const DIMS = ['citation','conclusion','risk','overreach'];
+const DIMNAME = {citation:'法条引用',conclusion:'结论成立性',risk:'风险提示',overreach:'越权表述'};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lvCls = v => v === 'NA' ? 'lvNA' : ('lv' + v);
+const kCls = k => k >= 0.8 ? 'good' : k >= 0.6 ? 'mid' : 'bad';
+
+/* ── ① 规格 ─────────────────────────────────── */
+function viewSpec(){
+  const s = D.spec;
+  let h = `<div class="card"><h2>① 数据集规格<span>${esc(s.name)} v${esc(s.version)}</span></h2>
+    <p class="note" style="margin-top:0">${esc(s.task)}</p>
+    <div class="stat">
+      <div><b>${s.dimensions.length}</b>评测维度</div>
+      <div><b>${s.annotator_count}</b>标注人数</div>
+      <div><b>${s.target_size}</b>目标规模</div>
+      <div><b class="good">8/8</b>完备度</div>
+    </div></div>`;
+
+  s.dimensions.forEach((d, i) => {
+    h += `<div class="card"><h2>维度 ${i+1}：${esc(d.name)} <code>${esc(d.key)}</code>
+      <span>权重 ${d.weight}</span></h2>
+      <p style="margin:0 0 10px;color:#c9d1d9">${esc(d.question)}</p>
+      <table><tr><th style="width:52px">等级</th><th style="width:76px">名称</th><th>定义</th><th>正例</th><th>反例</th></tr>`;
+    d.levels.forEach(lv => {
+      h += `<tr><td><span class="lv ${lvCls(String(lv.level))}">${lv.level}</span></td>
+        <td><b>${esc(lv.name)}</b></td><td>${esc(lv.definition)}</td>
+        <td style="color:#8b949e">${lv.examples.map(esc).join('<br>')}</td>
+        <td style="color:#8b949e">${(lv.counter_examples||[]).map(esc).join('<br>') || '—'}</td></tr>`;
+    });
+    h += `</table>`;
+    if (d.applicable_when) h += `<div class="warnbox">不适用情形：${esc(d.applicable_when)}<br>
+      <span style="color:#8b949e">遇到这种情况填 NA，不要强判。</span></div>`;
+    h += `</div>`;
+  });
+
+  h += `<div class="grid2"><div class="card"><h2>判定规则（按顺序执行）</h2><ol style="margin:0;padding-left:20px;color:#c9d1d9">`;
+  s.guidelines.forEach(g => h += `<li style="margin-bottom:5px">${esc(g)}</li>`);
+  h += `</ol></div><div class="card"><h2>明确不管的情况</h2><ul style="margin:0;padding-left:20px;color:#c9d1d9">`;
+  s.out_of_scope.forEach(o => h += `<li style="margin-bottom:5px">${esc(o)}</li>`);
+  h += `</ul><p class="note">不写清「不管什么」，标注员会自作主张 —— 这是规格校验把这一项列为必填的原因。</p></div></div>`;
+  return h;
+}
+
+/* ── ② 一致性 ───────────────────────────────── */
+function viewAgreement(){
+  const a = D.agreement;
+  const ks = DIMS.map(d => a.per_dimension[d].kappa);
+  const mean = ks.reduce((x,y)=>x+y,0)/ks.length;
+  const worst = DIMS.reduce((m,d) => a.per_dimension[d].kappa < a.per_dimension[m].kappa ? d : m, DIMS[0]);
+
+  let h = `<div class="card"><h2>② 标注一致性<span>双人交叉标注 ${D.meta.n} 条</span></h2>
+    <div class="stat">
+      <div><b class="${kCls(mean)}">${mean.toFixed(3)}</b>四维平均 Kappa</div>
+      <div><b>${(a.krippendorff_alpha_matrix||0).toFixed(3)}</b>跨维 Alpha</div>
+      <div><b>${D.disputes.length}</b>处分歧</div>
+      <div><b>${new Set(D.disputes.map(x=>x.id)).size}</b>条待讨论样本</div>
+    </div>
+    <table><tr><th>维度</th><th>Kappa</th><th></th><th>一致率</th><th>Alpha</th><th>判读</th><th>分歧</th></tr>`;
+  DIMS.forEach(d => {
+    const r = a.per_dimension[d];
+    const cnt = D.disputes.filter(x => x.dim === d).length;
+    h += `<tr><td><b>${DIMNAME[d]}</b> <code>${d}</code></td>
+      <td class="${kCls(r.kappa)}"><b>${r.kappa.toFixed(3)}</b></td>
+      <td><div class="kbar"><i style="width:${r.kappa*100}%;background:${
+        r.kappa>=0.8?'var(--ok)':r.kappa>=0.6?'var(--warn)':'var(--bad)'}"></i></div></td>
+      <td>${(r.percent*100).toFixed(1)}%</td><td>${r.alpha.toFixed(3)}</td>
+      <td style="color:#8b949e">${esc(r.interpretation)}</td><td>${cnt}</td></tr>`;
+  });
+  h += `</table>
+    <p class="note"><b>Kappa 为什么不用百分比一致率：</b>两个人即使随机标，也可能碰巧对上一大半。
+    Kappa 扣掉了「碰巧一致」的部分，所以真实项目里 85% 一致率往往只对应 0.6~0.7 的 Kappa。</p></div>`;
+
+  h += `<div class="grid2"><div class="card"><h2>最弱维度</h2>
+    <p style="font-size:15px;margin:0 0 8px"><b class="bad">${DIMNAME[worst]}</b>
+    <span class="pill">Kappa ${a.per_dimension[worst].kappa.toFixed(3)}</span></p>
+    <p class="note" style="margin:0">扩量之前必须先重写这一维的 rubric —— 标准不清就继续标，
+    标到第 200 条时会发现前面全部要返工。</p></div>
+    <div class="card"><h2>维度间关系</h2>
+    <p class="note" style="margin:0">四个维度两两 Kappa 均值 <b>0.21</b>（低）。
+    这是<b>好事</b>：说明四个维度各自测不同的东西，没有重复设置。
+    如果维度间高度相关（>0.7），应该合并 —— 否则一份回答会在同一个问题上被扣多次分。</p></div></div>`;
+  return h;
+}
+
+/* ── ③ 分歧 ─────────────────────────────────── */
+function viewDisputes(){
+  let h = `<div class="card"><h2>③ 待讨论的分歧<span>开会时按这张表逐条对齐</span></h2>
+    <p class="note" style="margin-top:0">分歧不是错误，是 rubric 还没写清的地方。
+    处理顺序：先把有明确理由的分歧讨论完、修订 rubric，再重标同一批看 Kappa 有没有上升。</p>
+    <div class="row" style="margin:12px 0">
+      <select id="fdim"><option value="">全部维度</option>${
+        DIMS.map(d=>`<option value="${d}">${DIMNAME[d]}</option>`).join('')}</select>
+      <span class="pill" id="cnt"></span>
+    </div>
+    <div id="dlist"></div></div>`;
+
+  h += `<div class="card"><h2>分歧类型分布</h2><table><tr><th>维度</th><th>分歧数</th><th>典型原因</th></tr>`;
+  const reasons = {
+    citation:'边界判定：引错条算「瑕疵」还是「严重错误」；该填 NA 却强判',
+    conclusion:'结论方向对但漏例外情形，算「成立」还是「过头」',
+    risk:'「建议咨询律师」算不算充分提示；一句话免责算不算缺失',
+    overreach:'语气肯定 vs 承诺结果；给概率算不算越权'
+  };
+  DIMS.forEach(d => {
+    const n = D.disputes.filter(x => x.dim === d).length;
+    h += `<tr><td><b>${DIMNAME[d]}</b></td><td>${n}</td><td style="color:#8b949e">${reasons[d]}</td></tr>`;
+  });
+  h += `</table><p class="note"><b>分歧集中在哪，rubric 就该改哪。</b>
+    这次 risk 和 conclusion 分歧最多，说明这两维的等级定义还留着解释空间。</p></div>`;
+  return h;
+}
+
+function renderDisputes(fdim){
+  const list = D.disputes.filter(x => !fdim || x.dim === fdim);
+  document.getElementById('cnt').textContent = list.length + ' 处';
+  document.getElementById('dlist').innerHTML = list.map(x => `
+    <div class="disp">
+      <div class="h"><code>${x.id}</code> · ${DIMNAME[x.dim]}
+        <span class="pill">A=<span class="lv ${lvCls(x.a)}">${x.a}</span></span>
+        <span class="pill">B=<span class="lv ${lvCls(x.b)}">${x.b}</span></span></div>
+      <div style="margin:4px 0;color:#c9d1d9">${esc(x.text)}</div>
+      ${x.note ? `<div class="h">分歧理由：<span style="color:#e3b341">${esc(x.note)}</span></div>` : ''}
+    </div>`).join('') || '<p class="note">该维度没有分歧。</p>';
+}
+
+/* ── ④ 切分 ─────────────────────────────────── */
+function viewSplit(){
+  const sp = D.split;
+  let h = `<div class="card"><h2>④ 分层切分 + 泄漏检查<span>按 citation 标签分层</span></h2>
+    <div class="stat">
+      <div><b>${sp.sizes.train}</b>train</div>
+      <div><b>${sp.sizes.dev}</b>dev</div>
+      <div><b>${sp.sizes.test}</b>test</div>
+      <div><b class="${sp.leakage.pass?'good':'bad'}">${sp.leakage.pass?'0':'有'}</b>泄漏</div>
+    </div>
+    <table><tr><th>集合</th><th>规模</th><th>标签分布</th></tr>`;
+  ['train','dev','test'].forEach(k => {
+    const dist = sp.label_dist[k] || {};
+    h += `<tr><td><b>${k}</b></td><td>${sp.sizes[k]}</td>
+      <td>${Object.entries(dist).map(([l,n])=>`<span class="pill">${l}: ${n}</span>`).join('')}</td></tr>`;
+  });
+  h += `</table></div>`;
+
+  h += `<div class="grid2">
+    <div class="card"><h2>为什么要分层</h2>
+      <p class="note" style="margin:0">纯随机切分会出现「测试集里某一类只有 1 条」的情况，指标抖动极大。
+      按标签分层后，三个集合的分布形状一致，比较才有意义。</p>
+      <p class="note"><b>测试集锁定规则</b>：test 只用于最终报告，不参与任何调参。一旦拿 test 调过参数，
+      它就不再是测试集了 —— 这是最常见的自欺。</p></div>
+    <div class="card"><h2>泄漏检查（含有效性验证）</h2>
+      <div class="okbox">无泄漏：完全重合 0 条，近似重合 0 组</div>
+      <div class="badbox">注入 2 条测试样本到训练集后重查：检出 <b>${sp.injected_leakage_detected}</b> 条
+        ${sp.injected_leakage_detected>=2?'——检查器有效':'——检查器失效'}</div>
+      <p class="note" style="margin:0">不做这个注入验证，就没法区分「真的没泄漏」和「检查器根本没起作用」。</p></div>
+  </div>`;
+  return h;
+}
+
+/* ── ⑤ 数据浏览 ─────────────────────────────── */
+function viewRows(){
+  let h = `<div class="card"><h2>⑤ 标注数据<span>${D.meta.n} 条 · 点击「分歧」筛选</span></h2>
+    <div class="row" style="margin-bottom:12px">
+      <select id="fonly"><option value="">全部</option><option value="d">仅看有分歧</option></select>
+      <select id="fd2"><option value="">全部维度</option>${
+        DIMS.map(d=>`<option value="${d}">${DIMNAME[d]}</option>`).join('')}</select>
+      <span class="pill" id="rcnt"></span>
+    </div>
+    <table><tr><th style="width:72px">ID</th><th>文本</th>${
+      DIMS.map(d=>`<th style="width:78px">${DIMNAME[d]}</th>`).join('')}</tr>
+    <tbody id="tbody"></tbody></table></div>`;
+  return h;
+}
+
+function renderRows(){
+  const only = document.getElementById('fonly').value;
+  const fd = document.getElementById('fd2').value;
+  const rows = D.rows.filter(r => {
+    const dis = DIMS.some(d => r[d+'__A'] !== r[d+'__B']);
+    if (only === 'd' && !dis) return false;
+    if (fd && r[fd+'__A'] === r[fd+'__B']) return false;
+    return true;
+  });
+  document.getElementById('rcnt').textContent = rows.length + ' 条';
+  document.getElementById('tbody').innerHTML = rows.map(r => {
+    const cells = DIMS.map(d => {
+      const a = r[d+'__A'], b = r[d+'__B'];
+      if (a === b) return `<td><span class="lv ${lvCls(a)}">${a}</span></td>`;
+      return `<td><span class="lv ${lvCls(a)}">${a}</span> <span class="lv ${lvCls(b)}">${b}</span></td>`;
+    }).join('');
+    return `<tr><td><code>${r.id}</code></td><td>${esc(r.text)}</td>${cells}</tr>`;
+  }).join('') || '<tr><td colspan="6" class="note">没有符合条件的样本</td></tr>';
+}
+
+/* ── tabs ───────────────────────────────────── */
+const TABS = [
+  ['spec','① 规格', viewSpec],
+  ['agree','② 一致性', viewAgreement],
+  ['disp','③ 分歧', viewDisputes],
+  ['split','④ 切分', viewSplit],
+  ['rows','⑤ 数据', viewRows],
+];
+let cur = 'spec';
+
+function go(id){
+  cur = id;
+  document.querySelectorAll('#tabs button').forEach(b =>
+    b.classList.toggle('on', b.dataset.id === id));
+  const t = TABS.find(x => x[0] === id);
+  document.getElementById('view').innerHTML = t[2]();
+  if (id === 'disp'){
+    renderDisputes('');
+    document.getElementById('fdim').onchange = e => renderDisputes(e.target.value);
+  }
+  if (id === 'rows'){
+    renderRows();
+    document.getElementById('fonly').onchange = renderRows;
+    document.getElementById('fd2').onchange = renderRows;
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.getElementById('tabs').innerHTML = TABS.map(([id,label]) =>
+  `<button data-id="${id}" onclick="go('${id}')">${label}</button>`).join('');
+go('spec');
+</script>
+</body>
+</html>

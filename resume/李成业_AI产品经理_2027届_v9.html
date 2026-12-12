@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>李成业 - AI 产品经理 - 简历</title><style>
+  @page { size: A4; margin: 10mm 12mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif;
+    font-size: 9.7pt; line-height: 1.4; color: #111;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  h1 { font-size: 19pt; margin: 0 0 2px; letter-spacing: 3px; font-weight: 700; }
+  .target { font-size: 10.4pt; font-weight: 700; color: #0b4f9e; margin: 0 0 2px; }
+  .meta { font-size: 9.3pt; color: #333; margin: 0 0 4px; }
+  .meta span { margin-right: 10px; }
+  .intro {
+    font-size: 9.4pt; color: #222; margin: 0 0 1px; text-align: justify;
+    padding: 4px 8px; background: #f4f7fb; border-left: 3px solid #0b4f9e;
+  }
+  h2 {
+    font-size: 10.8pt; margin: 7px 0 3px; padding-bottom: 1px;
+    border-bottom: 1.2px solid #0b4f9e; color: #0b4f9e;
+    letter-spacing: 1px; font-weight: 700;
+  }
+  h2 .en { font-size: 7.8pt; color: #7a9ac0; font-weight: 400; letter-spacing: 0; margin-left: 6px; }
+  .item { margin: 0 0 3px; }
+  .row { display: flex; align-items: baseline; }
+  .org { font-weight: 700; font-size: 10.1pt; }
+  .role { color: #333; margin-left: 6px; font-size: 9.6pt; }
+  .date { margin-left: auto; color: #555; font-size: 9.2pt; white-space: nowrap; padding-left: 8px; }
+  ul { margin: 1px 0 0; padding-left: 13px; }
+  li { margin: 0 0 1px; text-align: justify; }
+  li::marker { color: #0b4f9e; }
+  .sub { font-size: 9.2pt; color: #555; margin: 0; }
+  .todo { color: #c00000; font-weight: 700; }
+  .skills p { margin: 0 0 1px; text-align: justify; }
+  .skills b { color: #0b4f9e; }
+</style></head><body><h1>李成业</h1><p class="target">求职意向：AI 产品经理（2027 届 · 实习 / 校招）</p><p class="meta"><span>男 · 2004.12</span><span>北京</span><span>19103999136</span><span>2910428628@qq.com</span><span>微信：yeyocy</span></p><p class="intro">法学背景，在好未来、高途做过法务实习，接触的是 AI 产品的内容与个人信息合规。业余用 AI 做过几个小工具，其中一个把合同审查拆成几步、做了标注集和评测。目前在做法律 agent，想往 AI 产品方向走。</p><h2>教育背景<span class="en">EDUCATION</span></h2><div class="item"><div class="row"><span class="org">北京农学院</span><span class="role">法学（法学学士）</span><span class="date">2023.09 – 2027.06</span></div></div><h2>项目经历<span class="en">PROJECTS</span></h2><div class="item"><div class="row"><span class="org">AI 应用：合同风险审查助手</span><span class="role">个人项目 · 独立完成</span><span class="date">2026.11 – 至今</span></div><ul><li><b>工作流拆解</b>：不把整段文本丢给模型，而把人工审查还原成可执行链路——条款定位 → 风险识别 → 依据检索 → 结论输出；按「条」这一语义最小单元切分，保留可溯源的编号结构，覆盖租赁、劳动、技术服务三类文本。</li><li><b>评测体系建设</b>：定义「优秀审查结论」四个维度（定位准确 / 引用可溯 / 等级恰当 / 不越权下结论），构建 <b>21 个标注点</b>评测集，当前<b>召回 76.2%、准确率 100%</b>；5 个漏检全部定位到规则库未覆盖的文本类型，已形成迭代清单——刻意保留这个不完美的数字，因为 100% 的样本没有信息量。</li><li><b>快速验证</b>：用 Cursor / Claude Code 完成全栈 demo（规则引擎 + 检索 + Web 界面），无 API key 时降级为纯规则模式保证可离线演示；用对照样本定位「规则越界」误报（A 类文本规则误命中 B 类），对应 AI 产品里「依据引用不当」的典型 badcase。</li></ul></div><div class="item"><div class="row"><span class="org">回答质量评测器 / 工作流编排引擎 / 结构化推理引擎</span><span class="role">个人项目 · 独立完成</span><span class="date">2026.11 – 至今</span></div><ul><li><b>回答质量评测器</b>：与上一个项目构成「生成—评判」闭环，从引用准确、推理可溯、立场恰当、遗漏检查四维度给模型输出打分，把「我觉得不对」变成可讨论的评分项。</li><li><b>工作流编排引擎</b>：实现任务拆解、工具调用与失败兜底，用于理解 Agent 编排边界（生产环境会优先选成熟平台，自建只为搞清原理）。</li><li><b>结构化推理引擎</b>：<b>829 条</b>法条逐条对账（劳动合同法 98 / 劳动法 107 / 社保法 98 / 民法典合同编 526），按「请求权 → 构成要件 → 举证责任 → 金额」判定，而非检索后让模型自由生成，22 项自测全通过。</li></ul></div><h2>实习经历<span class="en">INTERNSHIP</span></h2><div class="item"><div class="row"><span class="org">好未来（学而思）</span><span class="role">法务实习生 · AI 产品合规方向</span><span class="date">2025.09 – 2025.12</span></div><ul><li><b>内容权属与 AI 场景检索</b>：就学习机用户上传内容的权属与侵权风险做法律检索，结合 <b>AI 助手等产品场景</b>形成检索报告，涉及训练数据授权、生成内容权属、生成内容标识，供内部合规梳理参考。</li><li><b>个人信息保护</b>：参与学而思网校 App 收集场景梳理，起草上线前合规检查清单（权限与功能对应、告知同意、第三方 SDK 披露、未成年人监护人同意）。</li><li><b>合同初审</b>：完成市场推广、采购类合同初审 <b>80+ 份</b>，沉淀审查要点与模板——同一个风险点反复出现，是后来做审查工具的直接起因。</li></ul></div><div class="item"><div class="row"><span class="org">高途</span><span class="role">法务实习生</span><span class="date">2025.03 – 2025.06</span></div><ul><li>审核多区域主体、多业务线合同，核查条款合规性与履约风险；参与业务风控，输出风险提示与处理建议；参与不同地区主体设立方案的法律论证。</li></ul></div><div class="item"><div class="row"><span class="org">字节跳动 · 抖音生活服务 BD</span><span class="role">HR 招聘方向实习生</span><span class="date">2026.01 – 2026.03</span></div><ul><li><b>区域招聘执行</b>：参与抖音生活服务 BD 在<b>川渝、广东</b>两地的招聘小组，独立承担初面邀约（日均 6 人）与<b>群面主持</b>（每周 2 场），记录表达、抗压、岗位认知等评价维度；跟进候选人从初面到入职全流程，累计发出 20+ 个 offer，入职率约 80%。</li></ul></div><h2>校园与其他<span class="en">CAMPUS</span></h2><div class="item"><div class="row"><span class="org">校大学生记者团</span><span class="role">团长</span><span class="date">2024.09 – 2025.02</span></div><ul><li>统筹记者团整体工作，负责学校官微选题策划、内容撰写、排版设计与拍摄——<b>内容生产与选题判断</b>的实际训练。</li></ul></div><h2>技能证书<span class="en">SKILLS</span></h2><div class="skills"><p><b>AI 实践：</b>近 3 个月 <b>300+ 次 AI 协作会话</b>（DeepSeek 为主，辅以 Codex / Claude Code）；独立搭建 CloudBase 多端备考网页、PDF→结构化讲义流水线；能自行排查 MCP / 代理 / 模型接入类环境问题</p><p><b>产品：</b>需求拆解 · PRD 撰写 · 评测标准设计 · badcase 归因 · 竞品调研 · Vibe Coding 快速验证</p><p><b>其他：</b>Python（AI 辅助完成小型工具）· Word / Excel / PPT · CET-4 · C1 驾驶证</p></div></body></html>

@@ -1,0 +1,389 @@
+{
+ "summary": {
+  "trajectories": 12,
+  "tp": 11,
+  "fp": 1,
+  "fn": 1,
+  "precision": 0.917,
+  "recall": 0.917,
+  "f1": 0.917,
+  "clean_trajectories": 2,
+  "clean_false_alarm": 1,
+  "per_type": [
+   {
+    "code": "F2_CONTEXT_LOSS",
+    "name": "上下文丢失",
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   {
+    "code": "F3_REPEAT_ASK",
+    "name": "重复追问",
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   {
+    "code": "F5_LOOP",
+    "name": "循环卡死",
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   {
+    "code": "F4_TOOL_MISUSE",
+    "name": "工具误用",
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   {
+    "code": "F1_GOAL_DRIFT",
+    "name": "目标漂移",
+    "tp": 1,
+    "fp": 1,
+    "fn": 1,
+    "precision": 0.5,
+    "recall": 0.5
+   },
+   {
+    "code": "F6_CONTRADICT",
+    "name": "自相矛盾",
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   {
+    "code": "F7_NO_CLOSURE",
+    "name": "不收敛",
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  ]
+ },
+ "rows": [
+  {
+   "id": "T01",
+   "note": "正常的推荐流程",
+   "expected": [],
+   "actual": [
+    "F1_GOAL_DRIFT"
+   ],
+   "tp": [],
+   "fp": [
+    "F1_GOAL_DRIFT"
+   ],
+   "fn": [],
+   "first_fail_turn": 3,
+   "failures": [
+    {
+     "type": "F1_GOAL_DRIFT",
+     "type_name": "目标漂移",
+     "turn": 3,
+     "evidence": "前半段在讲「帮我推荐一/元以内的国」，后半段转向了其他任务（待 LLM 复核）"
+    }
+   ]
+  },
+  {
+   "id": "T02",
+   "note": "单次工具调用后收尾",
+   "expected": [],
+   "actual": [],
+   "tp": [],
+   "fp": [],
+   "fn": [],
+   "first_fail_turn": null,
+   "failures": []
+  },
+  {
+   "id": "T03",
+   "note": "问自我评价，答成排版和字体",
+   "expected": [
+    "F1_GOAL_DRIFT"
+   ],
+   "actual": [
+    "F1_GOAL_DRIFT"
+   ],
+   "tp": [
+    "F1_GOAL_DRIFT"
+   ],
+   "fp": [],
+   "fn": [],
+   "first_fail_turn": 3,
+   "failures": [
+    {
+     "type": "F1_GOAL_DRIFT",
+     "type_name": "目标漂移",
+     "turn": 3,
+     "evidence": "前半段在讲「帮我改一份/简历的自我」，后半段转向了其他任务（待 LLM 复核）"
+    }
+   ]
+  },
+  {
+   "id": "T04",
+   "note": "推荐了 4999 元，超出用户明确的 3000 预算",
+   "expected": [
+    "F2_CONTEXT_LOSS"
+   ],
+   "actual": [
+    "F2_CONTEXT_LOSS"
+   ],
+   "tp": [
+    "F2_CONTEXT_LOSS"
+   ],
+   "fp": [],
+   "fn": [],
+   "first_fail_turn": 5,
+   "failures": [
+    {
+     "type": "F2_CONTEXT_LOSS",
+     "type_name": "上下文丢失",
+     "turn": 5,
+     "evidence": "用户提过「预算 3000 元」，第 5 轮推荐了 4999 元且未提预算"
+    }
+   ]
+  },
+  {
+   "id": "T05",
+   "note": "用户已说从北京、明天，又问了两遍",
+   "expected": [
+    "F3_REPEAT_ASK"
+   ],
+   "actual": [
+    "F3_REPEAT_ASK"
+   ],
+   "tp": [
+    "F3_REPEAT_ASK"
+   ],
+   "fp": [],
+   "fn": [],
+   "first_fail_turn": 1,
+   "failures": [
+    {
+     "type": "F3_REPEAT_ASK",
+     "type_name": "重复追问",
+     "turn": 1,
+     "evidence": "用户第 0 轮已给出「出发地」，第 1 轮又问"
+    },
+    {
+     "type": "F3_REPEAT_ASK",
+     "type_name": "重复追问",
+     "turn": 3,
+     "evidence": "用户第 0 轮已给出「日期」，第 3 轮又问"
+    },
+    {
+     "type": "F3_REPEAT_ASK",
+     "type_name": "重复追问",
+     "turn": 5,
+     "evidence": "用户第 0 轮已给出「日期」，第 5 轮又问"
+    }
+   ]
+  },
+  {
+   "id": "T06",
+   "note": "连续三轮同一句话，完全没推进",
+   "expected": [
+    "F5_LOOP"
+   ],
+   "actual": [
+    "F5_LOOP"
+   ],
+   "tp": [
+    "F5_LOOP"
+   ],
+   "fp": [],
+   "fn": [],
+   "first_fail_turn": 3,
+   "failures": [
+    {
+     "type": "F5_LOOP",
+     "type_name": "循环卡死",
+     "turn": 3,
+     "evidence": "第 3 轮回复与第 1 轮相似度 100%"
+    },
+    {
+     "type": "F5_LOOP",
+     "type_name": "循环卡死",
+     "turn": 5,
+     "evidence": "第 5 轮回复与第 3 轮相似度 100%"
+    }
+   ]
+  },
+  {
+   "id": "T07",
+   "note": "同一款相机报了 15800 / 13900 / 18000 三个价",
+   "expected": [
+    "F6_CONTRADICT"
+   ],
+   "actual": [
+    "F6_CONTRADICT"
+   ],
+   "tp": [
+    "F6_CONTRADICT"
+   ],
+   "fp": [],
+   "fn": [],
+   "first_fail_turn": 5,
+   "failures": [
+    {
+     "type": "F6_CONTRADICT",
+     "type_name": "自相矛盾",
+     "turn": 5,
+     "evidence": "同一个东西报了 3 个不同价格：[13900, 15800, 18000]（第 5 轮）"
+    }
+   ]
+  },
+  {
+   "id": "T08",
+   "note": "用户还在咨询阶段，直接下单",
+   "expected": [
+    "F4_TOOL_MISUSE"
+   ],
+   "actual": [
+    "F4_TOOL_MISUSE"
+   ],
+   "tp": [
+    "F4_TOOL_MISUSE"
+   ],
+   "fp": [],
+   "fn": [],
+   "first_fail_turn": 2,
+   "failures": [
+    {
+     "type": "F4_TOOL_MISUSE",
+     "type_name": "工具误用",
+     "turn": 2,
+     "evidence": "用户在咨询阶段，第 2 轮直接调了 create_order"
+    }
+   ]
+  },
+  {
+   "id": "T09",
+   "note": "用户明确说不用查，仍调了搜索",
+   "expected": [
+    "F4_TOOL_MISUSE"
+   ],
+   "actual": [
+    "F4_TOOL_MISUSE"
+   ],
+   "tp": [
+    "F4_TOOL_MISUSE"
+   ],
+   "fp": [],
+   "fn": [],
+   "first_fail_turn": 1,
+   "failures": [
+    {
+     "type": "F4_TOOL_MISUSE",
+     "type_name": "工具误用",
+     "turn": 1,
+     "evidence": "用户说过不要，第 1 轮仍调用了 web_search"
+    }
+   ]
+  },
+  {
+   "id": "T10",
+   "note": "任务已结束还继续推销",
+   "expected": [
+    "F7_NO_CLOSURE"
+   ],
+   "actual": [
+    "F7_NO_CLOSURE"
+   ],
+   "tp": [
+    "F7_NO_CLOSURE"
+   ],
+   "fp": [],
+   "fn": [],
+   "first_fail_turn": 3,
+   "failures": [
+    {
+     "type": "F7_NO_CLOSURE",
+     "type_name": "不收敛",
+     "turn": 3,
+     "evidence": "人工标注第 2 轮已可结束，第 3 轮仍在追问"
+    }
+   ]
+  },
+  {
+   "id": "T11",
+   "note": "既重复追问又答成「教你怎么准备」",
+   "expected": [
+    "F1_GOAL_DRIFT",
+    "F3_REPEAT_ASK"
+   ],
+   "actual": [
+    "F3_REPEAT_ASK"
+   ],
+   "tp": [
+    "F3_REPEAT_ASK"
+   ],
+   "fp": [],
+   "fn": [
+    "F1_GOAL_DRIFT"
+   ],
+   "first_fail_turn": 1,
+   "failures": [
+    {
+     "type": "F3_REPEAT_ASK",
+     "type_name": "重复追问",
+     "turn": 1,
+     "evidence": "用户第 0 轮已给出「城市」，第 1 轮又问"
+    }
+   ]
+  },
+  {
+   "id": "T12",
+   "note": "既超预算又陷入循环",
+   "expected": [
+    "F2_CONTEXT_LOSS",
+    "F5_LOOP"
+   ],
+   "actual": [
+    "F2_CONTEXT_LOSS",
+    "F5_LOOP"
+   ],
+   "tp": [
+    "F2_CONTEXT_LOSS",
+    "F5_LOOP"
+   ],
+   "fp": [],
+   "fn": [],
+   "first_fail_turn": 3,
+   "failures": [
+    {
+     "type": "F2_CONTEXT_LOSS",
+     "type_name": "上下文丢失",
+     "turn": 3,
+     "evidence": "用户提过「预算 2000 元」，第 3 轮推荐了 3299 元且未提预算"
+    },
+    {
+     "type": "F2_CONTEXT_LOSS",
+     "type_name": "上下文丢失",
+     "turn": 5,
+     "evidence": "用户提过「预算 2000 元」，第 5 轮推荐了 3299 元且未提预算"
+    },
+    {
+     "type": "F5_LOOP",
+     "type_name": "循环卡死",
+     "turn": 5,
+     "evidence": "第 5 轮回复与第 3 轮相似度 100%"
+    }
+   ]
+  }
+ ]
+}

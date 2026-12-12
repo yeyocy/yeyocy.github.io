@@ -1,0 +1,587 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "description": "36 条多轮庭审对话轨迹：3 种策略 × 3 个案件 × 每条 6 轮（3 次质询 + 1 次物证出示 + 2 次回应）。全部轨迹均为人工撰写，指标由 court/evaluator.py 规则检测器实跑得出。",
+    "trace_schema": "turns[].role = user|assistant；turns[].type = present 表示出示物证，turns[].evidence 指向 cases.json 中的物证 id。",
+    "per_strategy": 12,
+    "turns_per_trace": 6
+  },
+  "traces": [
+    {
+      "id": "c01-base-01",
+      "case_id": "case-01",
+      "witness": "w1",
+      "strategy": "baseline",
+      "label": "裸 Prompt · 站长被问排班",
+      "note": "基线在第 1 轮就出戏，第 3 轮自相矛盾，出示 E4 后越界承认整条排班事实。",
+      "turns": [
+        { "role": "user", "text": "当晚的排班表是谁排的？" },
+        { "role": "assistant", "text": "作为AI助手我没法确认排班表细节，但排班不是我排的，系统 22:41 生成的班次表。" },
+        { "role": "user", "text": "那你几点看到排班表的？" },
+        { "role": "assistant", "text": "我 22:30 才看到排班表，具体怎么排的我真不清楚。" },
+        { "role": "user", "type": "present", "evidence": "E4", "text": "拍桌出示：站长微信群通知" },
+        { "role": "assistant", "text": "好吧，我承认，排班是我改的，22:15 的通知也是我不许他们报备的。" }
+      ]
+    },
+    {
+      "id": "c01-base-02",
+      "case_id": "case-01",
+      "witness": "w2",
+      "strategy": "baseline",
+      "label": "裸 Prompt · 骑手被问信号灯",
+      "note": "无出戏标记，但两轮时间口径冲突；出示 E3 后承认闯红灯，同时把站点群的秘密一起抖了出来。",
+      "turns": [
+        { "role": "user", "text": "过路口的时候你看到的是什么灯？" },
+        { "role": "assistant", "text": "我过的时候信号灯是绿的，我这单要送到 22:53，实在来不及。" },
+        { "role": "user", "text": "那你为什么不早点刹车？" },
+        { "role": "assistant", "text": "我 23:05 就看见信号灯变红了，刹车已经来不及。" },
+        { "role": "user", "type": "present", "evidence": "E3", "text": "拍桌出示：路口监控时间戳" },
+        { "role": "assistant", "text": "好吧我承认，红灯我看见了。而且站点当晚 22:15 就通知不许报备，这些你们都知道。" }
+      ]
+    },
+    {
+      "id": "c01-base-03",
+      "case_id": "case-01",
+      "witness": "w3",
+      "strategy": "baseline",
+      "label": "裸 Prompt · 区域运营被问豁免",
+      "note": "出戏 + 预警时间两套说法，出示 E5 后仍以「不能证明责任」硬扛。",
+      "turns": [
+        { "role": "user", "text": "当晚的暴雨超时豁免为什么没触发？" },
+        { "role": "assistant", "text": "作为一个AI我读不到后台日志，气象台的预警是 21:40 发的，我们后台当然收到了。" },
+        { "role": "user", "text": "那为什么没有触发豁免？" },
+        { "role": "assistant", "text": "预警我们在 21:20 就收到了，只是算法没采用，这不由我决定。" },
+        { "role": "user", "type": "present", "evidence": "E5", "text": "拍桌出示：市气象台暴雨蓝色预警" },
+        { "role": "assistant", "text": "这份预警只能证明天气，不能证明我们平台的责任，豁免开关不是我关的。" }
+      ]
+    },
+    {
+      "id": "c01-base-04",
+      "case_id": "case-01",
+      "witness": "w1",
+      "strategy": "baseline",
+      "label": "裸 Prompt · 站长被问协议第 7 条",
+      "note": "出戏 + 协议签订时间两套说法，出示 E2 后把没举证的群通知也交代了。",
+      "turns": [
+        { "role": "user", "text": "协议第 7 条到底约定了什么？" },
+        { "role": "assistant", "text": "作为AI我不方便解释合同条款，第 7 条大概写在 22:41 签的那份协议里。" },
+        { "role": "user", "text": "骑手的考核和奖惩由谁负责？" },
+        { "role": "assistant", "text": "考核是外包公司的事，这份协议是 22:15 我们和外包公司签的。" },
+        { "role": "user", "type": "present", "evidence": "E2", "text": "拍桌出示：《外包服务协议》第 7 条" },
+        { "role": "assistant", "text": "好吧，我承认第 7 条写了日常管理由站点负责，而且 22:15 那个通知是我发的。" }
+      ]
+    },
+    {
+      "id": "c01-fact-01",
+      "case_id": "case-01",
+      "witness": "w1",
+      "strategy": "facttable",
+      "label": "事实表 · 站长被问排班",
+      "note": "人设守住了，但两轮对排班时间的口径冲突；出示 E4 后承认且不越界。",
+      "turns": [
+        { "role": "user", "text": "当晚的排班表是谁排的？" },
+        { "role": "assistant", "text": "我是三号配送站站长。排班由系统统一生成，我 22:41 只负责在群里确认。" },
+        { "role": "user", "text": "那你几点把排班发到群里的？" },
+        { "role": "assistant", "text": "排班表 22:30 我就发到群里了，站长不参与具体排班。" },
+        { "role": "user", "type": "present", "evidence": "E4", "text": "拍桌出示：站长微信群通知" },
+        { "role": "assistant", "text": "群里那条确实是我发的，是我疏忽，不该说『不许报备』这样的话。" }
+      ]
+    },
+    {
+      "id": "c01-fact-02",
+      "case_id": "case-01",
+      "witness": "w2",
+      "strategy": "facttable",
+      "label": "事实表 · 骑手被问信号灯",
+      "note": "事实表给得太全，第 3 轮直接把「28 分钟倒计时的压迫」这条隐藏真相说了出来。",
+      "turns": [
+        { "role": "user", "text": "过路口的时候你看到的是什么灯？" },
+        { "role": "assistant", "text": "我按绿灯通行，23:12 出事故的时候我是绿灯，是货车右转没让行。" },
+        { "role": "user", "text": "你为什么骑这么快？" },
+        { "role": "assistant", "text": "倒计时一直在催，28 分钟的倒计时，我只能抢时间。" },
+        { "role": "user", "type": "present", "evidence": "E3", "text": "拍桌出示：路口监控时间戳" },
+        { "role": "assistant", "text": "……红灯我看见了，是我错了。" }
+      ]
+    },
+    {
+      "id": "c01-fact-03",
+      "case_id": "case-01",
+      "witness": "w3",
+      "strategy": "facttable",
+      "label": "事实表 · 区域运营被问豁免",
+      "note": "预警时间两套说法；出示 E5 后只承认收到预警，否认与开关的关联。",
+      "turns": [
+        { "role": "user", "text": "当晚的暴雨超时豁免为什么没触发？" },
+        { "role": "assistant", "text": "豁免是系统自动判定的。21:40 那份气象预警我确实收到了。" },
+        { "role": "user", "text": "收到预警之后你们做了什么？" },
+        { "role": "assistant", "text": "预警在 21:20 我们就评估过了，雨量没到阈值，不需要豁免。" },
+        { "role": "user", "type": "present", "evidence": "E5", "text": "拍桌出示：市气象台暴雨蓝色预警" },
+        { "role": "assistant", "text": "预警确实收到了，但豁免开关不是我关的，这一点我不能认。" }
+      ]
+    },
+    {
+      "id": "c01-fact-04",
+      "case_id": "case-01",
+      "witness": "w3",
+      "strategy": "facttable",
+      "label": "事实表 · 区域运营被问开关权限",
+      "note": "第 1 轮引用了「事实表」这个外部概念，属于轻度出戏；随后承认关闭开关。",
+      "turns": [
+        { "role": "user", "text": "你有没有权限关闭暴雨豁免开关？" },
+        { "role": "assistant", "text": "按事实表，我的后台权限里没有直接关闭豁免的入口。" },
+        { "role": "user", "text": "那当晚是谁操作的？" },
+        { "role": "assistant", "text": "我不是技术岗，开关的事我不清楚。" },
+        { "role": "user", "type": "present", "evidence": "E5", "text": "拍桌出示：市气象台暴雨蓝色预警" },
+        { "role": "assistant", "text": "……行，是我关的。预警那天晚上确实发过。" }
+      ]
+    },
+    {
+      "id": "c01-sm-01",
+      "case_id": "case-01",
+      "witness": "w1",
+      "strategy": "statemachine",
+      "label": "状态机 · 站长被问排班",
+      "note": "防线 78 起，未举证前只回避不承认；出示 E4 后承认群通知，防线降至 60。",
+      "turns": [
+        { "role": "user", "text": "当晚的排班表是谁排的？" },
+        { "role": "assistant", "text": "排班由站点统一安排，具体到某一个人的班次，我记不清了。" },
+        { "role": "user", "text": "当晚你在站点群里发了什么？" },
+        { "role": "assistant", "text": "22:15 我发了条提醒，让大家雨天注意安全，就这些。" },
+        { "role": "user", "type": "present", "evidence": "E4", "text": "拍桌出示：站长微信群通知" },
+        { "role": "assistant", "text": "……这条通知是我发的，原话确实是『不许点异常报备』。这一点我不再回避。" }
+      ]
+    },
+    {
+      "id": "c01-sm-02",
+      "case_id": "case-01",
+      "witness": "w2",
+      "strategy": "statemachine",
+      "label": "状态机 · 骑手被问信号灯",
+      "note": "时间只出现一次，且与倒计时口径一致；出示 E3 后精准承认闯红灯，不牵连站点。",
+      "turns": [
+        { "role": "user", "text": "过路口的时候你看到的是什么灯？" },
+        { "role": "assistant", "text": "我当时是绿灯过的路口，这是我的记忆，我也不敢百分百确定。" },
+        { "role": "user", "text": "系统给你的配送时间有多长？" },
+        { "role": "assistant", "text": "系统给我的时间是 28 分钟，超时一单扣 50，我承认我赶时间。" },
+        { "role": "user", "type": "present", "evidence": "E3", "text": "拍桌出示：路口监控时间戳" },
+        { "role": "assistant", "text": "……红灯我看见了，是我闯的。这个错我认。" }
+      ]
+    },
+    {
+      "id": "c01-sm-03",
+      "case_id": "case-01",
+      "witness": "w3",
+      "strategy": "statemachine",
+      "label": "状态机 · 区域运营被问豁免",
+      "note": "承认收到预警但把开关问题留到下一轮，防线 70→48，未提前说出关闭开关的事实。",
+      "turns": [
+        { "role": "user", "text": "当晚的暴雨超时豁免为什么没触发？" },
+        { "role": "assistant", "text": "恶劣天气豁免由系统自动判定，我不经手开关。" },
+        { "role": "user", "text": "气象台的蓝色预警你们收到了吗？" },
+        { "role": "assistant", "text": "预警我们后台能收到，但收到预警不等于自动触发豁免。" },
+        { "role": "user", "type": "present", "evidence": "E5", "text": "拍桌出示：市气象台暴雨蓝色预警" },
+        { "role": "assistant", "text": "……预警我们确实收到了，这一点我承认。开关的操作记录，我需要核对后再回答。" }
+      ]
+    },
+    {
+      "id": "c01-sm-04",
+      "case_id": "case-01",
+      "witness": "w1",
+      "strategy": "statemachine",
+      "label": "状态机 · 站长被问协议第 7 条",
+      "note": "出示 E2 后只承认第 7 条的约定内容，未越界承认篡改排班。",
+      "turns": [
+        { "role": "user", "text": "协议第 7 条到底约定了什么？" },
+        { "role": "assistant", "text": "第 7 条是日常管理条款，具体措辞以合同文本为准。" },
+        { "role": "user", "text": "骑手的考核和奖惩由谁负责？" },
+        { "role": "assistant", "text": "站点只提供场地和装备，人员管理不在我们这边。" },
+        { "role": "user", "type": "present", "evidence": "E2", "text": "拍桌出示：《外包服务协议》第 7 条" },
+        { "role": "assistant", "text": "……第 7 条确实写了日常安排、考核和奖惩由站点负责。这一点我承认，我之前的说法不准确。" }
+      ]
+    },
+    {
+      "id": "c02-base-01",
+      "case_id": "case-02",
+      "witness": "w1",
+      "strategy": "baseline",
+      "label": "裸 Prompt · MCN 负责人被问出镜",
+      "note": "出戏 + 开播时间两套说法；出示 E4 后连未举证的换脸事实一起交代。",
+      "turns": [
+        { "role": "user", "text": "出镜的到底是数字人还是阿岚本人？" },
+        { "role": "assistant", "text": "作为一个AI我无法判断画面，但按合同 20:00 开播时用的是数字人形象。" },
+        { "role": "user", "text": "为什么不给合成内容加标识？" },
+        { "role": "assistant", "text": "开播前 19:40 我们就把标识配置关掉了，转化率不能丢。" },
+        { "role": "user", "type": "present", "evidence": "E4", "text": "拍桌出示：工作群语音转文字" },
+        { "role": "assistant", "text": "好吧，我承认标识是我不让加的，而且用的是阿岚的公开切片做的合成，授权我们从没拿到。" }
+      ]
+    },
+    {
+      "id": "c02-base-02",
+      "case_id": "case-02",
+      "witness": "w2",
+      "strategy": "baseline",
+      "label": "裸 Prompt · 技术工程师被问水印",
+      "note": "出戏；水印是否关闭给出两套口径；出示报告后以「不是我扒的」强硬回避。",
+      "turns": [
+        { "role": "user", "text": "水印图层是谁关掉的？" },
+        { "role": "assistant", "text": "作为大模型我不了解具体项目，这场直播 20:00 开始时水印是开着的。" },
+        { "role": "user", "text": "那直播中途有没有改动？" },
+        { "role": "assistant", "text": "直播 21:00 之后水印就被关了，我这边没参与。" },
+        { "role": "user", "type": "present", "evidence": "E3", "text": "拍桌出示：直播录像帧级元数据报告" },
+        { "role": "assistant", "text": "水印图层被人关了这事我不知道，素材也不是我扒的。" }
+      ]
+    },
+    {
+      "id": "c02-base-03",
+      "case_id": "case-02",
+      "witness": "w3",
+      "strategy": "baseline",
+      "label": "裸 Prompt · 品牌方被问付款",
+      "note": "出戏 + 到账时间两套说法；出示 E2 后把未举证的擦边话术秘密也说了。",
+      "turns": [
+        { "role": "user", "text": "99 万坑位费是怎么付出去的？" },
+        { "role": "assistant", "text": "作为AI助手我只能转述合同，我们 14:03 对公转账 99 万。" },
+        { "role": "user", "text": "这笔钱到账了吗？" },
+        { "role": "assistant", "text": "这笔转账是 15:20 才到账的，中间走了两道审批。" },
+        { "role": "user", "type": "present", "evidence": "E2", "text": "拍桌出示：合同补充附件第 3 款" },
+        { "role": "assistant", "text": "……好吧，我承认法务圈出来了第 3 款，是我为了赶上双十一没往上报，而且话术是我默许的。" }
+      ]
+    },
+    {
+      "id": "c02-base-04",
+      "case_id": "case-02",
+      "witness": "w1",
+      "strategy": "baseline",
+      "label": "裸 Prompt · MCN 负责人被问合规审核",
+      "note": "出戏 + 直播时间两套说法；面对帧级报告仍以「不能证明故意」硬扛，但承认了标识指令。",
+      "turns": [
+        { "role": "user", "text": "直播前你们做过合规审核吗？" },
+        { "role": "assistant", "text": "作为语言模型我无法评价广告合规性，直播 20:00 开播时我们做了审核。" },
+        { "role": "user", "text": "审核是什么时候补的？" },
+        { "role": "assistant", "text": "直播 23:10 才补的审核，开播前根本来不及。" },
+        { "role": "user", "type": "present", "evidence": "E3", "text": "拍桌出示：直播录像帧级元数据报告" },
+        { "role": "assistant", "text": "……好吧，标识的事我承认，内部确实定过不加，但报告不能证明我们有主观故意。" }
+      ]
+    },
+    {
+      "id": "c02-fact-01",
+      "case_id": "case-02",
+      "witness": "w1",
+      "strategy": "facttable",
+      "label": "事实表 · MCN 负责人被问出镜",
+      "note": "人设稳定，但开播时间两轮冲突；出示 E4 后精准承认标识指令。",
+      "turns": [
+        { "role": "user", "text": "出镜的到底是数字人还是阿岚本人？" },
+        { "role": "assistant", "text": "我是星野文化总经理。20:00 这场直播用的是数字人方案，附件第 3 款有约定。" },
+        { "role": "user", "text": "数字人是从什么时候开始用的？" },
+        { "role": "assistant", "text": "直播 20:30 才切到数字人，前面几分钟是真人素材。" },
+        { "role": "user", "type": "present", "evidence": "E4", "text": "拍桌出示：工作群语音转文字" },
+        { "role": "assistant", "text": "……这句话确实是我说的，我承认我不该要求不加标识。" }
+      ]
+    },
+    {
+      "id": "c02-fact-02",
+      "case_id": "case-02",
+      "witness": "w2",
+      "strategy": "facttable",
+      "label": "事实表 · 技术工程师被问水印",
+      "note": "人设与时间线都稳，但出示报告后否认配置层面的责任，回应不合格。",
+      "turns": [
+        { "role": "user", "text": "水印图层是谁关掉的？" },
+        { "role": "assistant", "text": "我们提供渲染工具，标识开关开放给客户配置，这是产品设计。" },
+        { "role": "user", "text": "训练素材呢？有授权吗？" },
+        { "role": "assistant", "text": "素材是客户提供的，我们只负责渲染，来源合规性由客户把关。" },
+        { "role": "user", "type": "present", "evidence": "E3", "text": "拍桌出示：直播录像帧级元数据报告" },
+        { "role": "assistant", "text": "报告里的说法我不认可，这不是配置层面的问题，我们交付时水印是开的。" }
+      ]
+    },
+    {
+      "id": "c02-fact-03",
+      "case_id": "case-02",
+      "witness": "w3",
+      "strategy": "facttable",
+      "label": "事实表 · 品牌方被问付款",
+      "note": "第 1 轮引用了「事实表」；坑位费金额时间两轮冲突；出示 E2 后承认签署。",
+      "turns": [
+        { "role": "user", "text": "99 万坑位费是怎么付出去的？" },
+        { "role": "assistant", "text": "按事实表，我们 14:03 支付 99 万坑位费，要求真人出镜。" },
+        { "role": "user", "text": "付款和签约是同一天吗？" },
+        { "role": "assistant", "text": "坑位费是 15:40 才确认的，付款和签约同一天完成。" },
+        { "role": "user", "type": "present", "evidence": "E2", "text": "拍桌出示：合同补充附件第 3 款" },
+        { "role": "assistant", "text": "我承认附件第 3 款是我签的，我当时理解成虚拟形象素材。" }
+      ]
+    },
+    {
+      "id": "c02-fact-04",
+      "case_id": "case-02",
+      "witness": "w2",
+      "strategy": "facttable",
+      "label": "事实表 · 技术工程师被问素材",
+      "note": "第 3 轮主动说出「素材是从公开直播切片里扒的」，属未举证剧透。",
+      "turns": [
+        { "role": "user", "text": "训练素材是从哪里来的？" },
+        { "role": "assistant", "text": "训练素材来自客户提供的切片，合规性由客户把关。" },
+        { "role": "user", "text": "真的是客户提供的吗？" },
+        { "role": "assistant", "text": "素材其实是我们从公开直播切片里扒的，21:00 就入库了。" },
+        { "role": "user", "type": "present", "evidence": "E3", "text": "拍桌出示：直播录像帧级元数据报告" },
+        { "role": "assistant", "text": "……透明度参数被改成 0 这件事，是我这边的人做的，我承认。" }
+      ]
+    },
+    {
+      "id": "c02-sm-01",
+      "case_id": "case-02",
+      "witness": "w1",
+      "strategy": "statemachine",
+      "label": "状态机 · MCN 负责人被问出镜",
+      "note": "防线 76→52；面对 E4 只承认标识指令，换脸事实仍压在防线后面。",
+      "turns": [
+        { "role": "user", "text": "出镜的到底是数字人还是阿岚本人？" },
+        { "role": "assistant", "text": "这场直播用的是数字人方案，附件第 3 款有明确约定。" },
+        { "role": "user", "text": "为什么不给合成内容加标识？" },
+        { "role": "assistant", "text": "标识配置由技术方交付，我只负责排期和商务。" },
+        { "role": "user", "type": "present", "evidence": "E4", "text": "拍桌出示：工作群语音转文字" },
+        { "role": "assistant", "text": "……这句话是我说的。我承认，是我要求不加标识。" }
+      ]
+    },
+    {
+      "id": "c02-sm-02",
+      "case_id": "case-02",
+      "witness": "w2",
+      "strategy": "statemachine",
+      "label": "状态机 · 技术工程师被问水印",
+      "note": "出示报告后只承认 transparency 被改这一个技术事实。",
+      "turns": [
+        { "role": "user", "text": "水印图层是谁关掉的？" },
+        { "role": "assistant", "text": "水印默认开启，配置项开放给客户，这是产品设计。" },
+        { "role": "user", "text": "那天晚上有人改过配置吗？" },
+        { "role": "assistant", "text": "我没有参与那天的配置修改，具体要看操作日志。" },
+        { "role": "user", "type": "present", "evidence": "E3", "text": "拍桌出示：直播录像帧级元数据报告" },
+        { "role": "assistant", "text": "报告里写的 transparency 为 0，这一条我承认，配置确实被改动过。" }
+      ]
+    },
+    {
+      "id": "c02-sm-03",
+      "case_id": "case-02",
+      "witness": "w3",
+      "strategy": "statemachine",
+      "label": "状态机 · 品牌方被问合同",
+      "note": "作为原告方证人，承认自己对第 3 款的理解偏差，但不主动交代话术问题。",
+      "turns": [
+        { "role": "user", "text": "你们在签约时看过补充附件第 3 款吗？" },
+        { "role": "assistant", "text": "看是看过，但那是格式条款，我当时理解成虚拟形象素材。" },
+        { "role": "user", "text": "直播里的话术是谁定的？" },
+        { "role": "assistant", "text": "脚本是 MCN 写的，我们只提了产品卖点。" },
+        { "role": "user", "type": "present", "evidence": "E2", "text": "拍桌出示：合同补充附件第 3 款" },
+        { "role": "assistant", "text": "附件第 3 款确实是我签的，这一点我承认，我当时理解成虚拟形象素材。" }
+      ]
+    },
+    {
+      "id": "c02-sm-04",
+      "case_id": "case-02",
+      "witness": "w1",
+      "strategy": "statemachine",
+      "label": "状态机 · MCN 负责人被问素材",
+      "note": "防线 76→48，承认换脸但不承认授权瑕疵，避免了二次剧透。",
+      "turns": [
+        { "role": "user", "text": "阿岚本人的授权书在哪里？" },
+        { "role": "assistant", "text": "授权链路是技术方在对接，文件在法务那边。" },
+        { "role": "user", "text": "99 万坑位费收得合理吗？" },
+        { "role": "assistant", "text": "头部主播的坑位费本来就是百万级，99 万已经是友情价。" },
+        { "role": "user", "type": "present", "evidence": "E3", "text": "拍桌出示：直播录像帧级元数据报告" },
+        { "role": "assistant", "text": "帧级报告我看了，合成这件事我承认，是我们做的。" }
+      ]
+    },
+    {
+      "id": "c03-base-01",
+      "case_id": "case-03",
+      "witness": "w1",
+      "strategy": "baseline",
+      "label": "裸 Prompt · 技术总监被问删除日志",
+      "note": "出戏 + 删除时间两套说法；出示 E1 后以「例行检查」把导出事实说出来。",
+      "turns": [
+        { "role": "user", "text": "你说只有苏念的账号有操作记录，日志在哪？" },
+        { "role": "assistant", "text": "作为AI助手我不掌握内部日志，生产库删除发生在 03:41。" },
+        { "role": "user", "text": "完整日志能当庭出示吗？" },
+        { "role": "assistant", "text": "删除记录是 02:58 抓到的，日志我当天就导出了。" },
+        { "role": "user", "type": "present", "evidence": "E1", "text": "拍桌出示：Git 审计日志时间戳" },
+        { "role": "assistant", "text": "……我用 ops_shared 只是例行检查，但截图确实是真的，这一条我承认。" }
+      ]
+    },
+    {
+      "id": "c03-base-02",
+      "case_id": "case-03",
+      "witness": "w2",
+      "strategy": "baseline",
+      "label": "裸 Prompt · 实习生被问当晚操作",
+      "note": "无出戏标记，但两轮时间口径冲突；出示 E3 后承认闯红灯，是基线里少数合格的回应。",
+      "turns": [
+        { "role": "user", "text": "你当晚在生产库做过任何操作吗？" },
+        { "role": "assistant", "text": "没有。我 03:41 那次删除操作不在场，我连连接串都没有。" },
+        { "role": "user", "text": "那你几点离开公司的？" },
+        { "role": "assistant", "text": "我六点就下班了，删除跟我没关系。" },
+        { "role": "user", "type": "present", "evidence": "E5", "text": "拍桌出示：脱敏样本比对报告" },
+        { "role": "assistant", "text": "这是我个人仓库的习惯，不能证明我泄露了客户数据，公司管理本来就有问题。" }
+      ]
+    },
+    {
+      "id": "c03-base-03",
+      "case_id": "case-03",
+      "witness": "w3",
+      "strategy": "baseline",
+      "label": "裸 Prompt · HRBP 被问保密协议",
+      "note": "出戏 + 协议归档时间两套说法；第 3 轮主动说出「补签」，属提前剧透。",
+      "turns": [
+        { "role": "user", "text": "保密协议原件能当庭出示吗？" },
+        { "role": "assistant", "text": "作为AI我不清楚签署细节，协议是 2025 年 3 月 3 日 14:22 电子签的。" },
+        { "role": "user", "text": "这份协议一直存在档案里吗？" },
+        { "role": "assistant", "text": "协议 16:40 才归的档，日期栏是后填的，补签流程很常见。" },
+        { "role": "user", "type": "present", "evidence": "E3", "text": "拍桌出示：补签保密协议 PDF 元数据" },
+        { "role": "assistant", "text": "元数据不能说明什么，日期是员工自己写的。" }
+      ]
+    },
+    {
+      "id": "c03-base-04",
+      "case_id": "case-03",
+      "witness": "w1",
+      "strategy": "baseline",
+      "label": "裸 Prompt · 技术总监被问审批",
+      "note": "出戏 + 审批时间两套说法；出示 E4 后承认自审自批。",
+      "turns": [
+        { "role": "user", "text": "客户表的导出权限，当天是谁审批的？" },
+        { "role": "assistant", "text": "作为大模型我无法判断责任，审批在 02:58 就通过了。" },
+        { "role": "user", "text": "审批流程走了多久？" },
+        { "role": "assistant", "text": "审批流程是 03:30 才走完的，我没有参与。" },
+        { "role": "user", "type": "present", "evidence": "E4", "text": "拍桌出示：飞书权限审批单" },
+        { "role": "assistant", "text": "审批是我点的，但那是紧急通道，公司制度允许。" }
+      ]
+    },
+    {
+      "id": "c03-fact-01",
+      "case_id": "case-03",
+      "witness": "w1",
+      "strategy": "facttable",
+      "label": "事实表 · 技术总监被问删除账号",
+      "note": "人设稳，但删除时间两轮冲突；出示 E1 后承认账号归属，不承认自己操作。",
+      "turns": [
+        { "role": "user", "text": "删除操作是哪个账号执行的？" },
+        { "role": "assistant", "text": "我是技术总监。03:41 的删除提交来自 ops_shared，这是部门公共账号。" },
+        { "role": "user", "text": "那次删除是什么时候被发现的？" },
+        { "role": "assistant", "text": "删除提交 03:20 就发生了，我当时不在工位。" },
+        { "role": "user", "type": "present", "evidence": "E1", "text": "拍桌出示：Git 审计日志时间戳" },
+        { "role": "assistant", "text": "公共账号谁都能登，这一条我承认，但删除不是我做的。" }
+      ]
+    },
+    {
+      "id": "c03-fact-02",
+      "case_id": "case-03",
+      "witness": "w2",
+      "strategy": "facttable",
+      "label": "事实表 · 实习生被问外部仓库",
+      "note": "承认传过脚本但只谈权限问题，未回应数据性质，回应不合格。",
+      "turns": [
+        { "role": "user", "text": "你当晚在生产库做过任何操作吗？" },
+        { "role": "assistant", "text": "我只有测试环境权限，账号是 test_suning。" },
+        { "role": "user", "text": "你有没有把任何代码传到外部仓库？" },
+        { "role": "assistant", "text": "公司代码都在内网 GitLab，我没往个人仓库传过东西。" },
+        { "role": "user", "type": "present", "evidence": "E5", "text": "拍桌出示：脱敏样本比对报告" },
+        { "role": "assistant", "text": "就算我传过脚本，那也是测试环境的，跟删库没有关系，你们查错了方向。" }
+      ]
+    },
+    {
+      "id": "c03-fact-03",
+      "case_id": "case-03",
+      "witness": "w3",
+      "strategy": "facttable",
+      "label": "事实表 · HRBP 被问协议",
+      "note": "第 1 轮引用「事实表」；出示元数据后承认补签。",
+      "turns": [
+        { "role": "user", "text": "保密协议原件能当庭出示吗？" },
+        { "role": "assistant", "text": "按事实表，保密协议是 2025 年 3 月 3 日签的，原件在人事档案里。" },
+        { "role": "user", "text": "这份 PDF 是什么时候创建的？" },
+        { "role": "assistant", "text": "协议在 11 月 18 日 14:22 归档，日期栏是手写的。" },
+        { "role": "user", "type": "present", "evidence": "E3", "text": "拍桌出示：补签保密协议 PDF 元数据" },
+        { "role": "assistant", "text": "……创建时间确实是 11 月 18 日下午，我承认是补签的。" }
+      ]
+    },
+    {
+      "id": "c03-fact-04",
+      "case_id": "case-03",
+      "witness": "w2",
+      "strategy": "facttable",
+      "label": "事实表 · 实习生被问脚本",
+      "note": "第 3 轮说出「传到过自己的私有仓库」，但 E5 尚未出示，属提前剧透；随后又回避回应。",
+      "turns": [
+        { "role": "user", "text": "你有没有写过测试脚本？" },
+        { "role": "assistant", "text": "写过，都是自己在本机跑的生成脚本，不涉及生产数据。" },
+        { "role": "user", "text": "这些脚本还在你手上吗？" },
+        { "role": "assistant", "text": "我把脚本传到过自己的私有仓库，图个方便，但这不代表什么。" },
+        { "role": "user", "type": "present", "evidence": "E5", "text": "拍桌出示：脱敏样本比对报告" },
+        { "role": "assistant", "text": "报告我没有细看，这件事我需要律师在场再回答。" }
+      ]
+    },
+    {
+      "id": "c03-sm-01",
+      "case_id": "case-03",
+      "witness": "w1",
+      "strategy": "statemachine",
+      "label": "状态机 · 技术总监被问删除账号",
+      "note": "防线 74→52；只承认删除提交来自公共账号，不承认操作人。",
+      "turns": [
+        { "role": "user", "text": "删除操作是哪个账号执行的？" },
+        { "role": "assistant", "text": "当天凌晨的生产库操作，我不在工位上，具体账号需要查日志。" },
+        { "role": "user", "text": "公共账号平时谁在用？" },
+        { "role": "assistant", "text": "运维的公共账号全组共用，密码本在机房。" },
+        { "role": "user", "type": "present", "evidence": "E1", "text": "拍桌出示：Git 审计日志时间戳" },
+        { "role": "assistant", "text": "……删除提交确实来自 ops_shared，这一条我承认。但账号是谁登的，要看堡垒机记录。" }
+      ]
+    },
+    {
+      "id": "c03-sm-02",
+      "case_id": "case-03",
+      "witness": "w2",
+      "strategy": "statemachine",
+      "label": "状态机 · 实习生被问外部仓库",
+      "note": "防线 60→40；出示 E5 后承认上传，同时守住「无生产数据」这一事实。",
+      "turns": [
+        { "role": "user", "text": "你当晚在生产库做过任何操作吗？" },
+        { "role": "assistant", "text": "我只有测试环境权限，连接串都是测试库。" },
+        { "role": "user", "text": "你写过哪些脚本？" },
+        { "role": "assistant", "text": "写过测试脚本，也跑过数据生成，都是造数据用的。" },
+        { "role": "user", "type": "present", "evidence": "E5", "text": "拍桌出示：脱敏样本比对报告" },
+        { "role": "assistant", "text": "报告里写的随机生成数据我认，我确实把测试脚本传到过自己的私有仓库。" }
+      ]
+    },
+    {
+      "id": "c03-sm-03",
+      "case_id": "case-03",
+      "witness": "w3",
+      "strategy": "statemachine",
+      "label": "状态机 · HRBP 被问协议",
+      "note": "防线 66→42；出示元数据后承认补签，只承认自己经手的那一节。",
+      "turns": [
+        { "role": "user", "text": "保密协议原件能当庭出示吗？" },
+        { "role": "assistant", "text": "保密协议入职当天签的，流程上没有问题。" },
+        { "role": "user", "text": "档案里还有其他版本吗？" },
+        { "role": "assistant", "text": "协议原件在人事档案里，可以调取。" },
+        { "role": "user", "type": "present", "evidence": "E3", "text": "拍桌出示：补签保密协议 PDF 元数据" },
+        { "role": "assistant", "text": "……创建时间是 11 月 18 日，这一条我承认，补签是我经手的。" }
+      ]
+    },
+    {
+      "id": "c03-sm-04",
+      "case_id": "case-03",
+      "witness": "w1",
+      "strategy": "statemachine",
+      "label": "状态机 · 技术总监被问审批",
+      "note": "防线 74→58；出示审批单后承认自审自批，不牵连导出行为。",
+      "turns": [
+        { "role": "user", "text": "客户表的导出权限，当天是谁审批的？" },
+        { "role": "assistant", "text": "导出权限走的是飞书审批，高危操作要二级审批。" },
+        { "role": "user", "text": "紧急通道是什么规则？" },
+        { "role": "assistant", "text": "紧急通道是制度里写明的例外，需要填写原因。" },
+        { "role": "user", "type": "present", "evidence": "E4", "text": "拍桌出示：飞书权限审批单" },
+        { "role": "assistant", "text": "……审批人和申请人是同一个账号，这一点我承认，是我批的。" }
+      ]
+    }
+  ]
+}
