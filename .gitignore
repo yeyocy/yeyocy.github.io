@@ -52,3 +52,13 @@ Thumbs.db
 .idea/
 .vscode/
 desktop.ini
+
+# 大体积导出包（不进仓库）
+李成业_求职全量导出_*.zip
+EXPORT_*/
+Antigravity_Mac_Export_*
+
+# 本地配置（含端点/key）
+模型端点清单_本地勿传.md
+**/endpoints*.json
+**/*api_key*
