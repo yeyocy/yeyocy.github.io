@@ -73,3 +73,13 @@ Antigravity_Mac_Export_*
 模型端点清单_本地勿传.md
 **/endpoints*.json
 **/*api_key*
+
+# 各子目录下的调试脚本
+resume/_*.py
+**/_patch.py
+**/_show_versions.py
+**/_probe*.py
+**/_t.py
+**/_p.py
+**/_diag*.py
+**/_dbg*.py
