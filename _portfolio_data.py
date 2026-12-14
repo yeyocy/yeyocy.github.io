@@ -116,6 +116,36 @@ CORE = [
         "term": '<span class="b">HookLab · Retention X-Ray</span>\n训练集 60 集｜Holdout 12 集\n──────────────────────────────────────────────\n逐秒留存准确率    <span class="g">91.7%</span>\nSpearman ρ        <span class="g">0.828</span>  (Holdout <span class="g">0.911</span>)\n断崖流失召回      <span class="g">94.4%</span>\nUnit Tests        <span class="g">44 / 44 OK</span>',
         "foot": [('在线试玩', './14-hook-lab/web/index.html', '打开 Demo'), ('源码', 'https://github.com/yeyocy/yeyocy.github.io/tree/main/14-hook-lab', '14-hook-lab'), ('验证', None, 'python tests.py && python eval.py')],
     },
+    {
+        "num": '23',
+        "title": '海桥狂潮 · Bridge Rush 3D',
+        "tags": ['在线可玩', '3D 休闲复刻', 'Three.js PBR'],
+        "one": 'Three.js r147 PBR + 5 张 AI 贴图复刻 3D 海桥数值门射击玩法：无外链 CDN，双击本地与 GitHub Pages 零报错运行，并配 1500 局 Bot 自动漏斗校准。',
+        "metrics": [('s1 80.0%', ''), ('s2 53.8%', ''), ('s3 27.0%', ''), ('RV 空投 +73.0pp', ''), ('200 关质检 100%', ''), ('0.0006ms/帧', '')],
+        "points": ['<b>三大 3D 关卡 + 无尽冲分</b>：海桥初战 / 黄金炮台峡谷 / 极光冰川尸潮，含 12 管旋转黄金加特林炮台、红翻蓝冲击波、轨道轰炸与 138→152 BPM 动态电子摇滚配乐。', '<b>AI 生成贴图与纯本地打包</b>：5 张 AI 生成 PBR 贴图与 Three.js 内联进本地脚本，外链 CDN 为 0，支持 PC 拖拽与手机单手触屏。', '<b>1500 局仿真漏斗 + 商业化实验</b>：500 局/档校准出 80.0% / 53.8% / 27.0% 难度梯度；同种子对照实测开局 RV 空投把困难关拉至 100%（+73.0 pp），并在策划案给出收敛成中盘限时支援的建议。', '<b>关卡质检与决策回放</b>：200 关波次初检 49.0% 自动修复至 100%（均 1.295 步），`explain.js` 可打印每步四因子效用评分。'],
+        "term": '<span class="b">Bridge Rush 3D · 1500-Game Funnel</span>\n200 关生成质检   49.0% → <span class="g">100.0%</span> (avg 1.295 fixes)\n──────────────────────────────────────────────\ns1 海桥初战        <span class="g">80.0%</span>  (kills 187.1)\ns2 黄金炮台        <span class="g">53.8%</span>  (kills 190.7)\ns3 尸潮绝境        <span class="y">27.0%</span>  → RV空投 <span class="g">100.0%</span> (+73.0pp)\n1000 局耗时        <span class="g">388.9 ms</span> (0.0006 ms/帧)',
+        "foot": [('在线试玩', './23-ai-bridge-rush/web/index.html', '打开 Demo'), ('策划案', 'https://github.com/yeyocy/yeyocy.github.io/blob/main/23-ai-bridge-rush/DESIGN_DOC.md', 'DESIGN_DOC.md'), ('源码', 'https://github.com/yeyocy/yeyocy.github.io/tree/main/23-ai-bridge-rush', '23-ai-bridge-rush'), ('验证', None, 'node evaluate.js && node explain.js')],
+    },
+    {
+        "num": '21',
+        "title": '三消叠叠乐 · Tile Trinity',
+        "tags": ['在线可玩', '立体三消复刻'],
+        "one": '纯原生 Canvas 2D 复刻立体半格堆叠三消：含冰冻牌、盲盒暗格、三件套道具与激励复活流程，1500 局 Bot 试跑校准漏斗。',
+        "metrics": [('lv1 73.0%', ''), ('lv3 56.6%', ''), ('lv5 23.2%', ''), ('道具提效 +49.4pp', ''), ('200 关质检 100%', ''), ('0.0277ms/步', '')],
+        "points": ['<b>完整玩法与微创新</b>：12 套矢量图标 + 7 格消除槽 + 3 格暂存区，加入冰冻牌融化、盲盒翻面、连击五声音阶音效，含 5 关递进拓扑与每日挑战。', '<b>道具转化 A/B 实测</b>：lv5 地狱关无道具通关率 23.2%，允许 1× 移出 + 1× 洗牌后提至 72.6%（+49.4 pp），量化验证卡点道具消耗期望。', '<b>200 关可解校验与回放</b>：初检 67.5% 自动修复至 100%，`explain.js` 逐帧回放 match3 / pair / unlock / trayRisk 四因子效用决策。'],
+        "term": '<span class="b">Tile Trinity · 1500-Game Funnel</span>\n200 关可解质检   67.5% → <span class="g">100.0%</span> (avg 0.325 fixes)\n──────────────────────────────────────────────\nlv1 新手爽局       <span class="g">73.0%</span>  (峰值占槽 6.24/7)\nlv3 十字迷阵       <span class="g">56.6%</span>  (峰值占槽 6.53/7)\nlv5 地狱试炼       <span class="y">23.2%</span>  → 道具 <span class="g">72.6%</span> (+49.4pp)\n1000 局耗时        <span class="g">1424.2 ms</span> (0.0277 ms/步)',
+        "foot": [('在线试玩', './21-ai-game-trinity/web/index.html', '打开 Demo'), ('策划案', 'https://github.com/yeyocy/yeyocy.github.io/blob/main/21-ai-game-trinity/DESIGN_DOC.md', 'DESIGN_DOC.md'), ('源码', 'https://github.com/yeyocy/yeyocy.github.io/tree/main/21-ai-game-trinity', '21-ai-game-trinity'), ('验证', None, 'node evaluate.js && node explain.js')],
+    },
+    {
+        "num": '22',
+        "title": '三体·试炼场 · AI 战术对抗',
+        "tags": ['在线可玩', '4 态 FSM + 效用'],
+        "one": '20×20 俯视角 1v2 战术对抗原型：双 AI 对手运行 Scout/Chase/Ambush/Retreat 四态状态机与效用评分，棋盘实时标出状态与伏击预测格。',
+        "metrics": [('easy 72.6%', ''), ('normal 52.0%', ''), ('hard 27.0%', ''), ('BFS 200 关 100%', ''), ('0.0939ms/回合', '')],
+        "points": ['<b>从失衡到校准的实测迭代</b>：初版 1v2 数值失衡导致 Bot 胜率仅 3.8% / 1.4% / 2.2%，重平衡 AI 步速与打断机制后，仅改 `config.json` 权重达成 72.6% / 52.0% / 27.0% 梯度。', '<b>AI 生成关卡 BFS 连通质检</b>：200 关初检 41.5%（含封闭区域与过近刷新），自动修复后通过率 100%（均 0.99 步）。', '<b>可解释决策回放与观战</b>：支持 1x–10x 观战与决策日志导出，`explain.js` 可打印每回合 4 态效用分数明细。'],
+        "term": '<span class="b">Trinity Duel · FSM + Utility Eval</span>\n200 关 BFS 质检    41.5% → <span class="g">100.0%</span> (avg 0.99 fixes)\n──────────────────────────────────────────────\neasy   Bot 胜率    <span class="g">72.6%</span>  (AI 11.0% / 平 16.4%)\nnormal Bot 胜率    <span class="g">52.0%</span>  (AI 26.8% / 平 21.2%)\nhard   Bot 胜率    <span class="y">27.0%</span>  (AI 48.6% / 平 24.4%)\n1000 局耗时        <span class="g">2836.8 ms</span> (0.0939 ms/回合)',
+        "foot": [('在线试玩', './22-ai-game-duel/web/index.html', '打开 Demo'), ('源码', 'https://github.com/yeyocy/yeyocy.github.io/tree/main/22-ai-game-duel', '22-ai-game-duel'), ('验证', None, 'node evaluate.js && node explain.js')],
+    },
 ]
 
 SUPPORT = [('04', '劳动争议请求权引擎', '案情 → 逐要件判断 → 金额精确到分。829 条法条全文、6 类请求权要件模型、Decimal 精确计算。', '829 条法条 · 22/22 单测 · 检索 73.3%', 'https://github.com/yeyocy/yeyocy.github.io/tree/main/04-labor-calc'), ('05', '案件办理 Agent（8 专员）', '拆成 8 个职责独立专员，共享 CaseMemory 协作；当事人追问算钱与律师多材料交叉找矛盾两条流水线。', '12/12 评测 · 一致性 100% · 7 专员链路 73ms', 'https://github.com/yeyocy/yeyocy.github.io/tree/main/05-legal-agent')]

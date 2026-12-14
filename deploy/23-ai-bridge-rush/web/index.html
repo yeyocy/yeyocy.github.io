@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>海桥狂潮 · Bridge Rush 3D (Three.js PBR)</title>
+<style>
+  :root { --panel:rgba(10,19,34,.84); --border:rgba(148,163,184,.28); --text:#f8fafc; --gold:#fbbf24; --cyan:#38bdf8; }
+  * { box-sizing:border-box; user-select:none; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; padding:0; width:100%; height:100dvh; overflow:hidden; background:#07131f; color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  #glCanvas { touch-action:none; cursor:ew-resize; z-index:1; }
+  #uiCanvas { pointer-events:none; z-index:2; }
+  .hud-top { position:fixed; top:8px; left:8px; right:8px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; pointer-events:none; z-index:10; }
+  .hud-group { display:flex; flex-wrap:wrap; align-items:center; gap:6px; pointer-events:auto; background:var(--panel); backdrop-filter:blur(6px); border:1px solid var(--border); border-radius:12px; padding:5px 9px; }
+  .title { font-size:14px; font-weight:800; color:#fde68a; letter-spacing:.4px; }
+  .pill { font-size:12px; padding:2px 8px; border-radius:999px; background:rgba(56,189,248,.16); border:1px solid rgba(56,189,248,.36); font-weight:700; font-variant-numeric:tabular-nums; }
+  .pill.gold { background:rgba(251,191,36,.18); border-color:rgba(251,191,36,.45); color:#fde68a; }
+  .pill.red { background:rgba(244,63,94,.2); border-color:rgba(244,63,94,.45); color:#fecdd3; }
+  select, button { font-family:inherit; font-size:12px; border-radius:8px; cursor:pointer; border:1px solid var(--border); background:#1e293b; color:var(--text); padding:4px 9px; }
+  button:hover:not(:disabled) { background:#334155; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.primary { background:linear-gradient(135deg,#0284c7,#2563eb); border-color:#60a5fa; font-weight:700; }
+  button.active { background:linear-gradient(135deg,#059669,#0d9488); border-color:#34d399; font-weight:700; }
+  button.rv { background:linear-gradient(135deg,#d97706,#ea580c); border-color:#fbbf24; font-weight:800; color:#fff; }
+  .boss-bar-wrap { position:fixed; top:56px; left:50%; transform:translateX(-50%); width:min(380px,84vw); pointer-events:none; z-index:9; text-align:center; }
+  .boss-track { height:10px; border-radius:999px; background:rgba(15,23,42,.82); border:1px solid rgba(255,255,255,.25); overflow:hidden; }
+  .boss-fill { height:100%; background:linear-gradient(90deg,#f59e0b,#ef4444); transition:width .1s; }
+  .boss-label { font-size:11px; font-weight:700; text-shadow:0 1px 4px #000; margin-bottom:2px; color:#fde68a; }
+  .ult-wrap { position:fixed; bottom:40px; right:14px; z-index:11; }
+  .ult-btn { padding:9px 15px; border-radius:999px; font-size:13px; font-weight:800; border:2px solid #fbbf24; background:linear-gradient(135deg,#9a3412,#d97706); color:#fff; box-shadow:0 0 18px rgba(251,191,36,.45); }
+  .ult-btn.ready { animation:pulseUlt .9s infinite alternate; background:linear-gradient(135deg,#ea580c,#facc15); color:#1e1b4b; }
+  @keyframes pulseUlt { from { transform:scale(1); } to { transform:scale(1.06); } }
+  .drawer { position:fixed; right:10px; top:58px; width:min(300px,88vw); background:var(--panel); backdrop-filter:blur(8px); border:1px solid var(--border); border-radius:12px; padding:10px; z-index:12; display:none; }
+  .drawer.open { display:block; }
+  .drawer h3 { margin:0 0 6px; font-size:12px; color:#cbd5e1; }
+  .u-row { display:grid; grid-template-columns:64px 1fr 48px; align-items:center; gap:6px; font-size:11px; margin:4px 0; }
+  .u-track { height:6px; border-radius:999px; background:#0f172a; overflow:hidden; }
+  .u-fill { height:100%; border-radius:999px; transition:width .15s; }
+  .reason { font-size:11.5px; color:#e2e8f0; background:rgba(15,23,42,.8); padding:6px 8px; border-radius:8px; border-left:3px solid var(--cyan); margin:6px 0; line-height:1.35; }
+  .hint { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); font-size:12px; padding:4px 12px; border-radius:999px; background:rgba(15,23,42,.74); border:1px solid var(--border); color:#cbd5e1; pointer-events:none; z-index:8; white-space:nowrap; }
+  .modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(2,6,23,.74); backdrop-filter:blur(5px); z-index:20; }
+  .modal.open { display:flex; }
+  .modal-box { width:min(360px,90vw); padding:20px; border-radius:16px; text-align:center; background:#0f172a; border:1px solid rgba(251,191,36,.45); box-shadow:0 24px 60px rgba(0,0,0,.7); }
+  .modal-box h2 { margin:0 0 6px; font-size:22px; }
+  .modal-box p { margin:4px 0 14px; font-size:13px; color:#cbd5e1; line-height:1.5; }
+  .modal-actions { display:flex; flex-direction:column; gap:8px; }
+</style>
+</head>
+<body>
+<canvas id="glCanvas"></canvas>
+<canvas id="uiCanvas"></canvas>
+
+<div class="hud-top">
+  <div class="hud-group">
+    <span class="title">海桥狂潮 3D · PBR</span>
+    <span class="pill" id="squadPill">兵力 ×7</span>
+    <span class="pill gold" id="wpnPill">突击步枪</span>
+    <span class="pill" id="turretPill">炮台 0</span>
+    <span class="pill red" id="killPill">击杀 0</span>
+  </div>
+  <div class="hud-group">
+    <select id="stageSelect" aria-label="选择关卡"></select>
+    <button id="botBtn">AI 托管: 关</button>
+    <button id="drawerBtn">策划面板</button>
+    <button id="bgmBtn">音乐: 开</button>
+    <button id="muteBtn">音效: 开</button>
+    <button id="restartBtn" class="primary">重开</button>
+    <span class="pill" id="fpsPill">0.0 ms</span>
+  </div>
+</div>
+
+<div class="boss-bar-wrap">
+  <div class="boss-label" id="bossLabel">波次推进中...</div>
+  <div class="boss-track"><div class="boss-fill" id="bossFill" style="width:0%"></div></div>
+</div>
+
+<div class="ult-wrap"><button id="ultBtn" class="ult-btn" disabled>⚡ 轨道轰炸 (0%)</button></div>
+
+<div class="drawer" id="aiDrawer">
+  <h3>AI 4 因子实时走位决策</h3>
+  <div class="u-row"><span>数值门</span><div class="u-track"><div class="u-fill" id="bGate" style="width:0%;background:#38bdf8;"></div></div><span id="vGate">0.00</span></div>
+  <div class="u-row"><span>武器箱</span><div class="u-track"><div class="u-fill" id="bCrate" style="width:0%;background:#fbbf24;"></div></div><span id="vCrate">0.00</span></div>
+  <div class="u-row"><span>清兵集火</span><div class="u-track"><div class="u-fill" id="bThreat" style="width:0%;background:#34d399;"></div></div><span id="vThreat">0.00</span></div>
+  <div class="u-row"><span>避险惩罚</span><div class="u-track"><div class="u-fill" id="bDodge" style="width:0%;background:#fb7185;"></div></div><span id="vDodge">0.00</span></div>
+  <div class="reason" id="aiReason">按住拖拽或开启「AI 托管」实时查看 4 因子走位打分。</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button id="rvStartBtn" class="rv" style="flex:1;">激励空投开局 (+8兵+加特林)</button>
+    <button id="exportBtn" style="flex:1;">导出日志 JSON</button>
+  </div>
+  <div style="font-size:11px;color:#94a3b8;margin-top:6px;" id="valInfo">波次校验：-</div>
+</div>
+
+<div class="hint">按住鼠标左右拖拽 / 触屏滑动 / A D 走位 · Space 释放轨道轰炸大招</div>
+
+<div class="modal" id="endModal">
+  <div class="modal-box">
+    <h2 id="mTitle">战果结算</h2>
+    <p id="mDesc"></p>
+    <div class="modal-actions">
+      <button id="rvModalBtn" class="rv">看激励广告空投重开（黄金加特林 +8 兵力）</button>
+      <button id="nextBtn" class="primary">下一关</button>
+      <button id="retryBtn">普通重开</button>
+    </div>
+  </div>
+</div>
+
+<script src="./lib/three.min.js"></script>
+<script src="./assets_inline.js"></script>
+<script>
+const CONFIG = {
+  "game": {
+    "dt": 0.05, "bridgeLength": 100, "stageDurationSec": 36, "moveSpeed": 2.4,
+    "maxSquad": 120, "maxTurrets": 2, "turretDps": 42, "rvBoostSquad": 8, "rvBoostTurrets": 1
+  },
+  "weapons": [
+    { "tier": 0, "name": "突击步枪", "dpsPerSoldier": 5.2, "color": "#38bdf8" },
+    { "tier": 1, "name": "双管烈焰", "dpsPerSoldier": 7.6, "color": "#fb923c" },
+    { "tier": 2, "name": "电磁散射", "dpsPerSoldier": 10.5, "color": "#c084fc" },
+    { "tier": 3, "name": "黄金加特林", "dpsPerSoldier": 14.5, "color": "#fbbf24" }
+  ],
+  "botWeights": { "gateValue": 2.4, "crateValue": 2.1, "threatClear": 2.6, "dodgeRisk": -3.0 },
+  "calibrationTargetsPct": { "easy": [70, 85], "normal": [45, 60], "hard": [20, 35] },
+  "stages": [
+    { "id": "s1", "name": "第1关 · 海桥初战", "tier": "easy", "theme": "ocean", "initialSquad": 7, "waveCount": 7, "hordeCountScale": 1.6, "enemyHp": 17, "enemySpeed": 12.6, "crateHpBase": 110, "bossHp": 2700, "bossSpeed": 7.6, "gateGenerosity": 0.46 },
+    { "id": "s2", "name": "第2关 · 黄金炮台", "tier": "normal", "theme": "canyon", "initialSquad": 7, "waveCount": 8, "hordeCountScale": 1.76, "enemyHp": 17.5, "enemySpeed": 12.7, "crateHpBase": 130, "bossHp": 3000, "bossSpeed": 7.9, "gateGenerosity": 0.4 },
+    { "id": "s3", "name": "第3关 · 尸潮绝境", "tier": "hard", "theme": "glacier", "initialSquad": 6, "waveCount": 9, "hordeCountScale": 1.75, "enemyHp": 16.5, "enemySpeed": 12.9, "crateHpBase": 125, "bossHp": 2950, "bossSpeed": 8.0, "gateGenerosity": 0.36 }
+  ]
+};
+
+// ===== 核心模拟与 AI 走位引擎（与 engine.js 同源） =====
+const LANES = [-0.72, -0.36, 0, 0.36, 0.72], clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v), round4 = (v) => Math.round(v * 10000) / 10000;
+function createRng(seed) {
+  let a = (seed >>> 0) || 1;
+  return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function validateTimeline(tl, sCfg) {
+  const reasons = [], fh = tl.hordes.find((h) => !h.isBoss);
+  if (fh && fh.count * fh.hpEach > sCfg.initialSquad * 5.2 * (100 / sCfg.enemySpeed) * 1.05) reasons.push('openingFairness');
+  for (let i = 0; i < tl.gates.length; i += 2) {
+    const g1 = tl.gates[i], g2 = tl.gates[i + 1];
+    if (g1 && g2 && g1.op === 'add' && g2.op === 'add' && g1.value <= -5 && g2.value <= -5) { reasons.push('laneBalance'); break; }
+  }
+  if (tl.gates.filter((g) => g.op === 'mul' || g.value > 0).length + tl.crates.length < 3) reasons.push('growthCurve');
+  const boss = tl.hordes.find((h) => h.isBoss);
+  if (!boss || boss.hpEach > sCfg.bossHp * 1.6) reasons.push('bossReachable');
+  return { ok: reasons.length === 0, reasons };
+}
+function generateAndRepairTimeline(rng, sCfg, timeOffset = 0, hpMult = 1) {
+  const gates = [], crates = [], barrels = [], hordes = [], rawDef = timeOffset === 0 && rng() < 0.35;
+  let nid = 1;
+  for (let w = 0; w < sCfg.waveCount; w++) {
+    const ts = timeOffset + 1.0 + w * 3.4;
+    if (w % 2 === 0) {
+      const mk = (lx, gd) => {
+        if (rawDef && rng() < 0.5) return { id: nid++, spawnTime: ts, laneX: lx, halfWidth: 0.44, op: 'add', value: -6 - Math.floor(rng() * 6), shotStep: 28, shotAccum: 0, speed: 11.5 };
+        const mul = gd && w >= 2 && rng() < 0.32;
+        return { id: nid++, spawnTime: ts, laneX: lx, halfWidth: 0.44, op: mul ? 'mul' : 'add', value: mul ? 2 : gd ? 2 + Math.floor(rng() * 5) : -(2 + Math.floor(rng() * 5)), shotStep: 14, shotAccum: 0, speed: 11.5 };
+      };
+      gates.push(mk(-0.5, rng() < sCfg.gateGenerosity), mk(0.5, rng() < sCfg.gateGenerosity * 0.75));
+    }
+    if (w % 2 === 1) {
+      const lx = rng() < 0.5 ? -0.5 : 0.5, rt = w >= 3 && rng() < 0.55 ? 'gatling' : rng() < 0.65 ? 'weapon' : 'squad';
+      const hp = Math.round(sCfg.crateHpBase * hpMult * (1 + w * 0.14));
+      crates.push({ id: nid++, spawnTime: ts + 0.5, laneX: lx, halfWidth: 0.34, hp, maxHp: hp, rewardType: rt, rewardVal: rt === 'squad' ? 6 : 1, speed: 11.0 });
+    }
+    const cnt = Math.round((7 + w * 4.5) * sCfg.hordeCountScale), hlx = rawDef && w === 0 ? 0 : (rng() < 0.5 ? -0.45 : 0.45) * (rng() < 0.3 ? 0 : 1);
+    hordes.push({ id: nid++, spawnTime: ts + 1.2, laneX: hlx, halfWidth: 0.45, count: rawDef && w === 0 ? Math.round(cnt * 2.4) : cnt, hpEach: sCfg.enemyHp * hpMult * (1 + w * 0.08), speed: sCfg.enemySpeed, isBoss: false });
+    if (w % 2 === 1) barrels.push({ id: nid++, spawnTime: ts + 1.05, laneX: hlx, halfWidth: 0.24, hp: 32, maxHp: 32, blastRadiusZ: 14, blastDamage: 160, speed: sCfg.enemySpeed });
+  }
+  const bossTime = timeOffset + 1.0 + sCfg.waveCount * 3.4 + 0.8;
+  hordes.push({ id: nid++, spawnTime: bossTime, laneX: 0, halfWidth: 0.65, count: 1, hpEach: rawDef && rng() < 0.25 ? sCfg.bossHp * 4.5 : sCfg.bossHp * hpMult, speed: sCfg.bossSpeed, isBoss: true });
+  const tl = { gates, crates, barrels, hordes, bossTime };
+  let ck = validateTimeline(tl, sCfg); const firstPassOk = ck.ok; let steps = 0;
+  while (!ck.ok && steps < 12 && timeOffset === 0) {
+    const r = ck.reasons[0];
+    if (r === 'openingFairness') {
+      const fh = tl.hordes.find((h) => !h.isBoss);
+      if (fh) fh.count = Math.max(3, Math.floor((sCfg.initialSquad * 5.2 * (100 / sCfg.enemySpeed) * 0.72) / fh.hpEach));
+    } else if (r === 'laneBalance') {
+      for (let i = 0; i < tl.gates.length; i += 2) if (tl.gates[i] && tl.gates[i + 1] && tl.gates[i].value <= -5 && tl.gates[i + 1].value <= -5) { tl.gates[i].value = 3; tl.gates[i].shotStep = 14; break; }
+    } else if (r === 'growthCurve') {
+      const ng = tl.gates.find((g) => g.op === 'add' && g.value < 0); if (ng) { ng.value = 4; ng.shotStep = 14; }
+    } else { const b = tl.hordes.find((h) => h.isBoss); if (b) b.hpEach = sCfg.bossHp; }
+    steps++; ck = validateTimeline(tl, sCfg);
+  }
+  return { timeline: tl, firstPassOk, repairSteps: steps };
+}
+function decideBotSteering(st) {
+  const w = CONFIG.botWeights;
+  const evals = LANES.map((lx) => {
+    let gateValue = 0, crateValue = 0, threatClear = 0, dodgeRisk = 0;
+    for (const g of st.activeGates) {
+      if (g.z < 0 || g.z > 75 || Math.abs(lx - g.laneX) > g.halfWidth) continue;
+      const prox = clamp(1 - g.z / 75, 0.2, 1);
+      if (g.op === 'mul') gateValue = Math.max(gateValue, prox);
+      else if (g.value > 0) gateValue = Math.max(gateValue, clamp(g.value / 7, 0.25, 0.9) * prox);
+      else {
+        const dps = st.squad * CONFIG.weapons[st.weaponTier].dpsPerSoldier + st.turrets * CONFIG.game.turretDps;
+        if (dps * (g.z / g.speed) > (Math.abs(g.value) + 1) * g.shotStep * 1.15) gateValue = Math.max(gateValue, 0.45 * prox);
+        else dodgeRisk = Math.max(dodgeRisk, clamp(Math.abs(g.value) / 6, 0.4, 1) * prox);
+      }
+    }
+    for (const c of st.activeCrates) {
+      if (c.z < 0 || c.z > 80 || Math.abs(lx - c.laneX) > c.halfWidth + 0.1) continue;
+      crateValue = Math.max(crateValue, (c.rewardType === 'gatling' ? 1 : c.rewardType === 'weapon' ? 0.85 : 0.65) * clamp(1 - c.z / 80, 0.25, 1));
+    }
+    for (const h of st.activeHordes) {
+      if (h.z < 0 || h.z > 85 || h.totalHp <= 0 || Math.abs(lx - h.laneX) > h.halfWidth + 0.15) continue;
+      threatClear = Math.max(threatClear, (h.isBoss ? 1 : clamp((h.aliveCount * h.hpEach) / 180, 0.25, 0.95)) * clamp(1 - h.z / 85, 0.2, 1));
+    }
+    for (const b of st.activeBarrels) {
+      if (b.hp <= 0 || b.z < 0 || b.z > 82 || Math.abs(lx - b.laneX) > b.halfWidth + 0.14) continue;
+      if (st.activeHordes.some((h) => h.totalHp > 0 && Math.abs(h.z - b.z) <= b.blastRadiusZ)) threatClear = Math.max(threatClear, 0.92 * clamp(1 - b.z / 82, 0.3, 1));
+    }
+    const weighted = { gateValue: round4(gateValue * w.gateValue), crateValue: round4(crateValue * w.crateValue), threatClear: round4(threatClear * w.threatClear), dodgeRisk: round4(dodgeRisk * w.dodgeRisk) };
+    return { laneX: lx, scores: { gateValue: round4(gateValue), crateValue: round4(crateValue), threatClear: round4(threatClear), dodgeRisk: round4(dodgeRisk) }, weighted, total: round4(weighted.gateValue + weighted.crateValue + weighted.threatClear + weighted.dodgeRisk - Math.abs(lx - st.px) * 0.04) };
+  });
+  evals.sort((a, b) => b.total - a.total || Math.abs(a.laneX) - Math.abs(b.laneX));
+  const best = evals[0], run = evals[1] || null;
+  let reason = '保持中路压制输出';
+  if (best.weighted.dodgeRisk < -0.5) reason = '避开深负红门，切入安全通道';
+  else if (best.weighted.gateValue >= best.weighted.crateValue && best.weighted.gateValue >= best.weighted.threatClear && best.scores.gateValue > 0) reason = '抢吃增益数值门/射翻红门扩大兵力';
+  else if (best.weighted.crateValue >= best.weighted.threatClear && best.scores.crateValue > 0) reason = '集火破拆前方武器/黄金加特林炮台箱';
+  else if (best.scores.threatClear > 0) reason = '对齐前方红色尸潮/爆破油桶集火';
+  return { targetLaneX: best.laneX, scores: best.scores, weighted: best.weighted, totalUtility: best.total, reason, runnerUp: run ? { laneX: run.laneX, totalUtility: run.total, scores: run.scores } : null };
+}
+
+// ===== WebAudio 打击音效 + 4轨动态动作背景音乐 (138/152 BPM) =====
+let audioCtx = null, muted = false, bgmMuted = false, lastShotSfx = 0;
+let bgmGain = null, noiseBuf = null, bgmNextTime = 0, bgmStep = 0, bgmStarted = false;
+function ensureAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    bgmGain = audioCtx.createGain(); bgmGain.gain.value = bgmMuted ? 0 : 0.22;
+    bgmGain.connect(audioCtx.destination);
+    noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.2, audioCtx.sampleRate);
+    const ch = noiseBuf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function unlockBgm() {
+  try {
+    ensureAudio();
+    if (!bgmStarted) { bgmStarted = true; bgmNextTime = audioCtx.currentTime + 0.05; setInterval(scheduleBgm, 45); }
+  } catch (_) {}
+}
+function playKick(t) {
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(145, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.11);
+  g.gain.setValueAtTime(0.85, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+  o.connect(g); g.connect(bgmGain); o.start(t); o.stop(t + 0.14);
+}
+function playNoiseDrum(t, freq, dur, vol) {
+  const s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(f); f.connect(g); g.connect(bgmGain); s.start(t); s.stop(t + dur + 0.01);
+}
+function playSynth(t, freq, dur, type, vol, cutoff = 1600) {
+  const o = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  f.type = 'lowpass'; f.frequency.setValueAtTime(cutoff, t);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(f); f.connect(g); g.connect(bgmGain); o.start(t); o.stop(t + dur + 0.01);
+}
+const BASS_ROOTS = [73.42, 73.42, 87.31, 65.41]; // D2, D2, F2, C2
+const LEAD_NOTES = [293.7, 0, 349.2, 440, 0, 392, 349.2, 329.6, 293.7, 0, 440, 523.3, 0, 440, 392, 349.2];
+function scheduleBgm() {
+  if (!audioCtx || bgmMuted || document.hidden || !st) return;
+  if (audioCtx.state === 'suspended') return;
+  const intense = st.bossSpawned || st.overdriveTimer > 0;
+  const stepDur = 60 / (intense ? 152 : 138) / 4;
+  if (bgmNextTime < audioCtx.currentTime - 0.15) bgmNextTime = audioCtx.currentTime + 0.03;
+  while (bgmNextTime < audioCtx.currentTime + 0.14) {
+    const s = bgmStep % 16, bar = Math.floor(bgmStep / 16) % 4, t = bgmNextTime;
+    if (s % 4 === 0 || (intense && s === 14)) playKick(t);
+    if (s === 4 || s === 12) playNoiseDrum(t, 1200, 0.11, 0.34);
+    if (s % 2 === 1 || intense) playNoiseDrum(t, 6800, 0.04, s % 4 === 2 ? 0.16 : 0.09);
+    const root = BASS_ROOTS[bar] * (s % 4 === 2 ? 1.5 : 1);
+    if (s % 2 === 0 || intense) playSynth(t, root, stepDur * 1.4, 'sawtooth', 0.24, intense ? 680 : 480);
+    const lead = LEAD_NOTES[s];
+    if (lead > 0) playSynth(t, lead * (intense ? 1.5 : 1), stepDur * 1.8, 'triangle', 0.16, 2400);
+    bgmNextTime += stepDur; bgmStep++;
+  }
+}
+function tone(f, d = 0.07, type = 'triangle', g = 0.09) {
+  if (muted) return;
+  try {
+    ensureAudio();
+    const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, audioCtx.currentTime);
+    gn.gain.setValueAtTime(g, audioCtx.currentTime);
+    gn.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+    o.connect(gn); gn.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+  } catch (_) {}
+}
+
+// ===== Three.js PBR 3D 场景、AI 贴图、阴影与精细曲面模型 =====
+const glCanvas = document.getElementById('glCanvas'), uiCanvas = document.getElementById('uiCanvas'), uctx = uiCanvas.getContext('2d');
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 240);
+camera.position.set(0, 12.6, 11.4); camera.lookAt(0, 0.9, -26);
+
+const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 0.85); scene.add(hemiLight);
+const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.85);
+sunLight.position.set(16, 28, 12); sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.left = -14; sunLight.shadow.camera.right = 14;
+sunLight.shadow.camera.top = 24; sunLight.shadow.camera.bottom = -96;
+sunLight.shadow.camera.near = 2; sunLight.shadow.camera.far = 120;
+sunLight.shadow.bias = -0.0005;
+scene.add(sunLight); scene.add(sunLight.target); sunLight.target.position.set(0, 0, -28);
+const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65); rimLight.position.set(-14, 12, -45); scene.add(rimLight);
+
+// 加载 AI 生成 PBR 贴图（全部来自 assets_inline.js，0 外链无 CORS）
+const texLoader = new THREE.TextureLoader();
+function loadTex(key, rx = 1, ry = 1, srgb = true) {
+  const t = texLoader.load((window.GAME_ASSETS && window.GAME_ASSETS[key]) || '');
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
+  if (srgb) t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+const texBridge = loadTex('bridge_stone', 2, 18);
+const texRock = loadTex('canyon_rock', 4, 10);
+const texWater = loadTex('ocean_water', 14, 14);
+const texGold = loadTex('armor_gold', 1, 1);
+const texSky = loadTex('sky_horizon', 1, 1);
+
+// 远景天际线曲面背板 + 动态海面 + 桥体 + 护栏 + 沙袋 + 峭壁
+const skyMat = new THREE.MeshBasicMaterial({ map: texSky, fog: false, side: THREE.BackSide });
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(155, 24, 14), skyMat); scene.add(skyDome);
+
+const waterMat = new THREE.MeshStandardMaterial({ map: texWater, bumpMap: texWater, bumpScale: 0.16, roughness: 0.2, metalness: 0.35 });
+const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(320, 220), waterMat);
+waterMesh.rotation.x = -Math.PI / 2; waterMesh.position.set(0, -2.4, -65); scene.add(waterMesh);
+
+const bridgeMat = new THREE.MeshStandardMaterial({ map: texBridge, bumpMap: texBridge, bumpScale: 0.12, roughness: 0.82, metalness: 0.08 });
+const bridgeGroup = new THREE.Group(); scene.add(bridgeGroup);
+const deckMesh = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.8, 126), bridgeMat);
+deckMesh.position.set(0, -0.4, -52); deckMesh.receiveShadow = true; bridgeGroup.add(deckMesh);
+
+const parapetMat = new THREE.MeshStandardMaterial({ map: texBridge, color: 0x94a3b8, roughness: 0.78 });
+[-5.3, 5.3].forEach((x) => {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.95, 126), parapetMat);
+  wall.position.set(x, 0.28, -52); wall.castShadow = true; wall.receiveShadow = true; bridgeGroup.add(wall);
+});
+const sandMat = new THREE.MeshStandardMaterial({ color: 0xc2a373, roughness: 0.92 });
+const postGeo = new THREE.BoxGeometry(0.75, 0.45, 0.75), bagGeo = new THREE.CapsuleGeometry(0.18, 0.65, 4, 8), pierGeo = new THREE.BoxGeometry(1.3, 3.2, 1.3);
+for (let z = 4; z >= -104; z -= 14) {
+  [-5.3, 5.3].forEach((x) => {
+    const post = new THREE.Mesh(postGeo, parapetMat); post.position.set(x, 0.92, z); post.castShadow = true; bridgeGroup.add(post);
+    const pier = new THREE.Mesh(pierGeo, parapetMat); pier.position.set(x * 0.78, -2.0, z); bridgeGroup.add(pier);
+  });
+  [-4.6, 4.6].forEach((x, idx) => {
+    for (let k = 0; k < 2; k++) {
+      const bag = new THREE.Mesh(bagGeo, sandMat); bag.rotation.x = Math.PI / 2;
+      bag.position.set(x, 0.16 + k * 0.22, z - idx * 4); bag.castShadow = true; bag.receiveShadow = true; bridgeGroup.add(bag);
+    }
+  });
+}
+const defLine = new THREE.Mesh(new THREE.PlaneGeometry(9.8, 0.25), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }));
+defLine.rotation.x = -Math.PI / 2; defLine.position.set(0, 0.02, -2.0); bridgeGroup.add(defLine);
+
+// 桥侧海浪泡沫边带 + 峡谷/冰川连续雕刻峭壁地形（第1关保持开阔海面，第2/3关显示连续地形崖壁）
+const foamMat = new THREE.MeshBasicMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.35 });
+[-5.65, 5.65].forEach((x) => {
+  const fm = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 130), foamMat);
+  fm.rotation.x = -Math.PI / 2; fm.position.set(x, -2.34, -52); scene.add(fm);
+});
+const cliffMat = new THREE.MeshStandardMaterial({ map: texRock, bumpMap: texRock, bumpScale: 0.45, roughness: 0.9, metalness: 0.05 });
+const cliffGroup = new THREE.Group(); scene.add(cliffGroup);
+[-1, 1].forEach((side) => {
+  const g = new THREE.PlaneGeometry(48, 165, 26, 46);
+  g.rotateX(-Math.PI / 2);
+  const pa = g.attributes.position;
+  for (let i = 0; i < pa.count; i++) {
+    const lx = pa.getX(i), lz = pa.getZ(i);
+    const distFromBridge = side < 0 ? (24 - lx) : (24 + lx); // 0 在近桥侧，48 在外侧
+    const wallSlope = clamp((distFromBridge - 4) / 14, 0, 1);
+    const plateau = Math.pow(wallSlope, 0.72) * 10.5;
+    const ridge = Math.sin(lz * 0.11 + side) * 1.8 + Math.cos(lx * 0.24 + lz * 0.07) * 1.3 + Math.sin(lz * 0.28) * 0.6;
+    const h = -2.9 + plateau + wallSlope * ridge;
+    pa.setY(i, h);
+  }
+  g.computeVertexNormals();
+  const wall = new THREE.Mesh(g, cliffMat);
+  wall.position.set(side * 30.5, 0, -58);
+  wall.receiveShadow = true; wall.castShadow = true;
+  cliffGroup.add(wall);
+});
+
+// ===== 精细多部件 3D 模型构造工厂 =====
+const matGold = new THREE.MeshStandardMaterial({ map: texGold, bumpMap: texGold, bumpScale: 0.08, color: 0xffd15c, metalness: 0.88, roughness: 0.22 });
+const matBronze = new THREE.MeshStandardMaterial({ map: texGold, color: 0xb45309, metalness: 0.82, roughness: 0.32 });
+const matSteel = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.78, roughness: 0.32 });
+const matHeroArmor = new THREE.MeshStandardMaterial({ color: 0x1d70d8, metalness: 0.65, roughness: 0.28 });
+const matHeroVisor = new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x06b6d4, emissiveIntensity: 0.5, metalness: 0.9, roughness: 0.1 });
+const matEnemyArmor = new THREE.MeshStandardMaterial({ color: 0xc81e1e, metalness: 0.55, roughness: 0.38 });
+const matDarkBoot = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+const matFlash = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+const sharedGeo = {
+  leg: new THREE.CapsuleGeometry(0.11, 0.34, 4, 8),
+  torso: new THREE.BoxGeometry(0.46, 0.52, 0.3),
+  pauldron: new THREE.SphereGeometry(0.16, 10, 8),
+  helmet: new THREE.SphereGeometry(0.22, 12, 10),
+  visor: new THREE.BoxGeometry(0.28, 0.11, 0.14),
+  gunBody: new THREE.BoxGeometry(0.11, 0.15, 0.55),
+  gunBarrel: new THREE.CylinderGeometry(0.04, 0.04, 0.48, 8),
+  spike: new THREE.ConeGeometry(0.07, 0.24, 6),
+  shield: new THREE.CylinderGeometry(0.28, 0.28, 0.07, 8),
+  crateBox: new THREE.BoxGeometry(1.55, 1.12, 1.25),
+  crateTrim: new THREE.BoxGeometry(1.66, 0.22, 1.34),
+  barrelBody: new THREE.CylinderGeometry(0.52, 0.52, 1.26, 18),
+  barrelRib: new THREE.TorusGeometry(0.53, 0.045, 8, 18),
+  pillar: new THREE.BoxGeometry(0.36, 2.45, 0.42),
+  gateCross: new THREE.BoxGeometry(4.1, 0.28, 0.38),
+  gateDome: new THREE.SphereGeometry(0.24, 12, 10),
+  curtain: new THREE.PlaneGeometry(3.4, 2.2),
+  bullet: new THREE.CylinderGeometry(0.06, 0.06, 2.4, 6),
+  missile: new THREE.CapsuleGeometry(0.35, 1.2, 6, 10),
+};
+sharedGeo.gunBarrel.rotateX(Math.PI / 2);
+sharedGeo.barrelRib.rotateX(Math.PI / 2);
+sharedGeo.bullet.rotateX(Math.PI / 2);
+
+function buildHeroModel() {
+  const g = new THREE.Group();
+  const lLeg = new THREE.Mesh(sharedGeo.leg, matDarkBoot); lLeg.position.set(-0.14, 0.28, 0); lLeg.castShadow = true;
+  const rLeg = new THREE.Mesh(sharedGeo.leg, matDarkBoot); rLeg.position.set(0.14, 0.28, 0); rLeg.castShadow = true;
+  const body = new THREE.Mesh(sharedGeo.torso, matHeroArmor); body.position.set(0, 0.78, 0); body.castShadow = true;
+  const pack = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.38, 0.16), matSteel); pack.position.set(0, 0.8, 0.22);
+  const pL = new THREE.Mesh(sharedGeo.pauldron, matHeroArmor); pL.position.set(-0.3, 0.96, 0);
+  const pR = new THREE.Mesh(sharedGeo.pauldron, matHeroArmor); pR.position.set(0.3, 0.96, 0);
+  const head = new THREE.Mesh(sharedGeo.helmet, matHeroArmor); head.position.set(0, 1.22, 0); head.castShadow = true;
+  const visor = new THREE.Mesh(sharedGeo.visor, matHeroVisor); visor.position.set(0, 1.22, -0.15);
+  const gun = new THREE.Mesh(sharedGeo.gunBody, matSteel); gun.position.set(0.22, 0.78, -0.38);
+  const brl = new THREE.Mesh(sharedGeo.gunBarrel, matGold); brl.position.set(0.22, 0.8, -0.78);
+  const muz = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.32, 6), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.9 }));
+  muz.rotation.x = -Math.PI / 2; muz.position.set(0.22, 0.8, -1.12);
+  g.add(lLeg, rLeg, body, pack, pL, pR, head, visor, gun, brl, muz);
+  g.userData = { lLeg, rLeg, brl, muz };
+  return g;
+}
+
+function buildEnemyModel() {
+  const g = new THREE.Group();
+  const lLeg = new THREE.Mesh(sharedGeo.leg, matDarkBoot); lLeg.position.set(-0.14, 0.28, 0); lLeg.castShadow = true;
+  const rLeg = new THREE.Mesh(sharedGeo.leg, matDarkBoot); rLeg.position.set(0.14, 0.28, 0); rLeg.castShadow = true;
+  const body = new THREE.Mesh(sharedGeo.torso, matEnemyArmor); body.position.set(0, 0.78, 0); body.castShadow = true;
+  const pL = new THREE.Mesh(sharedGeo.pauldron, matEnemyArmor); pL.position.set(-0.3, 0.96, 0);
+  const pR = new THREE.Mesh(sharedGeo.pauldron, matEnemyArmor); pR.position.set(0.3, 0.96, 0);
+  const spL = new THREE.Mesh(sharedGeo.spike, matSteel); spL.position.set(-0.32, 1.15, 0);
+  const spR = new THREE.Mesh(sharedGeo.spike, matSteel); spR.position.set(0.32, 1.15, 0);
+  const head = new THREE.Mesh(sharedGeo.helmet, matEnemyArmor); head.position.set(0, 1.2, 0); head.castShadow = true;
+  const eyes = new THREE.Mesh(sharedGeo.visor, new THREE.MeshBasicMaterial({ color: 0xfde047 })); eyes.scale.set(0.75, 0.6, 1); eyes.position.set(0, 1.2, -0.15);
+  const shd = new THREE.Mesh(sharedGeo.shield, matSteel); shd.rotation.x = Math.PI / 2; shd.position.set(-0.36, 0.78, -0.22);
+  const axe = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.55, 0.24), matSteel); axe.position.set(0.36, 0.95, -0.28);
+  g.add(lLeg, rLeg, body, pL, pR, spL, spR, head, eyes, shd, axe);
+  g.userData = { lLeg, rLeg, body, head };
+  return g;
+}
+
+function buildBossModel() {
+  const g = new THREE.Group();
+  [-0.3, 0.3].forEach((x) => { const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.55, 6, 10), matDarkBoot); leg.position.set(x, 0.45, 0); leg.castShadow = true; g.add(leg); });
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.95, 0.62), matEnemyArmor); torso.position.set(0, 1.25, 0); torso.castShadow = true;
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.22, 0.68), matGold); trim.position.set(0, 1.62, 0);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshBasicMaterial({ color: 0xff6b00 })); core.position.set(0, 1.25, -0.3);
+  const cape = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.08), new THREE.MeshStandardMaterial({ color: 0x450a0a, roughness: 0.9 })); cape.position.set(0, 1.0, 0.36); cape.rotation.x = 0.14;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 12), matEnemyArmor); head.position.set(0, 2.02, 0); head.castShadow = true;
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.16), new THREE.MeshBasicMaterial({ color: 0xfef08a })); visor.position.set(0, 2.02, -0.28);
+  [-0.26, 0.26].forEach((x) => { const h = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.45, 8), matGold); h.position.set(x, 2.38, 0); g.add(h); });
+  [-0.68, 0.68].forEach((x) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.72, 10), matGold); c.rotation.x = Math.PI / 2; c.position.set(x, 1.65, -0.15); c.castShadow = true; g.add(c); });
+  const hammer = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.45, 0.56), matSteel); hammer.position.set(0.76, 1.6, -0.5); hammer.castShadow = true;
+  const aura = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.35, 24), new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.65 }));
+  aura.rotation.x = -Math.PI / 2; aura.position.set(0, 0.04, 0);
+  g.add(torso, trim, core, cape, head, visor, hammer, aura);
+  return g;
+}
+
+function buildGatlingTurret() {
+  const root = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.92, 0.42, 8), matBronze); base.position.y = 0.21; base.castShadow = true; base.receiveShadow = true;
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.65, 0.45, 8), matGold); ped.position.y = 0.62; ped.castShadow = true;
+  const head = new THREE.Group(); head.position.set(0, 1.15, 0);
+  const yoke = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.48, 0.46), matBronze); yoke.castShadow = true;
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.48, 12), matGold); drum.rotation.z = Math.PI / 2; drum.position.set(-0.62, -0.25, 0.12);
+  const barrelCluster = new THREE.Group();
+  const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.58, 14), matGold); housing.rotation.x = Math.PI / 2; housing.position.z = 0.35;
+  barrelCluster.add(housing);
+  const bGeo = new THREE.CylinderGeometry(0.055, 0.055, 1.45, 10); bGeo.rotateX(Math.PI / 2);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3;
+    const b1 = new THREE.Mesh(bGeo, matGold); b1.position.set(Math.cos(a) * 0.16, Math.sin(a) * 0.16, -0.38); b1.castShadow = true;
+    const b2 = new THREE.Mesh(bGeo, matGold); b2.position.set(Math.cos(a + 0.26) * 0.31, Math.sin(a + 0.26) * 0.31, -0.35); b2.castShadow = true;
+    barrelCluster.add(b1, b2);
+  }
+  [0.25, 0.78].forEach((zOff) => {
+    const clampRing = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.1, 14), matBronze);
+    clampRing.rotation.x = Math.PI / 2; clampRing.position.z = -zOff; barrelCluster.add(clampRing);
+  });
+  head.add(yoke, drum, barrelCluster); root.add(base, ped, head);
+  root.userData = { head, barrelCluster };
+  return root;
+}
+
+// 对象池（避免每帧创建销毁 Three.js 网格）
+const heroPool = Array.from({ length: 36 }, () => { const m = buildHeroModel(); m.visible = false; scene.add(m); return m; });
+const enemyPool = Array.from({ length: 110 }, () => { const m = buildEnemyModel(); m.visible = false; scene.add(m); return m; });
+const bossPool = buildBossModel(); bossPool.visible = false; scene.add(bossPool);
+const cornerTurrets = [buildGatlingTurret(), buildGatlingTurret()];
+cornerTurrets.forEach((t, i) => { t.position.set(i === 0 ? -4.1 : 4.1, 0, -5.5); t.scale.setScalar(1.18); t.visible = false; scene.add(t); });
+const dynamicGroup = new THREE.Group(); scene.add(dynamicGroup);
+
+function makeCrateMesh(rewardType) {
+  const g = new THREE.Group();
+  const accent = rewardType === 'gatling' ? matGold : new THREE.MeshStandardMaterial({ color: rewardType === 'weapon' ? 0x0ea5e9 : 0x10b981, emissive: rewardType === 'weapon' ? 0x0369a1 : 0x047857, emissiveIntensity: 0.4, metalness: 0.7, roughness: 0.25 });
+  const body = new THREE.Mesh(sharedGeo.crateBox, matSteel); body.position.y = 0.56; body.castShadow = true; body.receiveShadow = true;
+  const trim = new THREE.Mesh(sharedGeo.crateTrim, accent); trim.position.y = 0.56;
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.18, 1.08), accent); lid.position.y = 1.18; lid.castShadow = true;
+  g.add(body, trim, lid);
+  if (rewardType === 'gatling') {
+    const mini = buildGatlingTurret(); mini.scale.setScalar(0.68); mini.position.y = 1.24; g.add(mini); g.userData.mini = mini;
+  }
+  return g;
+}
+
+function makeBarrelMesh() {
+  const g = new THREE.Group();
+  const drum = new THREE.Mesh(sharedGeo.barrelBody, new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.55, roughness: 0.38 })); drum.position.y = 0.63; drum.castShadow = true;
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.525, 0.525, 0.24, 18), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 })); band.position.y = 0.63;
+  g.add(drum, band);
+  [0.24, 1.02].forEach((y) => { const r = new THREE.Mesh(sharedGeo.barrelRib, matDarkBoot); r.position.y = y; g.add(r); });
+  return g;
+}
+
+function makeGateMesh(isGood) {
+  const g = new THREE.Group();
+  const pL = new THREE.Mesh(sharedGeo.pillar, matSteel); pL.position.set(-1.82, 1.22, 0); pL.castShadow = true;
+  const pR = new THREE.Mesh(sharedGeo.pillar, matSteel); pR.position.set(1.82, 1.22, 0); pR.castShadow = true;
+  const top = new THREE.Mesh(sharedGeo.gateCross, matSteel); top.position.set(0, 2.38, 0); top.castShadow = true;
+  const domeMat = new THREE.MeshBasicMaterial({ color: isGood ? 0x38bdf8 : 0xef4444 });
+  const dL = new THREE.Mesh(sharedGeo.gateDome, domeMat); dL.position.set(-1.82, 2.58, 0);
+  const dR = new THREE.Mesh(sharedGeo.gateDome, domeMat); dR.position.set(1.82, 2.58, 0);
+  const curtMat = new THREE.MeshBasicMaterial({ color: isGood ? 0x0ea5e9 : 0xef4444, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
+  const curt = new THREE.Mesh(sharedGeo.curtain, curtMat); curt.position.set(0, 1.15, 0);
+  g.add(pL, pR, top, dL, dR, curt);
+  g.userData = { domeMat, curtMat };
+  return g;
+}
+
+// ===== 主游戏逻辑与场景状态同步 =====
+const THEMES = {
+  ocean:   { fog: 0x1a566b, skyTint: 0xffffff, rock: 0x64748b, water: 0x38bdf8 },
+  canyon:  { fog: 0x7c3e26, skyTint: 0xffb878, rock: 0xc26a3c, water: 0x78553a },
+  glacier: { fog: 0x115e59, skyTint: 0x99f6e4, rock: 0x38bdf8, water: 0x2dd4bf },
+};
+
+let st = null, botAuto = false, userSteerX = 0, keys = { l: false, r: false }, dragging = false;
+let bullets = [], sparks = [], missiles = [], popups = [], decisionLogs = [], shake = 0, lastTs = 0, simAccum = 0, botAccum = 0;
+
+const addPopup = (wx, wz, text, color = '#fde047') => popups.push({ wx, wz, wy: 2.3, text, color, life: 1 });
+function addBurst(wx, wz, hexCol, count = 12) {
+  for (let i = 0; i < count; i++) {
+    const a = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), new THREE.MeshBasicMaterial({ color: hexCol, transparent: true }));
+    m.position.set(wx, 0.7, wz); dynamicGroup.add(m);
+    sparks.push({ mesh: m, vx: Math.cos(a) * 4, vy: 3 + Math.random() * 5, vz: Math.sin(a) * 4, life: 1 });
+  }
+}
+
+function clearDynamicVisuals() {
+  for (const b of bullets) dynamicGroup.remove(b.mesh);
+  for (const s of sparks) dynamicGroup.remove(s.mesh);
+  for (const m of missiles) dynamicGroup.remove(m.mesh);
+  if (st) {
+    st.activeGates.forEach((g) => g.mesh && dynamicGroup.remove(g.mesh));
+    st.activeCrates.forEach((c) => c.mesh && dynamicGroup.remove(c.mesh));
+    st.activeBarrels.forEach((b) => b.mesh && dynamicGroup.remove(b.mesh));
+  }
+  bullets = []; sparks = []; missiles = [];
+}
+
+function applyTheme(themeKey) {
+  const th = THEMES[themeKey] || THEMES.ocean;
+  scene.fog = new THREE.FogExp2(th.fog, 0.0082);
+  skyMat.color.setHex(th.skyTint); cliffMat.color.setHex(th.rock); waterMat.color.setHex(th.water);
+  cliffGroup.visible = themeKey === 'canyon' || themeKey === 'glacier';
+}
+
+function startStage(stageId, seedOverride = null, rvBoost = false) {
+  clearDynamicVisuals();
+  const isEndless = stageId === 'endless';
+  const baseCfg = CONFIG.stages.find((s) => s.id === (isEndless ? 's2' : stageId)) || CONFIG.stages[0];
+  const seed = seedOverride || Math.floor(Math.random() * 900000) + 10000;
+  const gen = generateAndRepairTimeline(createRng(seed), baseCfg);
+  const tl = gen.timeline;
+  st = {
+    seed, stageId, isEndless, endlessLoop: 1, stageName: isEndless ? '无尽模式 · 极限冲分' : baseCfg.name,
+    theme: baseCfg.theme || 'ocean', baseCfg, time: 0, tick: 0, px: 0, targetPx: 0,
+    squad: baseCfg.initialSquad + (rvBoost ? CONFIG.game.rvBoostSquad : 0),
+    weaponTier: rvBoost ? 1 : 0, turrets: rvBoost ? CONFIG.game.rvBoostTurrets : 0,
+    kills: 0, gatesFlipped: 0, cratesBroken: 0, barrelsBlown: 0, rvUsed: rvBoost,
+    ultCharge: 0, overdriveTimer: 0, streak: 0, streakTimer: 0,
+    bossSpawned: false, bossHp: baseCfg.bossHp, bossMaxHp: baseCfg.bossHp, bossTime: tl.bossTime,
+    status: 'playing', pendingGates: tl.gates, pendingCrates: tl.crates, pendingBarrels: tl.barrels, pendingHordes: tl.hordes,
+    activeGates: [], activeCrates: [], activeBarrels: [], activeHordes: [],
+    levelValidation: { firstPassOk: gen.firstPassOk, repairSteps: gen.repairSteps },
+  };
+  applyTheme(st.theme);
+  popups = []; decisionLogs = []; simAccum = 0; botAccum = 0; userSteerX = 0;
+  document.getElementById('stageSelect').value = stageId;
+  document.getElementById('valInfo').textContent = gen.firstPassOk ? '波次校验：初次通过 4 条规则' : `波次校验：已自动修复 ${gen.repairSteps} 处卡点`;
+  document.getElementById('endModal').classList.remove('open');
+  if (rvBoost) addPopup(0, 6, '空投黄金加特林 +8 兵力!', '#fbbf24');
+}
+
+function damageHordesBlast(centerZ, radiusZ, dmg) {
+  for (const h of st.activeHordes) {
+    if (h.totalHp > 0 && Math.abs(h.z - centerZ) <= radiusZ) {
+      h.totalHp = Math.max(0, h.totalHp - dmg); h.hitFlash = 1;
+      const na = h.isBoss ? (h.totalHp > 0 ? 1 : 0) : Math.ceil(h.totalHp / h.hpEach);
+      if (na < h.aliveCount) {
+        const dk = h.aliveCount - na;
+        st.kills += dk; st.streak += dk; st.streakTimer = 2.0; st.ultCharge = Math.min(100, st.ultCharge + dk * 2.2); h.aliveCount = na;
+      }
+      if (h.isBoss) st.bossHp = h.totalHp;
+    }
+  }
+}
+
+function triggerUltimate() {
+  if (!st || st.status !== 'playing' || st.ultCharge < 100) return;
+  st.ultCharge = 0; st.overdriveTimer = 4.0; shake = 0.65;
+  tone(880, 0.14, 'sawtooth', 0.14); addPopup(0, 12, '⚡ 轨道轰炸 + 狂暴过载 2x!', '#fde047');
+  [-0.45, 0, 0.45].forEach((wx, i) => {
+    const m = new THREE.Mesh(sharedGeo.missile, new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+    m.position.set(wx * 4.6, 18, -(36 + i * 15)); dynamicGroup.add(m);
+    missiles.push({ mesh: m, wx, wy: 18, targetZ: 36 + i * 15, speed: 38 });
+  });
+}
+
+function stepPhysics(dt) {
+  if (!st || st.status !== 'playing') return;
+  const gCfg = CONFIG.game; st.tick++; st.time = round4(st.tick * dt);
+  if (st.overdriveTimer > 0) st.overdriveTimer = Math.max(0, st.overdriveTimer - dt);
+  if (st.streakTimer > 0) { st.streakTimer -= dt; if (st.streakTimer <= 0) st.streak = 0; }
+
+  while (st.pendingGates.length && st.pendingGates[0].spawnTime <= st.time) {
+    const g = st.pendingGates.shift(), mesh = makeGateMesh(g.op === 'mul' || g.value >= 0);
+    mesh.position.set(g.laneX * 4.6, 0, -gCfg.bridgeLength); dynamicGroup.add(mesh);
+    st.activeGates.push({ ...g, z: gCfg.bridgeLength, hitFlash: 0, mesh });
+  }
+  while (st.pendingCrates.length && st.pendingCrates[0].spawnTime <= st.time) {
+    const c = st.pendingCrates.shift(), mesh = makeCrateMesh(c.rewardType);
+    mesh.position.set(c.laneX * 4.6, 0, -gCfg.bridgeLength); dynamicGroup.add(mesh);
+    st.activeCrates.push({ ...c, z: gCfg.bridgeLength, hitFlash: 0, mesh });
+  }
+  while (st.pendingBarrels.length && st.pendingBarrels[0].spawnTime <= st.time) {
+    const b = st.pendingBarrels.shift(), mesh = makeBarrelMesh();
+    mesh.position.set(b.laneX * 4.6, 0, -gCfg.bridgeLength); dynamicGroup.add(mesh);
+    st.activeBarrels.push({ ...b, z: gCfg.bridgeLength, hitFlash: 0, mesh });
+  }
+  while (st.pendingHordes.length && st.pendingHordes[0].spawnTime <= st.time) {
+    const h = st.pendingHordes.shift(); if (h.isBoss) { st.bossSpawned = true; st.bossHp = h.hpEach; st.bossMaxHp = h.hpEach; }
+    st.activeHordes.push({ ...h, z: gCfg.bridgeLength, aliveCount: h.count, totalHp: h.count * h.hpEach, hitFlash: 0 });
+  }
+
+  missiles = missiles.filter((m) => {
+    m.wy -= m.speed * dt; m.mesh.position.y = m.wy;
+    if (m.wy <= 0.4) {
+      dynamicGroup.remove(m.mesh); shake = 0.55; addBurst(m.wx * 4.6, -m.targetZ, 0xfb923c, 18);
+      damageHordesBlast(m.targetZ, 18, 220); tone(130, 0.22, 'square', 0.14); addPopup(m.wx * 4.6, m.targetZ, '轰炸 -220!', '#fb923c');
+      return false;
+    }
+    return true;
+  });
+
+  if (botAuto) {
+    botAccum += dt;
+    if (botAccum >= 0.25) {
+      botAccum = 0; const dec = decideBotSteering(st); st.targetPx = dec.targetLaneX;
+      decisionLogs.push({ time: st.time, tick: st.tick, px: round4(st.px), squad: st.squad, weaponTier: st.weaponTier, turrets: st.turrets, decision: dec });
+      updateAiDrawer(dec);
+      if (st.ultCharge >= 100 && st.activeHordes.some((h) => h.z < 65)) triggerUltimate();
+    }
+  } else {
+    if (keys.l) userSteerX = clamp(userSteerX - 0.08, -0.78, 0.78);
+    if (keys.r) userSteerX = clamp(userSteerX + 0.08, -0.78, 0.78);
+    st.targetPx = userSteerX;
+  }
+
+  const diff = st.targetPx - st.px, maxM = gCfg.moveSpeed * dt;
+  st.px = Math.abs(diff) <= maxM ? st.targetPx : st.px + Math.sign(diff) * maxM;
+
+  const fireMul = st.overdriveTimer > 0 ? 2.0 : 1.0, wInfo = CONFIG.weapons[st.weaponTier];
+  const squadDmg = st.squad * wInfo.dpsPerSoldier * dt * fireMul, turretDmg = st.turrets * gCfg.turretDps * dt * fireMul;
+  const bHex = st.overdriveTimer > 0 ? 0xfde047 : [0x38bdf8, 0xfb923c, 0xc084fc, 0xfbbf24][st.weaponTier];
+  const bMat = new THREE.MeshBasicMaterial({ color: bHex });
+  const streams = clamp(Math.ceil(st.squad / 5) + st.weaponTier + (st.overdriveTimer > 0 ? 2 : 0), 2, 8);
+  for (let i = 0; i < streams; i++) {
+    const bm = new THREE.Mesh(sharedGeo.bullet, bMat); bm.position.set(st.px * 4.6 + (Math.random() - 0.5) * 1.1, 0.85, -3.0);
+    dynamicGroup.add(bm); bullets.push({ mesh: bm, vx: 0, vz: -84, life: 1.05 });
+  }
+  if (st.turrets > 0) {
+    const th = st.activeHordes.filter((h) => h.totalHp > 0).sort((a, b) => a.z - b.z)[0];
+    const tx = th ? th.laneX * 4.6 : 0, tz = th ? -th.z : -55, gMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+    for (let t = 0; t < st.turrets; t++) {
+      const bx = t === 0 ? -4.1 : 4.1, bm = new THREE.Mesh(sharedGeo.bullet, gMat);
+      bm.position.set(bx, 1.25, -5.8); dynamicGroup.add(bm);
+      bullets.push({ mesh: bm, vx: (tx - bx) * 1.4, vz: Math.min(-45, (tz + 5.8) * 1.4), life: 0.85 });
+    }
+  }
+  if (st.time - lastShotSfx > 0.11) { lastShotSfx = st.time; tone(st.overdriveTimer > 0 ? 520 : st.weaponTier === 3 ? 210 : 320 + st.weaponTier * 60, 0.04, 'sawtooth', 0.03); }
+
+  const gatesInLane = st.activeGates.filter((g) => g.z > 0 && Math.abs(st.px - g.laneX) <= g.halfWidth).sort((a, b) => a.z - b.z);
+  let remDmg = squadDmg;
+  if (gatesInLane.length && gatesInLane[0].op === 'add') {
+    const g = gatesInLane[0], bNeg = g.value < 0; g.shotAccum += squadDmg; g.hitFlash = 1;
+    while (g.shotAccum >= g.shotStep) { g.shotAccum -= g.shotStep; g.value++; tone(g.value >= 0 ? 740 : 480, 0.04, 'sine', 0.045); }
+    if (bNeg && g.value >= 0) {
+      st.gatesFlipped++; addBurst(g.laneX * 4.6, -g.z, 0x38bdf8, 14); addPopup(g.laneX * 4.6, g.z, '红门翻蓝!', '#38bdf8'); tone(880, 0.14, 'triangle', 0.12);
+      g.mesh.userData.domeMat.color.setHex(0x38bdf8); g.mesh.userData.curtMat.color.setHex(0x0ea5e9);
+    }
+    remDmg = squadDmg * 0.65;
+  }
+
+  const solids = [];
+  for (const b of st.activeBarrels) if (b.hp > 0 && b.z > 0 && Math.abs(st.px - b.laneX) <= b.halfWidth + 0.14) solids.push({ kind: 'barrel', z: b.z, obj: b });
+  for (const h of st.activeHordes) if (h.totalHp > 0 && h.z > 0 && Math.abs(st.px - h.laneX) <= h.halfWidth + 0.16) solids.push({ kind: 'horde', z: h.z, obj: h });
+  for (const c of st.activeCrates) if (c.hp > 0 && c.z > 0 && Math.abs(st.px - c.laneX) <= c.halfWidth + 0.14) solids.push({ kind: 'crate', z: c.z, obj: c });
+  solids.sort((a, b) => a.z - b.z);
+  if (solids.length) {
+    const hit = solids[0];
+    if (hit.kind === 'barrel') {
+      const b = hit.obj; b.hp -= remDmg; b.hitFlash = 1;
+      if (b.hp <= 0) {
+        st.barrelsBlown++; shake = 0.5; addBurst(b.laneX * 4.6, -b.z, 0xfb923c, 18);
+        damageHordesBlast(b.z, b.blastRadiusZ, b.blastDamage);
+        addPopup(b.laneX * 4.6, b.z, `油桶爆破 -${b.blastDamage}!`, '#fb923c'); tone(120, 0.22, 'square', 0.14);
+      }
+    } else if (hit.kind === 'horde') {
+      const h = hit.obj; h.totalHp = Math.max(0, h.totalHp - remDmg); h.hitFlash = 1;
+      const na = h.isBoss ? (h.totalHp > 0 ? 1 : 0) : Math.ceil(h.totalHp / h.hpEach);
+      if (na < h.aliveCount) {
+        const dk = h.aliveCount - na; st.kills += dk; st.streak += dk; st.streakTimer = 2.0; st.ultCharge = Math.min(100, st.ultCharge + dk * 2.2);
+        h.aliveCount = na; addBurst(h.laneX * 4.6 + (Math.random() - 0.5) * 1.4, -h.z, 0xfb7185, 4);
+      }
+      if (h.isBoss) st.bossHp = h.totalHp;
+    } else {
+      const c = hit.obj; c.hp -= remDmg; c.hitFlash = 1;
+      if (c.hp <= 0) {
+        st.cratesBroken++; shake = 0.4; addBurst(c.laneX * 4.6, -c.z, 0xfbbf24, 16); tone(160, 0.18, 'square', 0.12);
+        if (c.rewardType === 'weapon') { st.weaponTier = Math.min(3, st.weaponTier + 1); addPopup(c.laneX * 4.6, c.z, `武器升级: ${CONFIG.weapons[st.weaponTier].name}!`, '#fb923c'); }
+        else if (c.rewardType === 'gatling') { st.turrets = Math.min(gCfg.maxTurrets, st.turrets + 1); st.weaponTier = Math.min(3, Math.max(st.weaponTier, 2)); addPopup(c.laneX * 4.6, c.z, '部署12管黄金加特林炮台!', '#fbbf24'); }
+        else { st.squad = Math.min(gCfg.maxSquad, st.squad + c.rewardVal); addPopup(c.laneX * 4.6, c.z, `+${c.rewardVal} 增援兵力!`, '#34d399'); }
+      }
+    }
+  }
+
+  if (turretDmg > 0) {
+    const lh = st.activeHordes.filter((h) => h.totalHp > 0).sort((a, b) => a.z - b.z)[0];
+    if (lh) {
+      lh.totalHp = Math.max(0, lh.totalHp - turretDmg); lh.hitFlash = 1;
+      const na = lh.isBoss ? (lh.totalHp > 0 ? 1 : 0) : Math.ceil(lh.totalHp / lh.hpEach);
+      if (na < lh.aliveCount) { const dk = lh.aliveCount - na; st.kills += dk; st.streak += dk; st.streakTimer = 2.0; st.ultCharge = Math.min(100, st.ultCharge + dk * 1.5); lh.aliveCount = na; }
+      if (lh.isBoss) st.bossHp = lh.totalHp;
+    }
+  }
+
+  for (const g of st.activeGates) { g.z -= g.speed * dt; g.hitFlash *= 0.8; if (g.mesh) { g.mesh.position.z = -g.z; g.mesh.userData.curtMat.opacity = g.hitFlash > 0.3 ? 0.72 : 0.42; } }
+  for (const c of st.activeCrates) { c.z -= c.speed * dt; c.hitFlash *= 0.8; if (c.mesh) c.mesh.position.z = -c.z; }
+  for (const b of st.activeBarrels) { b.z -= b.speed * dt; b.hitFlash *= 0.8; if (b.mesh) b.mesh.position.z = -b.z; }
+  for (const h of st.activeHordes) { h.z -= h.speed * dt; h.hitFlash *= 0.8; }
+
+  st.activeGates = st.activeGates.filter((g) => {
+    if (g.z <= 0) {
+      if (g.mesh) dynamicGroup.remove(g.mesh);
+      if (Math.abs(st.px - g.laneX) <= g.halfWidth + 0.12) {
+        const before = st.squad; st.squad = clamp(g.op === 'mul' ? st.squad * g.value : st.squad + g.value, 0, gCfg.maxSquad);
+        const delta = st.squad - before;
+        addPopup(st.px * 4.6, 4, g.op === 'mul' ? `×${g.value} 兵力狂飙!` : `${delta >= 0 ? '+' : ''}${delta} 兵力`, delta >= 0 ? '#38bdf8' : '#fb7185');
+        tone(delta >= 0 ? 660 : 200, 0.12, 'triangle', 0.12);
+      }
+      return false;
+    }
+    return true;
+  });
+  st.activeCrates = st.activeCrates.filter((c) => { if (c.hp <= 0 || c.z <= 0) { if (c.mesh) dynamicGroup.remove(c.mesh); return false; } return true; });
+  st.activeBarrels = st.activeBarrels.filter((b) => { if (b.hp <= 0 || b.z <= 0) { if (b.mesh) dynamicGroup.remove(b.mesh); return false; } return true; });
+  st.activeHordes = st.activeHordes.filter((h) => {
+    if (h.totalHp <= 0) {
+      if (h.isBoss) {
+        shake = 0.8; addBurst(0, -h.z, 0xfbbf24, 32);
+        if (st.isEndless) {
+          st.endlessLoop++; st.theme = ['ocean', 'canyon', 'glacier'][(st.endlessLoop - 1) % 3]; applyTheme(st.theme); st.bossSpawned = false;
+          const nextTl = generateAndRepairTimeline(createRng(st.seed + st.endlessLoop * 97), st.baseCfg, st.time + 0.8, 1 + (st.endlessLoop - 1) * 0.35).timeline;
+          st.pendingGates.push(...nextTl.gates); st.pendingCrates.push(...nextTl.crates); st.pendingBarrels.push(...nextTl.barrels); st.pendingHordes.push(...nextTl.hordes);
+          st.bossTime = nextTl.bossTime; addPopup(0, 14, `第 ${st.endlessLoop} 轮无尽尸潮来袭!`, '#fde047');
+        } else {
+          st.status = 'won'; addPopup(0, 12, 'BOSS 击破! 大获全胜!', '#fde047');
+          [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'triangle', 0.13), i * 80));
+        }
+      }
+      return false;
+    }
+    if (h.z <= 0) {
+      st.squad = h.isBoss ? 0 : Math.max(0, st.squad - h.aliveCount); shake = 0.45; addBurst(h.laneX * 4.6, -2, 0xef4444, 10);
+      if (h.isBoss) bossPool.visible = false;
+      if (st.squad <= 0) { st.status = 'failed'; tone(140, 0.28, 'sawtooth', 0.14); }
+      return false;
+    }
+    return true;
+  });
+  if (st.squad <= 0) st.status = 'failed';
+}
+
+function updateAiDrawer(dec) {
+  document.getElementById('bGate').style.width = `${dec.scores.gateValue * 100}%`;
+  document.getElementById('bCrate').style.width = `${dec.scores.crateValue * 100}%`;
+  document.getElementById('bThreat').style.width = `${dec.scores.threatClear * 100}%`;
+  document.getElementById('bDodge').style.width = `${dec.scores.dodgeRisk * 100}%`;
+  document.getElementById('vGate').textContent = (dec.weighted.gateValue >= 0 ? '+' : '') + dec.weighted.gateValue.toFixed(2);
+  document.getElementById('vCrate').textContent = (dec.weighted.crateValue >= 0 ? '+' : '') + dec.weighted.crateValue.toFixed(2);
+  document.getElementById('vThreat').textContent = (dec.weighted.threatClear >= 0 ? '+' : '') + dec.weighted.threatClear.toFixed(2);
+  document.getElementById('vDodge').textContent = dec.weighted.dodgeRisk.toFixed(2);
+  document.getElementById('aiReason').textContent = dec.reason;
+}
+
+const tmpVec = new THREE.Vector3();
+function project3D(wx, wy, wz, cw, ch) {
+  tmpVec.set(wx, wy, wz).project(camera);
+  if (tmpVec.z > 1) return null;
+  return { x: (tmpVec.x * 0.5 + 0.5) * cw, y: (-tmpVec.y * 0.5 + 0.5) * ch, s: clamp(16 / Math.max(4, camera.position.z - wz), 0.28, 1.35) };
+}
+
+function render(now) {
+  const t0 = performance.now(), dtReal = lastTs ? Math.min(0.05, (now - lastTs) / 1000) : 0.016;
+  lastTs = now; simAccum += dtReal;
+  while (simAccum >= CONFIG.game.dt) { stepPhysics(CONFIG.game.dt); simAccum -= CONFIG.game.dt; }
+
+  const cw = window.innerWidth, ch = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (glCanvas.width !== Math.floor(cw * dpr) || glCanvas.height !== Math.floor(ch * dpr)) {
+    renderer.setSize(cw, ch, false); uiCanvas.width = Math.floor(cw * dpr); uiCanvas.height = Math.floor(ch * dpr);
+    camera.aspect = cw / ch; camera.fov = cw / ch < 0.9 ? 54 : 44; camera.updateProjectionMatrix();
+  }
+
+  // UV 滚动制造前进速度感与海浪流动
+  texBridge.offset.y -= dtReal * 1.4;
+  texWater.offset.x += dtReal * 0.12; texWater.offset.y -= dtReal * 0.35;
+  const sx = shake > 0 ? (Math.random() - 0.5) * shake : 0, sy = shake > 0 ? (Math.random() - 0.5) * shake : 0;
+  shake *= 0.82; if (shake < 0.02) shake = 0;
+  camera.position.set(sx, 12.6 + sy, 11.4);
+
+  // 更新蓝色小队 + 四肢奔跑摆动
+  const pVis = clamp(st.squad, 1, 36);
+  for (let i = 0; i < heroPool.length; i++) {
+    const m = heroPool[i];
+    if (i < pVis) {
+      m.visible = true;
+      const col = (i % 6) - 2.5, row = Math.floor(i / 6), ph = now * 0.014 + i;
+      m.position.set(st.px * 4.6 + col * 0.45, Math.abs(Math.sin(ph)) * 0.06, -1.6 - row * 0.72);
+      m.scale.setScalar(0.75);
+      m.userData.lLeg.rotation.x = Math.sin(ph) * 0.6; m.userData.rLeg.rotation.x = -Math.sin(ph) * 0.6;
+      m.userData.muz.visible = Math.sin(now * 0.04 + i) > 0;
+    } else m.visible = false;
+  }
+
+  // 更新 12 管旋转黄金加特林炮台
+  const closestH = st.activeHordes.filter((h) => h.totalHp > 0).sort((a, b) => a.z - b.z)[0];
+  for (let t = 0; t < 2; t++) {
+    const tur = cornerTurrets[t];
+    if (t < st.turrets) {
+      tur.visible = true;
+      const tx = tur.position.x, tz = tur.position.z;
+      const aimY = closestH ? Math.atan2(-(closestH.laneX * 4.6 - tx), -(-closestH.z - tz)) : 0;
+      tur.userData.head.rotation.y = aimY;
+      tur.userData.barrelCluster.rotation.z = now * 0.015;
+    } else tur.visible = false;
+  }
+  for (const c of st.activeCrates) if (c.mesh && c.mesh.userData.mini) c.mesh.userData.mini.userData.barrelCluster.rotation.z = now * 0.008;
+
+  // 更新红色敌兵池 & 巨型 Boss
+  let eIdx = 0, bossActive = null;
+  for (const h of st.activeHordes) {
+    if (h.totalHp <= 0) continue;
+    if (h.isBoss) bossActive = h;
+    else {
+      const vis = Math.min(h.aliveCount, 36);
+      for (let i = 0; i < vis && eIdx < enemyPool.length; i++, eIdx++) {
+        const m = enemyPool[eIdx], col = (i % 6) - 2.5, row = Math.floor(i / 6), ph = now * 0.015 + i * 0.7;
+        m.visible = true; m.rotation.y = Math.PI; m.scale.setScalar(0.75);
+        m.position.set(h.laneX * 4.6 + col * 0.56, Math.abs(Math.sin(ph)) * 0.07, -h.z - row * 0.85);
+        m.userData.lLeg.rotation.x = Math.sin(ph) * 0.65; m.userData.rLeg.rotation.x = -Math.sin(ph) * 0.65;
+        m.userData.body.material = h.hitFlash > 0.35 ? matFlash : matEnemyArmor;
+      }
+    }
+  }
+  for (let i = eIdx; i < enemyPool.length; i++) enemyPool[i].visible = false;
+  if (bossActive) {
+    bossPool.visible = true; bossPool.rotation.y = Math.PI; bossPool.scale.setScalar(1.75);
+    bossPool.position.set(bossActive.laneX * 4.6, Math.abs(Math.sin(now * 0.007)) * 0.25, -bossActive.z);
+  } else bossPool.visible = false;
+
+  bullets = bullets.filter((b) => {
+    b.life -= dtReal; b.mesh.position.x += b.vx * dtReal; b.mesh.position.z += b.vz * dtReal;
+    if (b.life <= 0 || b.mesh.position.z < -105) { dynamicGroup.remove(b.mesh); return false; }
+    return true;
+  });
+  sparks = sparks.filter((sp) => {
+    sp.life *= 0.9; sp.mesh.position.x += sp.vx * dtReal; sp.mesh.position.y += sp.vy * dtReal; sp.vy -= 9.8 * dtReal; sp.mesh.position.z += sp.vz * dtReal;
+    sp.mesh.material.opacity = sp.life;
+    if (sp.life <= 0.05) { dynamicGroup.remove(sp.mesh); return false; }
+    return true;
+  });
+
+  renderer.render(scene, camera);
+
+  // 2D 清晰文字叠加层
+  uctx.setTransform(dpr, 0, 0, dpr, 0, 0); uctx.clearRect(0, 0, cw, ch);
+  for (const g of st.activeGates) {
+    const scr = project3D(g.laneX * 4.6, 1.35, -g.z, cw, ch); if (!scr) continue;
+    const lbl = g.op === 'mul' ? `×${g.value}` : g.value >= 0 ? `+${g.value}` : `${g.value}`;
+    uctx.font = `900 ${Math.max(14, Math.round(34 * scr.s))}px sans-serif`; uctx.textAlign = 'center'; uctx.textBaseline = 'middle';
+    uctx.lineWidth = 4; uctx.strokeStyle = '#0f172a'; uctx.fillStyle = '#fff';
+    uctx.strokeText(lbl, scr.x, scr.y); uctx.fillText(lbl, scr.x, scr.y);
+  }
+  for (const c of st.activeCrates) {
+    const scr = project3D(c.laneX * 4.6, 1.55, -c.z, cw, ch); if (!scr) continue;
+    uctx.font = `900 ${Math.max(11, Math.round(18 * scr.s))}px sans-serif`; uctx.textAlign = 'center';
+    uctx.lineWidth = 3; uctx.strokeStyle = '#0f172a'; uctx.fillStyle = '#fef08a';
+    uctx.strokeText(`${Math.ceil(c.hp)}`, scr.x, scr.y); uctx.fillText(`${Math.ceil(c.hp)}`, scr.x, scr.y);
+  }
+  for (const b of st.activeBarrels) {
+    const scr = project3D(b.laneX * 4.6, 1.6, -b.z, cw, ch); if (!scr) continue;
+    uctx.font = `900 ${Math.max(10, Math.round(15 * scr.s))}px sans-serif`; uctx.textAlign = 'center';
+    uctx.lineWidth = 3; uctx.strokeStyle = '#0f172a'; uctx.fillStyle = '#fde047';
+    uctx.strokeText(`💣${Math.ceil(b.hp)}`, scr.x, scr.y); uctx.fillText(`💣${Math.ceil(b.hp)}`, scr.x, scr.y);
+  }
+  if (bossActive) {
+    const scr = project3D(bossActive.laneX * 4.6, 4.7, -bossActive.z, cw, ch);
+    if (scr) {
+      const bw = Math.max(66, 128 * scr.s);
+      uctx.fillStyle = 'rgba(15,23,42,0.85)'; uctx.fillRect(scr.x - bw / 2, scr.y - 12, bw, 10);
+      uctx.fillStyle = '#ef4444'; uctx.fillRect(scr.x - bw / 2 + 1, scr.y - 11, (bw - 2) * clamp(bossActive.totalHp / bossActive.hpEach, 0, 1), 8);
+      uctx.font = `900 ${Math.max(12, Math.round(16 * scr.s))}px sans-serif`; uctx.textAlign = 'center';
+      uctx.fillStyle = '#fef08a'; uctx.fillText(`BOSS ${Math.ceil(bossActive.totalHp)}`, scr.x, scr.y - 18);
+    }
+  }
+  const sp = project3D(st.px * 4.6, 2.3, -1.6, cw, ch);
+  if (sp) {
+    uctx.fillStyle = 'rgba(2,132,199,0.92)'; uctx.fillRect(sp.x - 26, sp.y - 11, 52, 20);
+    uctx.strokeStyle = '#7dd3fc'; uctx.lineWidth = 1.5; uctx.strokeRect(sp.x - 26, sp.y - 11, 52, 20);
+    uctx.fillStyle = '#fff'; uctx.font = '800 13px sans-serif'; uctx.textAlign = 'center'; uctx.textBaseline = 'middle';
+    uctx.fillText(`×${st.squad}`, sp.x, sp.y);
+  }
+  popups = popups.filter((po) => po.life > 0.04);
+  for (const po of popups) {
+    po.wy += 2.2 * dtReal; po.life *= 0.96;
+    const scr = project3D(po.wx, po.wy, -po.wz, cw, ch); if (!scr) continue;
+    uctx.globalAlpha = po.life; uctx.fillStyle = po.color; uctx.strokeStyle = '#0f172a'; uctx.lineWidth = 3.5;
+    uctx.font = '900 16px sans-serif'; uctx.textAlign = 'center'; uctx.strokeText(po.text, scr.x, scr.y); uctx.fillText(po.text, scr.x, scr.y);
+  }
+  uctx.globalAlpha = 1;
+  if (st.overdriveTimer > 0) { uctx.strokeStyle = 'rgba(250,204,21,0.6)'; uctx.lineWidth = 10; uctx.strokeRect(0, 0, cw, ch); }
+  if (st.streak >= 8) {
+    uctx.fillStyle = '#fde047'; uctx.strokeStyle = '#7c2d12'; uctx.lineWidth = 4; uctx.font = '900 22px sans-serif'; uctx.textAlign = 'left';
+    const txt = st.streak >= 40 ? `无双割草 ×${st.streak}!` : `连杀 ×${st.streak}`;
+    uctx.strokeText(txt, 16, 108); uctx.fillText(txt, 16, 108);
+  }
+
+  document.getElementById('squadPill').textContent = `兵力 ×${st.squad}`;
+  document.getElementById('wpnPill').textContent = st.overdriveTimer > 0 ? '⚡狂暴过载 2x' : CONFIG.weapons[st.weaponTier].name;
+  document.getElementById('turretPill').textContent = `炮台 ${st.turrets}`;
+  document.getElementById('killPill').textContent = `击杀 ${st.kills}`;
+  const pctBoss = st.bossSpawned ? Math.max(0, (st.bossHp / st.bossMaxHp) * 100) : Math.min(100, (st.time / st.bossTime) * 100);
+  document.getElementById('bossFill').style.width = `${pctBoss}%`;
+  document.getElementById('bossLabel').textContent = st.bossSpawned ? `巨型 Boss HP: ${Math.ceil(st.bossHp)} / ${st.bossMaxHp}` : `${st.stageName} · 距离 Boss 还有 ${Math.max(0, st.bossTime - st.time).toFixed(1)}s`;
+  document.getElementById('fpsPill').textContent = `${(performance.now() - t0).toFixed(2)} ms`;
+  const uBtn = document.getElementById('ultBtn'), pctU = Math.floor(st.ultCharge);
+  uBtn.disabled = st.status !== 'playing' || pctU < 100;
+  uBtn.classList.toggle('ready', pctU >= 100 && st.status === 'playing');
+  uBtn.textContent = pctU >= 100 ? '⚡ 轨道轰炸就绪 (Space)' : `⚡ 轨道轰炸 (${pctU}%)`;
+
+  const modal = document.getElementById('endModal');
+  if (st.status !== 'playing' && !modal.classList.contains('open')) {
+    document.getElementById('mTitle').textContent = st.status === 'won' ? '海桥突破 · 大获全胜！' : '防线失守 · 尸潮淹没';
+    document.getElementById('mDesc').textContent = `击杀红兵 ${st.kills} · 射翻红门 ${st.gatesFlipped} · 破箱 ${st.cratesBroken} · 爆破油桶 ${st.barrelsBlown}`;
+    const idx = CONFIG.stages.findIndex((s) => s.id === st.stageId);
+    document.getElementById('nextBtn').style.display = st.status === 'won' && idx >= 0 && idx < CONFIG.stages.length - 1 ? 'block' : 'none';
+    modal.classList.add('open');
+  }
+  requestAnimationFrame(render);
+}
+
+const stageSel = document.getElementById('stageSelect');
+CONFIG.stages.forEach((s) => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; stageSel.appendChild(o); });
+const endOpt = document.createElement('option'); endOpt.value = 'endless'; endOpt.textContent = '无尽模式 · 极限冲分'; stageSel.appendChild(endOpt);
+stageSel.addEventListener('change', () => startStage(stageSel.value));
+document.getElementById('restartBtn').addEventListener('click', () => startStage(stageSel.value));
+document.getElementById('retryBtn').addEventListener('click', () => startStage(st.stageId));
+document.getElementById('nextBtn').addEventListener('click', () => { const idx = CONFIG.stages.findIndex((s) => s.id === st.stageId); startStage(CONFIG.stages[Math.min(idx + 1, CONFIG.stages.length - 1)].id); });
+document.getElementById('ultBtn').addEventListener('click', triggerUltimate);
+document.getElementById('rvStartBtn').addEventListener('click', () => startStage(st.stageId, null, true));
+document.getElementById('rvModalBtn').addEventListener('click', () => startStage(st.stageId, st.seed, true));
+document.getElementById('botBtn').addEventListener('click', (e) => { botAuto = !botAuto; e.target.textContent = botAuto ? 'AI 托管: 开' : 'AI 托管: 关'; e.target.classList.toggle('active', botAuto); });
+document.getElementById('drawerBtn').addEventListener('click', () => document.getElementById('aiDrawer').classList.toggle('open'));
+document.getElementById('bgmBtn').addEventListener('click', (e) => {
+  unlockBgm(); bgmMuted = !bgmMuted;
+  if (bgmGain) bgmGain.gain.setTargetAtTime(bgmMuted ? 0 : 0.22, audioCtx.currentTime, 0.04);
+  e.target.textContent = bgmMuted ? '音乐: 关' : '音乐: 开';
+});
+document.getElementById('muteBtn').addEventListener('click', (e) => { muted = !muted; e.target.textContent = muted ? '音效: 关' : '音效: 开'; });
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const payload = { meta: { seed: st.seed, stageId: st.stageId, stageName: st.stageName, status: st.status, kills: st.kills, gatesFlipped: st.gatesFlipped, cratesBroken: st.cratesBroken, finalSquad: st.squad }, decisions: decisionLogs };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bridge_rush_${st.stageId}_seed${st.seed}.json`; a.click(); URL.revokeObjectURL(a.href);
+});
+const mapClientXToLane = (cx) => clamp(((cx / window.innerWidth) - 0.5) * 2.3, -0.78, 0.78);
+glCanvas.addEventListener('pointerdown', (e) => { unlockBgm(); dragging = true; if (!botAuto) userSteerX = mapClientXToLane(e.clientX); });
+glCanvas.addEventListener('pointermove', (e) => { if (dragging && !botAuto) userSteerX = mapClientXToLane(e.clientX); });
+window.addEventListener('pointerup', () => { dragging = false; });
+window.addEventListener('keydown', (e) => {
+  unlockBgm();
+  if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') keys.l = true;
+  if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') keys.r = true;
+  if (e.key === ' ') { e.preventDefault(); triggerUltimate(); }
+});
+window.addEventListener('keyup', (e) => {
+  if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') keys.l = false;
+  if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') keys.r = false;
+});
+startStage('s1');
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

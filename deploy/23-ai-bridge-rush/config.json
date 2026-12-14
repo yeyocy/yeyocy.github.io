@@ -1,0 +1,77 @@
+{
+  "game": {
+    "dt": 0.05,
+    "bridgeLength": 100,
+    "stageDurationSec": 36,
+    "moveSpeed": 2.4,
+    "maxSquad": 120,
+    "maxTurrets": 2,
+    "turretDps": 42,
+    "rvBoostSquad": 8,
+    "rvBoostTurrets": 1
+  },
+  "weapons": [
+    { "tier": 0, "name": "突击步枪", "dpsPerSoldier": 5.2, "color": "#38bdf8" },
+    { "tier": 1, "name": "双管烈焰", "dpsPerSoldier": 7.6, "color": "#fb923c" },
+    { "tier": 2, "name": "电磁散射", "dpsPerSoldier": 10.5, "color": "#c084fc" },
+    { "tier": 3, "name": "黄金加特林", "dpsPerSoldier": 14.5, "color": "#fbbf24" }
+  ],
+  "botWeights": {
+    "gateValue": 2.4,
+    "crateValue": 2.1,
+    "threatClear": 2.6,
+    "dodgeRisk": -3.0
+  },
+  "calibrationTargetsPct": {
+    "easy": [70, 85],
+    "normal": [45, 60],
+    "hard": [20, 35]
+  },
+  "stages": [
+    {
+      "id": "s1",
+      "name": "第1关 · 海桥初战",
+      "tier": "easy",
+      "theme": "ocean",
+      "initialSquad": 7,
+      "waveCount": 7,
+      "hordeCountScale": 1.60,
+      "enemyHp": 17,
+      "enemySpeed": 12.6,
+      "crateHpBase": 110,
+      "bossHp": 2700,
+      "bossSpeed": 7.6,
+      "gateGenerosity": 0.46
+    },
+    {
+      "id": "s2",
+      "name": "第2关 · 黄金炮台",
+      "tier": "normal",
+      "theme": "canyon",
+      "initialSquad": 7,
+      "waveCount": 8,
+      "hordeCountScale": 1.76,
+      "enemyHp": 17.5,
+      "enemySpeed": 12.7,
+      "crateHpBase": 130,
+      "bossHp": 3000,
+      "bossSpeed": 7.9,
+      "gateGenerosity": 0.40
+    },
+    {
+      "id": "s3",
+      "name": "第3关 · 尸潮绝境",
+      "tier": "hard",
+      "theme": "glacier",
+      "initialSquad": 6,
+      "waveCount": 9,
+      "hordeCountScale": 1.75,
+      "enemyHp": 16.5,
+      "enemySpeed": 12.9,
+      "crateHpBase": 125,
+      "bossHp": 2950,
+      "bossSpeed": 8.0,
+      "gateGenerosity": 0.36
+    }
+  ]
+}

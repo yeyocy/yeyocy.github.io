@@ -1,0 +1,5261 @@
+{
+  "meta": {
+    "seed": 20000,
+    "difficulty": "normal",
+    "difficultyLabel": "普通",
+    "winner": "ai",
+    "turns": 30,
+    "finalScore": {
+      "player": 2,
+      "ai": 3
+    },
+    "levelValidation": {
+      "firstPassOk": true,
+      "firstPassReasons": [],
+      "repairSteps": 0,
+      "finalOk": true
+    }
+  },
+  "stateCounts": {
+    "Scout": 5,
+    "Chase": 11,
+    "Ambush": 19,
+    "Retreat": 25
+  },
+  "turnDurationsMs": [
+    0.2120999999997366,
+    0.18720000000030268,
+    0.19629999999961,
+    0.1102999999993699,
+    0.08870000000024447,
+    0.13240000000041618,
+    0.08029999999962456,
+    0.10450000000037107,
+    0.12520000000040454,
+    0.08039999999982683,
+    0.0793999999996231,
+    0.12799999999970169,
+    0.24289999999928114,
+    0.09820000000036089,
+    0.14279999999962456,
+    0.11520000000018626,
+    0.08539999999993597,
+    0.14099999999962165,
+    0.16079999999965366,
+    0.09580000000005384,
+    0.10030000000006112,
+    0.09050000000024738,
+    0.07750000000032742,
+    0.07890000000043074,
+    0.07679999999982101,
+    0.08609999999953288,
+    0.07309999999961292,
+    0.06769999999960419,
+    0.07129999999961001,
+    0.07290000000011787
+  ],
+  "turns": [
+    {
+      "turn": 1,
+      "scoreAfter": {
+        "player": 0,
+        "ai": 0
+      },
+      "trialsAfter": [
+        {
+          "id": 1,
+          "x": 1,
+          "y": 7
+        },
+        {
+          "id": 2,
+          "x": 2,
+          "y": 0
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 6,
+          "y": 9
+        },
+        "to": {
+          "x": 6,
+          "y": 7
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 14,
+            "y": 2
+          },
+          "to": {
+            "x": 15,
+            "y": 2
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Scout",
+          "stateReason": "距离玩家较远(15格)，先抢占附近试炼点",
+          "targetTile": {
+            "x": 1,
+            "y": 7
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.15,
+            "capture": 1.25,
+            "flank": -0.5,
+            "dash": 0.55
+          },
+          "scores": {
+            "distScore": 0,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0,
+            "capture": 0.3125,
+            "flank": 0,
+            "dash": 0.0275
+          },
+          "totalUtility": 0.34,
+          "runnerUp": {
+            "to": {
+              "x": 14,
+              "y": 3
+            },
+            "usedDash": false,
+            "totalUtility": 0.34,
+            "scores": {
+              "distScore": 0,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 5,
+            "y": 14
+          },
+          "to": {
+            "x": 5,
+            "y": 13
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 4,
+            "y": 7
+          },
+          "predictedPlayerTile": {
+            "x": 4,
+            "y": 7
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 0.4167,
+            "captureValue": 0,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.5208,
+            "capture": 0,
+            "flank": 0,
+            "dash": 0.025
+          },
+          "totalUtility": 0.5458,
+          "runnerUp": {
+            "to": {
+              "x": 4,
+              "y": 14
+            },
+            "usedDash": false,
+            "totalUtility": 0.5458,
+            "scores": {
+              "distScore": 0.4167,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 6,
+          "y": 9
+        },
+        "to": {
+          "x": 6,
+          "y": 7
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.5833,
+          "captureValue": 0.25,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0.9625,
+          "capture": 0.5875,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 1.5825
+      }
+    },
+    {
+      "turn": 2,
+      "scoreAfter": {
+        "player": 0,
+        "ai": 0
+      },
+      "trialsAfter": [
+        {
+          "id": 1,
+          "x": 1,
+          "y": 7
+        },
+        {
+          "id": 2,
+          "x": 2,
+          "y": 0
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 6,
+          "y": 7
+        },
+        "to": {
+          "x": 4,
+          "y": 7
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 15,
+            "y": 2
+          },
+          "to": {
+            "x": 15,
+            "y": 3
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Scout",
+          "stateReason": "距离玩家较远(16格)，先抢占附近试炼点",
+          "targetTile": {
+            "x": 1,
+            "y": 7
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.15,
+            "capture": 1.25,
+            "flank": -0.5,
+            "dash": 0.55
+          },
+          "scores": {
+            "distScore": 0,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0,
+            "capture": 0.3125,
+            "flank": 0,
+            "dash": 0.0275
+          },
+          "totalUtility": 0.34,
+          "runnerUp": {
+            "to": {
+              "x": 15,
+              "y": 4
+            },
+            "usedDash": true,
+            "totalUtility": 0.175,
+            "scores": {
+              "distScore": 0,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 5,
+            "y": 13
+          },
+          "to": {
+            "x": 5,
+            "y": 12
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 2,
+            "y": 7
+          },
+          "predictedPlayerTile": {
+            "x": 2,
+            "y": 7
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 0.3333,
+            "captureValue": 0,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.4167,
+            "capture": 0,
+            "flank": 0,
+            "dash": 0.025
+          },
+          "totalUtility": 0.4417,
+          "runnerUp": {
+            "to": {
+              "x": 4,
+              "y": 13
+            },
+            "usedDash": false,
+            "totalUtility": 0.4417,
+            "scores": {
+              "distScore": 0.3333,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 6,
+          "y": 7
+        },
+        "to": {
+          "x": 4,
+          "y": 7
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.75,
+          "captureValue": 0.25,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 1.2375,
+          "capture": 0.5875,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 1.8575
+      }
+    },
+    {
+      "turn": 3,
+      "scoreAfter": {
+        "player": 0,
+        "ai": 0
+      },
+      "trialsAfter": [
+        {
+          "id": 1,
+          "x": 1,
+          "y": 7
+        },
+        {
+          "id": 2,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "x": 16,
+          "y": 12
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 4,
+          "y": 7
+        },
+        "to": {
+          "x": 1,
+          "y": 7
+        },
+        "steps": 3,
+        "usedDash": true
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 15,
+            "y": 3
+          },
+          "to": {
+            "x": 15,
+            "y": 2
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Chase",
+          "stateReason": "玩家正在占点(1/2)，贴身追击打断",
+          "targetTile": {
+            "x": 1,
+            "y": 7
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.35,
+            "capture": 1.25,
+            "flank": -0.4,
+            "dash": 0.45
+          },
+          "scores": {
+            "distScore": 0,
+            "captureValue": 0,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0,
+            "capture": 0,
+            "flank": 0,
+            "dash": 0.0225
+          },
+          "totalUtility": 0.0225,
+          "runnerUp": {
+            "to": {
+              "x": 14,
+              "y": 3
+            },
+            "usedDash": false,
+            "totalUtility": 0.0225,
+            "scores": {
+              "distScore": 0,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 5,
+            "y": 12
+          },
+          "to": {
+            "x": 5,
+            "y": 11
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 1,
+            "y": 7
+          },
+          "predictedPlayerTile": {
+            "x": 1,
+            "y": 7
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 0.3333,
+            "captureValue": 0,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.4167,
+            "capture": 0,
+            "flank": 0,
+            "dash": 0.025
+          },
+          "totalUtility": 0.4417,
+          "runnerUp": {
+            "to": {
+              "x": 4,
+              "y": 12
+            },
+            "usedDash": false,
+            "totalUtility": 0.4417,
+            "scores": {
+              "distScore": 0.3333,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [
+        "刷新试炼点 #3 (16,12)"
+      ],
+      "botMove": {
+        "from": {
+          "x": 4,
+          "y": 7
+        },
+        "to": {
+          "x": 1,
+          "y": 7
+        },
+        "steps": 3,
+        "usedDash": true,
+        "scores": {
+          "distScore": 1,
+          "captureValue": 0.65,
+          "flankRisk": 0,
+          "dashScore": -0.25
+        },
+        "weighted": {
+          "dist": 1.65,
+          "capture": 1.5275,
+          "flank": 0,
+          "dash": -0.1625
+        },
+        "totalUtility": 3.015
+      }
+    },
+    {
+      "turn": 4,
+      "scoreAfter": {
+        "player": 1,
+        "ai": 0
+      },
+      "trialsAfter": [
+        {
+          "id": 2,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "x": 16,
+          "y": 12
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 1,
+          "y": 7
+        },
+        "to": {
+          "x": 1,
+          "y": 7
+        },
+        "steps": 0,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 15,
+            "y": 2
+          },
+          "to": {
+            "x": 16,
+            "y": 2
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:1)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 16,
+            "y": 12
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.1667,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.2167,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 0.6117,
+          "runnerUp": {
+            "to": {
+              "x": 15,
+              "y": 3
+            },
+            "usedDash": false,
+            "totalUtility": 0.6117,
+            "scores": {
+              "distScore": 0.1667,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 5,
+            "y": 11
+          },
+          "to": {
+            "x": 5,
+            "y": 10
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:1)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 2,
+            "y": 0
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 0.395,
+          "runnerUp": {
+            "to": {
+              "x": 5,
+              "y": 9
+            },
+            "usedDash": true,
+            "totalUtility": 0.275,
+            "scores": {
+              "distScore": 0,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        }
+      },
+      "events": [
+        "玩家占领试炼点 #1 (+1分)"
+      ],
+      "botMove": {
+        "from": {
+          "x": 1,
+          "y": 7
+        },
+        "to": {
+          "x": 1,
+          "y": 7
+        },
+        "steps": 0,
+        "usedDash": false,
+        "scores": {
+          "distScore": 1,
+          "captureValue": 1,
+          "flankRisk": 0,
+          "dashScore": 0
+        },
+        "weighted": {
+          "dist": 1.65,
+          "capture": 2.35,
+          "flank": 0,
+          "dash": 0
+        },
+        "totalUtility": 4
+      }
+    },
+    {
+      "turn": 5,
+      "scoreAfter": {
+        "player": 1,
+        "ai": 0
+      },
+      "trialsAfter": [
+        {
+          "id": 2,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "x": 16,
+          "y": 12
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 1,
+          "y": 7
+        },
+        "to": {
+          "x": 1,
+          "y": 5
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 16,
+            "y": 2
+          },
+          "to": {
+            "x": 16,
+            "y": 3
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:1)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 16,
+            "y": 12
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.25,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.325,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 0.72,
+          "runnerUp": {
+            "to": {
+              "x": 16,
+              "y": 4
+            },
+            "usedDash": true,
+            "totalUtility": 0.7083,
+            "scores": {
+              "distScore": 0.3333,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 5,
+            "y": 10
+          },
+          "to": {
+            "x": 5,
+            "y": 9
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:1)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 2,
+            "y": 0
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 0.395,
+          "runnerUp": {
+            "to": {
+              "x": 5,
+              "y": 8
+            },
+            "usedDash": true,
+            "totalUtility": 0.3833,
+            "scores": {
+              "distScore": 0.0833,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 1,
+          "y": 7
+        },
+        "to": {
+          "x": 1,
+          "y": 5
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.5,
+          "captureValue": 0.25,
+          "flankRisk": 0,
+          "dashScore": 0
+        },
+        "weighted": {
+          "dist": 0.825,
+          "capture": 0.5875,
+          "flank": 0,
+          "dash": 0
+        },
+        "totalUtility": 1.4125
+      }
+    },
+    {
+      "turn": 6,
+      "scoreAfter": {
+        "player": 1,
+        "ai": 0
+      },
+      "trialsAfter": [
+        {
+          "id": 2,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "x": 16,
+          "y": 12
+        },
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 1,
+          "y": 5
+        },
+        "to": {
+          "x": 1,
+          "y": 3
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 16,
+            "y": 3
+          },
+          "to": {
+            "x": 16,
+            "y": 4
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:1)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 16,
+            "y": 12
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.3333,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.4333,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 0.8283,
+          "runnerUp": {
+            "to": {
+              "x": 16,
+              "y": 5
+            },
+            "usedDash": true,
+            "totalUtility": 0.8167,
+            "scores": {
+              "distScore": 0.4167,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 5,
+            "y": 9
+          },
+          "to": {
+            "x": 5,
+            "y": 8
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:1)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 2,
+            "y": 0
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.0833,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.1083,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 0.5033,
+          "runnerUp": {
+            "to": {
+              "x": 5,
+              "y": 7
+            },
+            "usedDash": true,
+            "totalUtility": 0.4917,
+            "scores": {
+              "distScore": 0.1667,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        }
+      },
+      "events": [
+        "刷新试炼点 #4 (13,16)"
+      ],
+      "botMove": {
+        "from": {
+          "x": 1,
+          "y": 5
+        },
+        "to": {
+          "x": 1,
+          "y": 3
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.6667,
+          "captureValue": 0.25,
+          "flankRisk": 0,
+          "dashScore": 0
+        },
+        "weighted": {
+          "dist": 1.1,
+          "capture": 0.5875,
+          "flank": 0,
+          "dash": 0
+        },
+        "totalUtility": 1.6875
+      }
+    },
+    {
+      "turn": 7,
+      "scoreAfter": {
+        "player": 1,
+        "ai": 0
+      },
+      "trialsAfter": [
+        {
+          "id": 2,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "x": 16,
+          "y": 12
+        },
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 1,
+          "y": 3
+        },
+        "to": {
+          "x": 1,
+          "y": 1
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 16,
+            "y": 4
+          },
+          "to": {
+            "x": 16,
+            "y": 5
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:1)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 16,
+            "y": 12
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.4167,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.5417,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 0.9367,
+          "runnerUp": {
+            "to": {
+              "x": 16,
+              "y": 6
+            },
+            "usedDash": true,
+            "totalUtility": 0.925,
+            "scores": {
+              "distScore": 0.5,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 5,
+            "y": 8
+          },
+          "to": {
+            "x": 5,
+            "y": 7
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:1)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 2,
+            "y": 0
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.1667,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.2167,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 0.6117,
+          "runnerUp": {
+            "to": {
+              "x": 5,
+              "y": 6
+            },
+            "usedDash": true,
+            "totalUtility": 0.6,
+            "scores": {
+              "distScore": 0.25,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 1,
+          "y": 3
+        },
+        "to": {
+          "x": 1,
+          "y": 1
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.8333,
+          "captureValue": 0.25,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 1.375,
+          "capture": 0.5875,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 1.995
+      }
+    },
+    {
+      "turn": 8,
+      "scoreAfter": {
+        "player": 1,
+        "ai": 0
+      },
+      "trialsAfter": [
+        {
+          "id": 2,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "x": 16,
+          "y": 12
+        },
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 1,
+          "y": 1
+        },
+        "to": {
+          "x": 2,
+          "y": 0
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 16,
+            "y": 5
+          },
+          "to": {
+            "x": 16,
+            "y": 6
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:1)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 16,
+            "y": 12
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.5,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.65,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 1.045,
+          "runnerUp": {
+            "to": {
+              "x": 16,
+              "y": 7
+            },
+            "usedDash": true,
+            "totalUtility": 1.0333,
+            "scores": {
+              "distScore": 0.5833,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 5,
+            "y": 7
+          },
+          "to": {
+            "x": 5,
+            "y": 6
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:1)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 2,
+            "y": 0
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.25,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.325,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 0.72,
+          "runnerUp": {
+            "to": {
+              "x": 5,
+              "y": 5
+            },
+            "usedDash": true,
+            "totalUtility": 0.7083,
+            "scores": {
+              "distScore": 0.3333,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 1,
+          "y": 1
+        },
+        "to": {
+          "x": 2,
+          "y": 0
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 1,
+          "captureValue": 0.65,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 1.65,
+          "capture": 1.5275,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 3.21
+      }
+    },
+    {
+      "turn": 9,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 0
+      },
+      "trialsAfter": [
+        {
+          "id": 3,
+          "x": 16,
+          "y": 12
+        },
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 5,
+          "x": 10,
+          "y": 5
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 2,
+          "y": 0
+        },
+        "to": {
+          "x": 2,
+          "y": 0
+        },
+        "steps": 0,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 16,
+            "y": 6
+          },
+          "to": {
+            "x": 16,
+            "y": 7
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 16,
+            "y": 12
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.5833,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.7583,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 1.1533,
+          "runnerUp": {
+            "to": {
+              "x": 16,
+              "y": 8
+            },
+            "usedDash": true,
+            "totalUtility": 1.1417,
+            "scores": {
+              "distScore": 0.6667,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 5,
+            "y": 6
+          },
+          "to": {
+            "x": 6,
+            "y": 6
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 16,
+            "y": 12
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 0.395,
+          "runnerUp": {
+            "to": {
+              "x": 5,
+              "y": 7
+            },
+            "usedDash": false,
+            "totalUtility": 0.395,
+            "scores": {
+              "distScore": 0,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [
+        "玩家占领试炼点 #2 (+1分)",
+        "刷新试炼点 #5 (10,5)"
+      ],
+      "botMove": {
+        "from": {
+          "x": 2,
+          "y": 0
+        },
+        "to": {
+          "x": 2,
+          "y": 0
+        },
+        "steps": 0,
+        "usedDash": false,
+        "scores": {
+          "distScore": 1,
+          "captureValue": 1,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 1.65,
+          "capture": 2.35,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 4.0325
+      }
+    },
+    {
+      "turn": 10,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 0
+      },
+      "trialsAfter": [
+        {
+          "id": 3,
+          "x": 16,
+          "y": 12
+        },
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 5,
+          "x": 10,
+          "y": 5
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 2,
+          "y": 0
+        },
+        "to": {
+          "x": 4,
+          "y": 0
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 16,
+            "y": 7
+          },
+          "to": {
+            "x": 16,
+            "y": 8
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 16,
+            "y": 12
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.6667,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.8667,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 1.2617,
+          "runnerUp": {
+            "to": {
+              "x": 16,
+              "y": 9
+            },
+            "usedDash": true,
+            "totalUtility": 1.25,
+            "scores": {
+              "distScore": 0.75,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 6,
+            "y": 6
+          },
+          "to": {
+            "x": 6,
+            "y": 5
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 10,
+            "y": 5
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.6667,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.8667,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 1.2617,
+          "runnerUp": {
+            "to": {
+              "x": 7,
+              "y": 6
+            },
+            "usedDash": false,
+            "totalUtility": 1.2617,
+            "scores": {
+              "distScore": 0.6667,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 2,
+          "y": 0
+        },
+        "to": {
+          "x": 4,
+          "y": 0
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.0833,
+          "captureValue": 0.25,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0.1375,
+          "capture": 0.5875,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 0.7575
+      }
+    },
+    {
+      "turn": 11,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 0
+      },
+      "trialsAfter": [
+        {
+          "id": 3,
+          "x": 16,
+          "y": 12
+        },
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 5,
+          "x": 10,
+          "y": 5
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 4,
+          "y": 0
+        },
+        "to": {
+          "x": 6,
+          "y": 0
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 16,
+            "y": 8
+          },
+          "to": {
+            "x": 16,
+            "y": 9
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 16,
+            "y": 12
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.75,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.975,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 1.37,
+          "runnerUp": {
+            "to": {
+              "x": 16,
+              "y": 10
+            },
+            "usedDash": true,
+            "totalUtility": 1.3583,
+            "scores": {
+              "distScore": 0.8333,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 6,
+            "y": 5
+          },
+          "to": {
+            "x": 7,
+            "y": 5
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 10,
+            "y": 5
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.75,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.975,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 1.37,
+          "runnerUp": {
+            "to": {
+              "x": 8,
+              "y": 5
+            },
+            "usedDash": true,
+            "totalUtility": 1.3583,
+            "scores": {
+              "distScore": 0.8333,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 4,
+          "y": 0
+        },
+        "to": {
+          "x": 6,
+          "y": 0
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.25,
+          "captureValue": 0.25,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0.4125,
+          "capture": 0.5875,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 1.0325
+      }
+    },
+    {
+      "turn": 12,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 0
+      },
+      "trialsAfter": [
+        {
+          "id": 3,
+          "x": 16,
+          "y": 12
+        },
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 5,
+          "x": 10,
+          "y": 5
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 6,
+          "y": 0
+        },
+        "to": {
+          "x": 7,
+          "y": 1
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 16,
+            "y": 9
+          },
+          "to": {
+            "x": 16,
+            "y": 10
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 16,
+            "y": 12
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.8333,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 1.0833,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 1.4783,
+          "runnerUp": {
+            "to": {
+              "x": 16,
+              "y": 11
+            },
+            "usedDash": true,
+            "totalUtility": 1.4667,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 7,
+            "y": 5
+          },
+          "to": {
+            "x": 8,
+            "y": 5
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 10,
+            "y": 5
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.8333,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 1.0833,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0.02
+          },
+          "totalUtility": 1.4783,
+          "runnerUp": {
+            "to": {
+              "x": 9,
+              "y": 5
+            },
+            "usedDash": true,
+            "totalUtility": 1.4667,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 6,
+          "y": 0
+        },
+        "to": {
+          "x": 7,
+          "y": 1
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.4167,
+          "captureValue": 0.25,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0.6875,
+          "capture": 0.5875,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 1.3075
+      }
+    },
+    {
+      "turn": 13,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 0
+      },
+      "trialsAfter": [
+        {
+          "id": 3,
+          "x": 16,
+          "y": 12
+        },
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 5,
+          "x": 10,
+          "y": 5
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 7,
+          "y": 1
+        },
+        "to": {
+          "x": 9,
+          "y": 1
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 16,
+            "y": 10
+          },
+          "to": {
+            "x": 16,
+            "y": 12
+          },
+          "steps": 2,
+          "usedDash": true,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 16,
+            "y": 12
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 0.65,
+            "flankRisk": 0,
+            "dashScore": -0.25
+          },
+          "weighted": {
+            "dist": 1.3,
+            "capture": 0.975,
+            "flank": 0,
+            "dash": -0.1
+          },
+          "totalUtility": 2.175,
+          "runnerUp": {
+            "to": {
+              "x": 16,
+              "y": 11
+            },
+            "usedDash": false,
+            "totalUtility": 1.5867,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 8,
+            "y": 5
+          },
+          "to": {
+            "x": 10,
+            "y": 5
+          },
+          "steps": 2,
+          "usedDash": true,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 10,
+            "y": 5
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 0.65,
+            "flankRisk": 0,
+            "dashScore": -0.25
+          },
+          "weighted": {
+            "dist": 1.3,
+            "capture": 0.975,
+            "flank": 0,
+            "dash": -0.1
+          },
+          "totalUtility": 2.175,
+          "runnerUp": {
+            "to": {
+              "x": 9,
+              "y": 5
+            },
+            "usedDash": false,
+            "totalUtility": 1.5867,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 7,
+          "y": 1
+        },
+        "to": {
+          "x": 9,
+          "y": 1
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.5833,
+          "captureValue": 0.25,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0.9625,
+          "capture": 0.5875,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 1.5825
+      }
+    },
+    {
+      "turn": 14,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 2
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 1
+        },
+        "to": {
+          "x": 9,
+          "y": 2
+        },
+        "steps": 1,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 16,
+            "y": 12
+          },
+          "to": {
+            "x": 16,
+            "y": 12
+          },
+          "steps": 0,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(0:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 16,
+            "y": 12
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 1,
+            "flankRisk": 0,
+            "dashScore": 0
+          },
+          "weighted": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": 0,
+            "dash": 0
+          },
+          "totalUtility": 2.8,
+          "runnerUp": {
+            "to": {
+              "x": 16,
+              "y": 11
+            },
+            "usedDash": false,
+            "totalUtility": 1.1917,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 10,
+            "y": 5
+          },
+          "to": {
+            "x": 10,
+            "y": 5
+          },
+          "steps": 0,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(1:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 10,
+            "y": 5
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 1,
+            "flankRisk": 0,
+            "dashScore": 0
+          },
+          "weighted": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": 0,
+            "dash": 0
+          },
+          "totalUtility": 2.8,
+          "runnerUp": {
+            "to": {
+              "x": 10,
+              "y": 4
+            },
+            "usedDash": false,
+            "totalUtility": 1.1917,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0
+            }
+          }
+        }
+      },
+      "events": [
+        "AI追击型占领试炼点 #3 (+1分)",
+        "AI伏击型占领试炼点 #5 (+1分)"
+      ],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 1
+        },
+        "to": {
+          "x": 9,
+          "y": 2
+        },
+        "steps": 1,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0,
+          "captureValue": 0.25,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0,
+          "capture": 0.5875,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 0.62
+      }
+    },
+    {
+      "turn": 15,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 2
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 2
+        },
+        "to": {
+          "x": 9,
+          "y": 3
+        },
+        "steps": 1,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 16,
+            "y": 12
+          },
+          "to": {
+            "x": 15,
+            "y": 12
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Scout",
+          "stateReason": "距离玩家较远(16格)，先抢占附近试炼点",
+          "targetTile": {
+            "x": 13,
+            "y": 16
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.15,
+            "capture": 1.25,
+            "flank": -0.5,
+            "dash": 0.55
+          },
+          "scores": {
+            "distScore": 0.5,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.575,
+            "capture": 0.3125,
+            "flank": 0,
+            "dash": 0.0275
+          },
+          "totalUtility": 0.915,
+          "runnerUp": {
+            "to": {
+              "x": 16,
+              "y": 13
+            },
+            "usedDash": false,
+            "totalUtility": 0.915,
+            "scores": {
+              "distScore": 0.5,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 10,
+            "y": 5
+          },
+          "to": {
+            "x": 9,
+            "y": 5
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 9,
+            "y": 5
+          },
+          "predictedPlayerTile": {
+            "x": 9,
+            "y": 5
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 0.7,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 1.25,
+            "capture": 0.84,
+            "flank": 0,
+            "dash": 0.025
+          },
+          "totalUtility": 2.115,
+          "runnerUp": {
+            "to": {
+              "x": 10,
+              "y": 5
+            },
+            "usedDash": false,
+            "totalUtility": 1.5908,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [
+        "刷新试炼点 #6 (18,7)"
+      ],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 2
+        },
+        "to": {
+          "x": 9,
+          "y": 3
+        },
+        "steps": 1,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0,
+          "captureValue": 0.25,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0,
+          "capture": 0.5875,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 0.62
+      }
+    },
+    {
+      "turn": 16,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 2
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 3
+        },
+        "to": {
+          "x": 9,
+          "y": 4
+        },
+        "steps": 1,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 15,
+            "y": 12
+          },
+          "to": {
+            "x": 14,
+            "y": 12
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Scout",
+          "stateReason": "距离玩家较远(14格)，先抢占附近试炼点",
+          "targetTile": {
+            "x": 13,
+            "y": 16
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.15,
+            "capture": 1.25,
+            "flank": -0.5,
+            "dash": 0.55
+          },
+          "scores": {
+            "distScore": 0.5833,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.6708,
+            "capture": 0.3125,
+            "flank": 0,
+            "dash": 0.0275
+          },
+          "totalUtility": 1.0108,
+          "runnerUp": {
+            "to": {
+              "x": 15,
+              "y": 13
+            },
+            "usedDash": false,
+            "totalUtility": 1.0108,
+            "scores": {
+              "distScore": 0.5833,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 9,
+            "y": 5
+          },
+          "to": {
+            "x": 9,
+            "y": 6
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 9,
+            "y": 6
+          },
+          "predictedPlayerTile": {
+            "x": 9,
+            "y": 6
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 0.7,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 1.25,
+            "capture": 0.84,
+            "flank": 0,
+            "dash": 0.025
+          },
+          "totalUtility": 2.115,
+          "runnerUp": {
+            "to": {
+              "x": 9,
+              "y": 5
+            },
+            "usedDash": false,
+            "totalUtility": 1.5908,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 3
+        },
+        "to": {
+          "x": 9,
+          "y": 4
+        },
+        "steps": 1,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0,
+          "captureValue": 0.25,
+          "flankRisk": 0.35,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0,
+          "capture": 0.5875,
+          "flank": -0.4375,
+          "dash": 0.0325
+        },
+        "totalUtility": 0.1825
+      }
+    },
+    {
+      "turn": 17,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 2
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 4
+        },
+        "to": {
+          "x": 9,
+          "y": 5
+        },
+        "steps": 1,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 14,
+            "y": 12
+          },
+          "to": {
+            "x": 13,
+            "y": 12
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Scout",
+          "stateReason": "距离玩家较远(12格)，先抢占附近试炼点",
+          "targetTile": {
+            "x": 13,
+            "y": 16
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.15,
+            "capture": 1.25,
+            "flank": -0.5,
+            "dash": 0.55
+          },
+          "scores": {
+            "distScore": 0.6667,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.7667,
+            "capture": 0.3125,
+            "flank": 0,
+            "dash": 0.0275
+          },
+          "totalUtility": 1.1067,
+          "runnerUp": {
+            "to": {
+              "x": 14,
+              "y": 13
+            },
+            "usedDash": false,
+            "totalUtility": 1.1067,
+            "scores": {
+              "distScore": 0.6667,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 9,
+            "y": 6
+          },
+          "to": {
+            "x": 9,
+            "y": 7
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 9,
+            "y": 7
+          },
+          "predictedPlayerTile": {
+            "x": 9,
+            "y": 7
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 0.7,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 1.25,
+            "capture": 0.84,
+            "flank": 0,
+            "dash": 0.025
+          },
+          "totalUtility": 2.115,
+          "runnerUp": {
+            "to": {
+              "x": 9,
+              "y": 6
+            },
+            "usedDash": false,
+            "totalUtility": 1.5908,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 4
+        },
+        "to": {
+          "x": 9,
+          "y": 5
+        },
+        "steps": 1,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.0833,
+          "captureValue": 0.25,
+          "flankRisk": 0.35,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0.1375,
+          "capture": 0.5875,
+          "flank": -0.4375,
+          "dash": 0.0325
+        },
+        "totalUtility": 0.32
+      }
+    },
+    {
+      "turn": 18,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 2
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": 7,
+          "x": 12,
+          "y": 9
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 5
+        },
+        "to": {
+          "x": 9,
+          "y": 6
+        },
+        "steps": 1,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 13,
+            "y": 12
+          },
+          "to": {
+            "x": 13,
+            "y": 11
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "玩家在中等距离(10格)，预判其前往试炼点路径进行包抄",
+          "targetTile": {
+            "x": 10,
+            "y": 7
+          },
+          "predictedPlayerTile": {
+            "x": 10,
+            "y": 7
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 0.4167,
+            "captureValue": 0,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.5208,
+            "capture": 0,
+            "flank": 0,
+            "dash": 0.025
+          },
+          "totalUtility": 0.5458,
+          "runnerUp": {
+            "to": {
+              "x": 13,
+              "y": 10
+            },
+            "usedDash": true,
+            "totalUtility": 0.5,
+            "scores": {
+              "distScore": 0.5,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 9,
+            "y": 7
+          },
+          "to": {
+            "x": 10,
+            "y": 7
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 10,
+            "y": 7
+          },
+          "predictedPlayerTile": {
+            "x": 10,
+            "y": 7
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 0.7,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 1.25,
+            "capture": 0.84,
+            "flank": 0,
+            "dash": 0.025
+          },
+          "totalUtility": 2.115,
+          "runnerUp": {
+            "to": {
+              "x": 9,
+              "y": 7
+            },
+            "usedDash": false,
+            "totalUtility": 1.5908,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [
+        "刷新试炼点 #7 (12,9)"
+      ],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 5
+        },
+        "to": {
+          "x": 9,
+          "y": 6
+        },
+        "steps": 1,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.1667,
+          "captureValue": 0.25,
+          "flankRisk": 0.35,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0.275,
+          "capture": 0.5875,
+          "flank": -0.4375,
+          "dash": 0.0325
+        },
+        "totalUtility": 0.4575
+      }
+    },
+    {
+      "turn": 19,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 2
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": 7,
+          "x": 12,
+          "y": 9
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 6
+        },
+        "to": {
+          "x": 9,
+          "y": 9
+        },
+        "steps": 3,
+        "usedDash": true
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 13,
+            "y": 11
+          },
+          "to": {
+            "x": 13,
+            "y": 10
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Chase",
+          "stateReason": "玩家进入追击半径(6<=6)，全力追击",
+          "targetTile": {
+            "x": 9,
+            "y": 9
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.35,
+            "capture": 1.25,
+            "flank": -0.4,
+            "dash": 0.45
+          },
+          "scores": {
+            "distScore": 0.5833,
+            "captureValue": 0,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.7875,
+            "capture": 0,
+            "flank": 0,
+            "dash": 0.0225
+          },
+          "totalUtility": 0.81,
+          "runnerUp": {
+            "to": {
+              "x": 12,
+              "y": 10
+            },
+            "usedDash": true,
+            "totalUtility": 0.7875,
+            "scores": {
+              "distScore": 0.6667,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 10,
+            "y": 7
+          },
+          "to": {
+            "x": 11,
+            "y": 8
+          },
+          "steps": 2,
+          "usedDash": true,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 11,
+            "y": 9
+          },
+          "predictedPlayerTile": {
+            "x": 11,
+            "y": 9
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 0.9167,
+            "captureValue": 0.35,
+            "flankRisk": 0,
+            "dashScore": -0.25
+          },
+          "weighted": {
+            "dist": 1.1458,
+            "capture": 0.42,
+            "flank": 0,
+            "dash": -0.125
+          },
+          "totalUtility": 1.4408,
+          "runnerUp": {
+            "to": {
+              "x": 10,
+              "y": 9
+            },
+            "usedDash": true,
+            "totalUtility": 1.4408,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 6
+        },
+        "to": {
+          "x": 9,
+          "y": 9
+        },
+        "steps": 3,
+        "usedDash": true,
+        "scores": {
+          "distScore": 0.75,
+          "captureValue": 0.25,
+          "flankRisk": 0,
+          "dashScore": -0.25
+        },
+        "weighted": {
+          "dist": 1.2375,
+          "capture": 0.5875,
+          "flank": 0,
+          "dash": -0.1625
+        },
+        "totalUtility": 1.6625
+      }
+    },
+    {
+      "turn": 20,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 2
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": 7,
+          "x": 12,
+          "y": 9
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 9
+        },
+        "to": {
+          "x": 10,
+          "y": 9
+        },
+        "steps": 1,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 13,
+            "y": 10
+          },
+          "to": {
+            "x": 12,
+            "y": 9
+          },
+          "steps": 2,
+          "usedDash": true,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(2:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 12,
+            "y": 9
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 0.65,
+            "flankRisk": 0,
+            "dashScore": -0.25
+          },
+          "weighted": {
+            "dist": 1.3,
+            "capture": 0.975,
+            "flank": 0,
+            "dash": -0.1
+          },
+          "totalUtility": 2.175,
+          "runnerUp": {
+            "to": {
+              "x": 12,
+              "y": 10
+            },
+            "usedDash": false,
+            "totalUtility": 1.5867,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.25,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 11,
+            "y": 8
+          },
+          "to": {
+            "x": 11,
+            "y": 9
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(2:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 12,
+            "y": 9
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 0.9167,
+            "captureValue": 0.25,
+            "flankRisk": 0,
+            "dashScore": 0
+          },
+          "weighted": {
+            "dist": 1.1917,
+            "capture": 0.375,
+            "flank": 0,
+            "dash": 0
+          },
+          "totalUtility": 1.5667,
+          "runnerUp": {
+            "to": {
+              "x": 12,
+              "y": 8
+            },
+            "usedDash": false,
+            "totalUtility": 1.2967,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.25,
+              "flankRisk": 0.6,
+              "dashScore": 0
+            }
+          }
+        }
+      },
+      "events": [
+        "伏击型贴近干扰！打断玩家占点"
+      ],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 9
+        },
+        "to": {
+          "x": 10,
+          "y": 9
+        },
+        "steps": 1,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.8333,
+          "captureValue": 0.25,
+          "flankRisk": 0.15,
+          "dashScore": 0
+        },
+        "weighted": {
+          "dist": 1.375,
+          "capture": 0.5875,
+          "flank": -0.1875,
+          "dash": 0
+        },
+        "totalUtility": 1.775
+      }
+    },
+    {
+      "turn": 21,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 3
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": 8,
+          "x": 16,
+          "y": 8
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 10,
+          "y": 9
+        },
+        "to": {
+          "x": 10,
+          "y": 7
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 12,
+            "y": 9
+          },
+          "to": {
+            "x": 12,
+            "y": 9
+          },
+          "steps": 0,
+          "usedDash": false,
+          "state": "Retreat",
+          "stateReason": "分数落后/胶着(2:2)，切入 Retreat 优先抢占试炼点",
+          "targetTile": {
+            "x": 12,
+            "y": 9
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.45,
+            "dash": 0.4
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 1,
+            "flankRisk": 0.6,
+            "dashScore": 0
+          },
+          "weighted": {
+            "dist": 1.3,
+            "capture": 1.5,
+            "flank": -0.27,
+            "dash": 0
+          },
+          "totalUtility": 2.53,
+          "runnerUp": {
+            "to": {
+              "x": 12,
+              "y": 8
+            },
+            "usedDash": false,
+            "totalUtility": 1.1917,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 11,
+            "y": 9
+          },
+          "to": {
+            "x": 11,
+            "y": 7
+          },
+          "steps": 2,
+          "usedDash": true,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 12,
+            "y": 7
+          },
+          "predictedPlayerTile": {
+            "x": 12,
+            "y": 7
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 0.9167,
+            "captureValue": 0.35,
+            "flankRisk": 0,
+            "dashScore": -0.25
+          },
+          "weighted": {
+            "dist": 1.1458,
+            "capture": 0.42,
+            "flank": 0,
+            "dash": -0.125
+          },
+          "totalUtility": 1.4408,
+          "runnerUp": {
+            "to": {
+              "x": 12,
+              "y": 8
+            },
+            "usedDash": true,
+            "totalUtility": 1.1108,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0.6,
+              "dashScore": -0.25
+            }
+          }
+        }
+      },
+      "events": [
+        "AI追击型占领试炼点 #7 (+1分)",
+        "伏击型贴近干扰！打断玩家占点",
+        "刷新试炼点 #8 (16,8)"
+      ],
+      "botMove": {
+        "from": {
+          "x": 10,
+          "y": 9
+        },
+        "to": {
+          "x": 10,
+          "y": 7
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0,
+          "captureValue": 0,
+          "flankRisk": 0,
+          "dashScore": 0
+        },
+        "weighted": {
+          "dist": 0,
+          "capture": 0,
+          "flank": 0,
+          "dash": 0
+        },
+        "totalUtility": 0
+      }
+    },
+    {
+      "turn": 22,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 3
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": 8,
+          "x": 16,
+          "y": 8
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 10,
+          "y": 7
+        },
+        "to": {
+          "x": 9,
+          "y": 6
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 12,
+            "y": 9
+          },
+          "to": {
+            "x": 12,
+            "y": 8
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Chase",
+          "stateReason": "玩家进入追击半径(6<=6)，全力追击",
+          "targetTile": {
+            "x": 9,
+            "y": 6
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.35,
+            "capture": 1.25,
+            "flank": -0.4,
+            "dash": 0.45
+          },
+          "scores": {
+            "distScore": 0.5833,
+            "captureValue": 0,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 0.7875,
+            "capture": 0,
+            "flank": 0,
+            "dash": 0.0225
+          },
+          "totalUtility": 0.81,
+          "runnerUp": {
+            "to": {
+              "x": 11,
+              "y": 9
+            },
+            "usedDash": false,
+            "totalUtility": 0.81,
+            "scores": {
+              "distScore": 0.5833,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 11,
+            "y": 7
+          },
+          "to": {
+            "x": 10,
+            "y": 7
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 10,
+            "y": 7
+          },
+          "predictedPlayerTile": {
+            "x": 10,
+            "y": 7
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 0.7,
+            "flankRisk": 0,
+            "dashScore": 0
+          },
+          "weighted": {
+            "dist": 1.25,
+            "capture": 0.84,
+            "flank": 0,
+            "dash": 0
+          },
+          "totalUtility": 2.09,
+          "runnerUp": {
+            "to": {
+              "x": 11,
+              "y": 7
+            },
+            "usedDash": false,
+            "totalUtility": 1.5658,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0,
+              "dashScore": 0
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 10,
+          "y": 7
+        },
+        "to": {
+          "x": 9,
+          "y": 6
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.1667,
+          "captureValue": 0,
+          "flankRisk": 0,
+          "dashScore": 0
+        },
+        "weighted": {
+          "dist": 0.275,
+          "capture": 0,
+          "flank": 0,
+          "dash": 0
+        },
+        "totalUtility": 0.275
+      }
+    },
+    {
+      "turn": 23,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 3
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": 8,
+          "x": 16,
+          "y": 8
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 6
+        },
+        "to": {
+          "x": 9,
+          "y": 7
+        },
+        "steps": 1,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 12,
+            "y": 8
+          },
+          "to": {
+            "x": 11,
+            "y": 7
+          },
+          "steps": 2,
+          "usedDash": true,
+          "state": "Chase",
+          "stateReason": "玩家进入追击半径(4<=6)，全力追击",
+          "targetTile": {
+            "x": 9,
+            "y": 7
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.35,
+            "capture": 1.25,
+            "flank": -0.4,
+            "dash": 0.45
+          },
+          "scores": {
+            "distScore": 0.8333,
+            "captureValue": 0.35,
+            "flankRisk": 0,
+            "dashScore": -0.25
+          },
+          "weighted": {
+            "dist": 1.125,
+            "capture": 0.4375,
+            "flank": 0,
+            "dash": -0.1125
+          },
+          "totalUtility": 1.45,
+          "runnerUp": {
+            "to": {
+              "x": 10,
+              "y": 8
+            },
+            "usedDash": true,
+            "totalUtility": 1.45,
+            "scores": {
+              "distScore": 0.8333,
+              "captureValue": 0.35,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 10,
+            "y": 7
+          },
+          "to": {
+            "x": 10,
+            "y": 7
+          },
+          "steps": 0,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 11,
+            "y": 7
+          },
+          "predictedPlayerTile": {
+            "x": 11,
+            "y": 7
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 0.9167,
+            "captureValue": 0.35,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 1.1458,
+            "capture": 0.42,
+            "flank": 0,
+            "dash": 0.025
+          },
+          "totalUtility": 1.5908,
+          "runnerUp": {
+            "to": {
+              "x": 11,
+              "y": 8
+            },
+            "usedDash": true,
+            "totalUtility": 1.1108,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0.6,
+              "dashScore": -0.25
+            }
+          }
+        }
+      },
+      "events": [
+        "伏击型贴近干扰！打断玩家占点"
+      ],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 6
+        },
+        "to": {
+          "x": 9,
+          "y": 7
+        },
+        "steps": 1,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.25,
+          "captureValue": 0.25,
+          "flankRisk": 0.35,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0.4125,
+          "capture": 0.5875,
+          "flank": -0.4375,
+          "dash": 0.0325
+        },
+        "totalUtility": 0.595
+      }
+    },
+    {
+      "turn": 24,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 3
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": 8,
+          "x": 16,
+          "y": 8
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 7
+        },
+        "to": {
+          "x": 9,
+          "y": 8
+        },
+        "steps": 1,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 11,
+            "y": 7
+          },
+          "to": {
+            "x": 11,
+            "y": 8
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Chase",
+          "stateReason": "玩家进入追击半径(3<=6)，全力追击",
+          "targetTile": {
+            "x": 9,
+            "y": 8
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.35,
+            "capture": 1.25,
+            "flank": -0.4,
+            "dash": 0.45
+          },
+          "scores": {
+            "distScore": 0.8333,
+            "captureValue": 0.35,
+            "flankRisk": 0,
+            "dashScore": 0
+          },
+          "weighted": {
+            "dist": 1.125,
+            "capture": 0.4375,
+            "flank": 0,
+            "dash": 0
+          },
+          "totalUtility": 1.5625,
+          "runnerUp": {
+            "to": {
+              "x": 12,
+              "y": 7
+            },
+            "usedDash": false,
+            "totalUtility": 0.9,
+            "scores": {
+              "distScore": 0.6667,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 10,
+            "y": 7
+          },
+          "to": {
+            "x": 10,
+            "y": 8
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 11,
+            "y": 8
+          },
+          "predictedPlayerTile": {
+            "x": 11,
+            "y": 8
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 0.9167,
+            "captureValue": 0.35,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 1.1458,
+            "capture": 0.42,
+            "flank": 0,
+            "dash": 0.025
+          },
+          "totalUtility": 1.5908,
+          "runnerUp": {
+            "to": {
+              "x": 11,
+              "y": 7
+            },
+            "usedDash": false,
+            "totalUtility": 1.2608,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0.6,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [
+        "伏击型贴近干扰！打断玩家占点"
+      ],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 7
+        },
+        "to": {
+          "x": 9,
+          "y": 8
+        },
+        "steps": 1,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.4167,
+          "captureValue": 0.25,
+          "flankRisk": 0.15,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0.6875,
+          "capture": 0.5875,
+          "flank": -0.1875,
+          "dash": 0.0325
+        },
+        "totalUtility": 1.12
+      }
+    },
+    {
+      "turn": 25,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 3
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": 8,
+          "x": 16,
+          "y": 8
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 8
+        },
+        "to": {
+          "x": 9,
+          "y": 6
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 11,
+            "y": 8
+          },
+          "to": {
+            "x": 10,
+            "y": 7
+          },
+          "steps": 2,
+          "usedDash": true,
+          "state": "Chase",
+          "stateReason": "玩家进入追击半径(4<=6)，全力追击",
+          "targetTile": {
+            "x": 9,
+            "y": 6
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.35,
+            "capture": 1.25,
+            "flank": -0.4,
+            "dash": 0.45
+          },
+          "scores": {
+            "distScore": 0.8333,
+            "captureValue": 0.35,
+            "flankRisk": 0,
+            "dashScore": -0.25
+          },
+          "weighted": {
+            "dist": 1.125,
+            "capture": 0.4375,
+            "flank": 0,
+            "dash": -0.1125
+          },
+          "totalUtility": 1.45,
+          "runnerUp": {
+            "to": {
+              "x": 11,
+              "y": 7
+            },
+            "usedDash": false,
+            "totalUtility": 1.035,
+            "scores": {
+              "distScore": 0.75,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 10,
+            "y": 8
+          },
+          "to": {
+            "x": 9,
+            "y": 7
+          },
+          "steps": 2,
+          "usedDash": true,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 10,
+            "y": 7
+          },
+          "predictedPlayerTile": {
+            "x": 10,
+            "y": 7
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 0.9167,
+            "captureValue": 0.35,
+            "flankRisk": 0,
+            "dashScore": -0.25
+          },
+          "weighted": {
+            "dist": 1.1458,
+            "capture": 0.42,
+            "flank": 0,
+            "dash": -0.125
+          },
+          "totalUtility": 1.4408,
+          "runnerUp": {
+            "to": {
+              "x": 10,
+              "y": 8
+            },
+            "usedDash": false,
+            "totalUtility": 1.2608,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0.6,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [
+        "伏击型贴近干扰！打断玩家占点"
+      ],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 8
+        },
+        "to": {
+          "x": 9,
+          "y": 6
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.25,
+          "captureValue": 0,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0.4125,
+          "capture": 0,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 0.445
+      }
+    },
+    {
+      "turn": 26,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 3
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": 8,
+          "x": 16,
+          "y": 8
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 6
+        },
+        "to": {
+          "x": 9,
+          "y": 4
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 10,
+            "y": 7
+          },
+          "to": {
+            "x": 11,
+            "y": 7
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Chase",
+          "stateReason": "玩家进入追击半径(4<=6)，全力追击",
+          "targetTile": {
+            "x": 9,
+            "y": 4
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.35,
+            "capture": 1.25,
+            "flank": -0.4,
+            "dash": 0.45
+          },
+          "scores": {
+            "distScore": 0.5833,
+            "captureValue": 0,
+            "flankRisk": 0,
+            "dashScore": 0
+          },
+          "weighted": {
+            "dist": 0.7875,
+            "capture": 0,
+            "flank": 0,
+            "dash": 0
+          },
+          "totalUtility": 0.7875,
+          "runnerUp": {
+            "to": {
+              "x": 10,
+              "y": 8
+            },
+            "usedDash": false,
+            "totalUtility": 0.7875,
+            "scores": {
+              "distScore": 0.5833,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 9,
+            "y": 7
+          },
+          "to": {
+            "x": 9,
+            "y": 6
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 9,
+            "y": 6
+          },
+          "predictedPlayerTile": {
+            "x": 9,
+            "y": 6
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 0.7,
+            "flankRisk": 0,
+            "dashScore": 0
+          },
+          "weighted": {
+            "dist": 1.25,
+            "capture": 0.84,
+            "flank": 0,
+            "dash": 0
+          },
+          "totalUtility": 2.09,
+          "runnerUp": {
+            "to": {
+              "x": 9,
+              "y": 7
+            },
+            "usedDash": false,
+            "totalUtility": 1.5658,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0,
+              "dashScore": 0
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 6
+        },
+        "to": {
+          "x": 9,
+          "y": 4
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.0833,
+          "captureValue": 0,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0.1375,
+          "capture": 0,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 0.17
+      }
+    },
+    {
+      "turn": 27,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 3
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": 8,
+          "x": 16,
+          "y": 8
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 4
+        },
+        "to": {
+          "x": 9,
+          "y": 5
+        },
+        "steps": 1,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 11,
+            "y": 7
+          },
+          "to": {
+            "x": 9,
+            "y": 7
+          },
+          "steps": 2,
+          "usedDash": true,
+          "state": "Chase",
+          "stateReason": "玩家进入追击半径(4<=6)，全力追击",
+          "targetTile": {
+            "x": 9,
+            "y": 5
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.35,
+            "capture": 1.25,
+            "flank": -0.4,
+            "dash": 0.45
+          },
+          "scores": {
+            "distScore": 0.8333,
+            "captureValue": 0.35,
+            "flankRisk": 0,
+            "dashScore": -0.25
+          },
+          "weighted": {
+            "dist": 1.125,
+            "capture": 0.4375,
+            "flank": 0,
+            "dash": -0.1125
+          },
+          "totalUtility": 1.45,
+          "runnerUp": {
+            "to": {
+              "x": 10,
+              "y": 7
+            },
+            "usedDash": false,
+            "totalUtility": 1.035,
+            "scores": {
+              "distScore": 0.75,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 9,
+            "y": 6
+          },
+          "to": {
+            "x": 9,
+            "y": 6
+          },
+          "steps": 0,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 9,
+            "y": 7
+          },
+          "predictedPlayerTile": {
+            "x": 9,
+            "y": 7
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 0.9167,
+            "captureValue": 0.35,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 1.1458,
+            "capture": 0.42,
+            "flank": 0,
+            "dash": 0.025
+          },
+          "totalUtility": 1.5908,
+          "runnerUp": {
+            "to": {
+              "x": 8,
+              "y": 7
+            },
+            "usedDash": true,
+            "totalUtility": 1.1108,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0.6,
+              "dashScore": -0.25
+            }
+          }
+        }
+      },
+      "events": [
+        "伏击型贴近干扰！打断玩家占点"
+      ],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 4
+        },
+        "to": {
+          "x": 9,
+          "y": 5
+        },
+        "steps": 1,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.1667,
+          "captureValue": 0.25,
+          "flankRisk": 0.35,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0.275,
+          "capture": 0.5875,
+          "flank": -0.4375,
+          "dash": 0.0325
+        },
+        "totalUtility": 0.4575
+      }
+    },
+    {
+      "turn": 28,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 3
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": 8,
+          "x": 16,
+          "y": 8
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 5
+        },
+        "to": {
+          "x": 9,
+          "y": 3
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 9,
+            "y": 7
+          },
+          "to": {
+            "x": 8,
+            "y": 7
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Chase",
+          "stateReason": "玩家进入追击半径(4<=6)，全力追击",
+          "targetTile": {
+            "x": 9,
+            "y": 3
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.35,
+            "capture": 1.25,
+            "flank": -0.4,
+            "dash": 0.45
+          },
+          "scores": {
+            "distScore": 0.5833,
+            "captureValue": 0,
+            "flankRisk": 0,
+            "dashScore": 0
+          },
+          "weighted": {
+            "dist": 0.7875,
+            "capture": 0,
+            "flank": 0,
+            "dash": 0
+          },
+          "totalUtility": 0.7875,
+          "runnerUp": {
+            "to": {
+              "x": 10,
+              "y": 7
+            },
+            "usedDash": false,
+            "totalUtility": 0.7875,
+            "scores": {
+              "distScore": 0.5833,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 9,
+            "y": 6
+          },
+          "to": {
+            "x": 9,
+            "y": 5
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 9,
+            "y": 5
+          },
+          "predictedPlayerTile": {
+            "x": 9,
+            "y": 5
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 0.7,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 1.25,
+            "capture": 0.84,
+            "flank": 0,
+            "dash": 0.025
+          },
+          "totalUtility": 2.115,
+          "runnerUp": {
+            "to": {
+              "x": 9,
+              "y": 6
+            },
+            "usedDash": false,
+            "totalUtility": 1.5908,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 5
+        },
+        "to": {
+          "x": 9,
+          "y": 3
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0,
+          "captureValue": 0,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0,
+          "capture": 0,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 0.0325
+      }
+    },
+    {
+      "turn": 29,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 3
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": 8,
+          "x": 16,
+          "y": 8
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 3
+        },
+        "to": {
+          "x": 9,
+          "y": 4
+        },
+        "steps": 1,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 8,
+            "y": 7
+          },
+          "to": {
+            "x": 8,
+            "y": 5
+          },
+          "steps": 2,
+          "usedDash": true,
+          "state": "Chase",
+          "stateReason": "玩家进入追击半径(4<=6)，全力追击",
+          "targetTile": {
+            "x": 9,
+            "y": 4
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.35,
+            "capture": 1.25,
+            "flank": -0.4,
+            "dash": 0.45
+          },
+          "scores": {
+            "distScore": 0.8333,
+            "captureValue": 0.35,
+            "flankRisk": 0,
+            "dashScore": -0.25
+          },
+          "weighted": {
+            "dist": 1.125,
+            "capture": 0.4375,
+            "flank": 0,
+            "dash": -0.1125
+          },
+          "totalUtility": 1.45,
+          "runnerUp": {
+            "to": {
+              "x": 9,
+              "y": 6
+            },
+            "usedDash": true,
+            "totalUtility": 1.45,
+            "scores": {
+              "distScore": 0.8333,
+              "captureValue": 0.35,
+              "flankRisk": 0,
+              "dashScore": -0.25
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 9,
+            "y": 5
+          },
+          "to": {
+            "x": 9,
+            "y": 6
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 9,
+            "y": 6
+          },
+          "predictedPlayerTile": {
+            "x": 9,
+            "y": 6
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 0.7,
+            "flankRisk": 0,
+            "dashScore": 0.05
+          },
+          "weighted": {
+            "dist": 1.25,
+            "capture": 0.84,
+            "flank": 0,
+            "dash": 0.025
+          },
+          "totalUtility": 2.115,
+          "runnerUp": {
+            "to": {
+              "x": 9,
+              "y": 5
+            },
+            "usedDash": false,
+            "totalUtility": 1.5908,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 3
+        },
+        "to": {
+          "x": 9,
+          "y": 4
+        },
+        "steps": 1,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0.0833,
+          "captureValue": 0.25,
+          "flankRisk": 0.35,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0.1375,
+          "capture": 0.5875,
+          "flank": -0.4375,
+          "dash": 0.0325
+        },
+        "totalUtility": 0.32
+      }
+    },
+    {
+      "turn": 30,
+      "scoreAfter": {
+        "player": 2,
+        "ai": 3
+      },
+      "trialsAfter": [
+        {
+          "id": 4,
+          "x": 13,
+          "y": 16
+        },
+        {
+          "id": 6,
+          "x": 18,
+          "y": 7
+        },
+        {
+          "id": 8,
+          "x": 16,
+          "y": 8
+        }
+      ],
+      "playerMove": {
+        "from": {
+          "x": 9,
+          "y": 4
+        },
+        "to": {
+          "x": 9,
+          "y": 2
+        },
+        "steps": 2,
+        "usedDash": false
+      },
+      "aiDecisions": {
+        "chaser": {
+          "unitId": "chaser",
+          "unitName": "追击型",
+          "from": {
+            "x": 8,
+            "y": 5
+          },
+          "to": {
+            "x": 8,
+            "y": 4
+          },
+          "steps": 1,
+          "usedDash": false,
+          "state": "Chase",
+          "stateReason": "玩家进入追击半径(4<=6)，全力追击",
+          "targetTile": {
+            "x": 9,
+            "y": 2
+          },
+          "predictedPlayerTile": null,
+          "weights": {
+            "dist": 1.35,
+            "capture": 1.25,
+            "flank": -0.4,
+            "dash": 0.45
+          },
+          "scores": {
+            "distScore": 0.75,
+            "captureValue": 0,
+            "flankRisk": 0,
+            "dashScore": 0
+          },
+          "weighted": {
+            "dist": 1.0125,
+            "capture": 0,
+            "flank": 0,
+            "dash": 0
+          },
+          "totalUtility": 1.0125,
+          "runnerUp": {
+            "to": {
+              "x": 8,
+              "y": 5
+            },
+            "usedDash": false,
+            "totalUtility": 0.9,
+            "scores": {
+              "distScore": 0.6667,
+              "captureValue": 0,
+              "flankRisk": 0,
+              "dashScore": 0
+            }
+          }
+        },
+        "ambusher": {
+          "unitId": "ambusher",
+          "unitName": "伏击型",
+          "from": {
+            "x": 9,
+            "y": 6
+          },
+          "to": {
+            "x": 9,
+            "y": 4
+          },
+          "steps": 2,
+          "usedDash": true,
+          "state": "Ambush",
+          "stateReason": "预判玩家下一回合走位，前往伏击截击点蹲守",
+          "targetTile": {
+            "x": 9,
+            "y": 4
+          },
+          "predictedPlayerTile": {
+            "x": 9,
+            "y": 4
+          },
+          "weights": {
+            "dist": 1.25,
+            "capture": 1.2,
+            "flank": -0.55,
+            "dash": 0.5
+          },
+          "scores": {
+            "distScore": 1,
+            "captureValue": 0.7,
+            "flankRisk": 0,
+            "dashScore": -0.25
+          },
+          "weighted": {
+            "dist": 1.25,
+            "capture": 0.84,
+            "flank": 0,
+            "dash": -0.125
+          },
+          "totalUtility": 1.965,
+          "runnerUp": {
+            "to": {
+              "x": 9,
+              "y": 5
+            },
+            "usedDash": false,
+            "totalUtility": 1.5908,
+            "scores": {
+              "distScore": 0.9167,
+              "captureValue": 0.35,
+              "flankRisk": 0,
+              "dashScore": 0.05
+            }
+          }
+        }
+      },
+      "events": [],
+      "botMove": {
+        "from": {
+          "x": 9,
+          "y": 4
+        },
+        "to": {
+          "x": 9,
+          "y": 2
+        },
+        "steps": 2,
+        "usedDash": false,
+        "scores": {
+          "distScore": 0,
+          "captureValue": 0,
+          "flankRisk": 0,
+          "dashScore": 0.05
+        },
+        "weighted": {
+          "dist": 0,
+          "capture": 0,
+          "flank": 0,
+          "dash": 0.0325
+        },
+        "totalUtility": 0.0325
+      }
+    }
+  ]
+}

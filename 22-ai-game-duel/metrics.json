@@ -1,0 +1,167 @@
+{
+  "generatedAt": "2026-12-14T04:38:16.623Z",
+  "project": "ai-game-duel",
+  "levelValidation": {
+    "totalLevels": 200,
+    "firstPassPassed": 83,
+    "firstPassRatePct": 41.5,
+    "afterRepairPassed": 200,
+    "afterRepairRatePct": 100,
+    "avgRepairSteps": 0.99,
+    "maxRepairSteps": 4,
+    "failureReasonsBreakdown": {
+      "connectivity": 44,
+      "spawnTrialDist": 77,
+      "trialAccessibility": 3,
+      "trialSpacing": 39
+    },
+    "perDifficulty": {
+      "easy": {
+        "count": 67,
+        "firstPassRatePct": 17.91,
+        "afterRepairRatePct": 100,
+        "avgRepairSteps": 1.5522
+      },
+      "normal": {
+        "count": 67,
+        "firstPassRatePct": 49.25,
+        "afterRepairRatePct": 100,
+        "avgRepairSteps": 0.8209
+      },
+      "hard": {
+        "count": 66,
+        "firstPassRatePct": 57.58,
+        "afterRepairRatePct": 100,
+        "avgRepairSteps": 0.5909
+      }
+    }
+  },
+  "difficultyCalibration": {
+    "easy": {
+      "label": "简单",
+      "games": 500,
+      "botWins": 363,
+      "aiWins": 55,
+      "draws": 82,
+      "botWinRatePct": 72.6,
+      "aiWinRatePct": 11,
+      "drawRatePct": 16.4,
+      "targetBandPct": [
+        70,
+        85
+      ],
+      "withinTargetBand": true,
+      "avgTurns": 29,
+      "avgBotScore": 3.19,
+      "avgAiScore": 1.5,
+      "fsmStateCounts": {
+        "Scout": 6234,
+        "Chase": 4367,
+        "Ambush": 12031,
+        "Retreat": 6364
+      },
+      "fsmStateSharePct": {
+        "Scout": 21.5,
+        "Chase": 15.06,
+        "Ambush": 41.49,
+        "Retreat": 21.95
+      }
+    },
+    "normal": {
+      "label": "普通",
+      "games": 500,
+      "botWins": 260,
+      "aiWins": 134,
+      "draws": 106,
+      "botWinRatePct": 52,
+      "aiWinRatePct": 26.8,
+      "drawRatePct": 21.2,
+      "targetBandPct": [
+        45,
+        60
+      ],
+      "withinTargetBand": true,
+      "avgTurns": 28.84,
+      "avgBotScore": 2.97,
+      "avgAiScore": 2.33,
+      "fsmStateCounts": {
+        "Scout": 2002,
+        "Chase": 4523,
+        "Ambush": 6389,
+        "Retreat": 15928
+      },
+      "fsmStateSharePct": {
+        "Scout": 6.94,
+        "Chase": 15.68,
+        "Ambush": 22.15,
+        "Retreat": 55.23
+      }
+    },
+    "hard": {
+      "label": "困难",
+      "games": 500,
+      "botWins": 135,
+      "aiWins": 243,
+      "draws": 122,
+      "botWinRatePct": 27,
+      "aiWinRatePct": 48.6,
+      "drawRatePct": 24.4,
+      "targetBandPct": [
+        20,
+        35
+      ],
+      "withinTargetBand": true,
+      "avgTurns": 29.46,
+      "avgBotScore": 2.13,
+      "avgAiScore": 2.43,
+      "fsmStateCounts": {
+        "Scout": 1060,
+        "Chase": 7905,
+        "Ambush": 6223,
+        "Retreat": 14274
+      },
+      "fsmStateSharePct": {
+        "Scout": 3.6,
+        "Chase": 26.83,
+        "Ambush": 21.12,
+        "Retreat": 48.45
+      }
+    }
+  },
+  "performance": {
+    "games": 1000,
+    "totalTurns": 29049,
+    "totalMs": 2836.83,
+    "gamesPerSec": 352.51,
+    "avgTurnMs": 0.0939,
+    "p95TurnMs": 0.145,
+    "maxTurnMs": 0.536,
+    "under4msAvg": true,
+    "under4msP95": true
+  },
+  "sampleLogMeta": {
+    "file": "sample_log.json",
+    "seed": 20000,
+    "difficulty": "normal",
+    "winner": "ai",
+    "turns": 30,
+    "finalScore": {
+      "player": 2,
+      "ai": 3
+    },
+    "stateCounts": {
+      "Scout": 5,
+      "Chase": 11,
+      "Ambush": 19,
+      "Retreat": 25
+    }
+  },
+  "webParity": {
+    "checked": true,
+    "lineCount": 834,
+    "under1200Lines": true,
+    "externalUrlCount": 0,
+    "zeroExternalDeps": true,
+    "configMatchesJson": true
+  }
+}

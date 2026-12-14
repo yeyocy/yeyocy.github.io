@@ -1,0 +1,106 @@
+{
+  "game": {
+    "traySize": 7,
+    "stashSize": 3,
+    "gridCols": 14,
+    "gridRows": 12,
+    "defaultBoosters": {
+      "undo": 1,
+      "stash": 1,
+      "shuffle": 1,
+      "revive": 1
+    }
+  },
+  "icons": [
+    { "id": 0, "name": "火苗", "color": "#f97316", "bg": "#fff7ed" },
+    { "id": 1, "name": "青叶", "color": "#16a34a", "bg": "#f0fdf4" },
+    { "id": 2, "name": "水滴", "color": "#0284c7", "bg": "#f0f9ff" },
+    { "id": 3, "name": "星芒", "color": "#eab308", "bg": "#fefce8" },
+    { "id": 4, "name": "宝石", "color": "#9333ea", "bg": "#faf5ff" },
+    { "id": 5, "name": "闪电", "color": "#e11d48", "bg": "#fff1f2" },
+    { "id": 6, "name": "月亮", "color": "#4f46e5", "bg": "#eef2ff" },
+    { "id": 7, "name": "铃铛", "color": "#d97706", "bg": "#fffbeb" },
+    { "id": 8, "name": "樱花", "color": "#db2777", "bg": "#fdf2f8" },
+    { "id": 9, "name": "磁铁", "color": "#0d9488", "bg": "#f0fdfa" },
+    { "id": 10, "name": "皇冠", "color": "#ca8a04", "bg": "#fefce8" },
+    { "id": 11, "name": "钥匙", "color": "#2563eb", "bg": "#eff6ff" }
+  ],
+  "botWeights": {
+    "match3": 4.2,
+    "pair": 1.45,
+    "unlock": 1.15,
+    "trayRisk": -3.1
+  },
+  "calibrationStages": {
+    "easy": "lv1",
+    "normal": "lv3",
+    "hard": "lv5"
+  },
+  "calibrationTargetsPct": {
+    "easy": [70, 85],
+    "normal": [45, 60],
+    "hard": [20, 35]
+  },
+  "stages": [
+    {
+      "id": "lv1",
+      "name": "第1关 · 新手爽局",
+      "tier": "easy",
+      "pattern": "twin_towers",
+      "triplesCount": 16,
+      "numTypes": 8,
+      "layers": 4,
+      "clumpFactor": 0.42,
+      "mysteryRatio": 0.10,
+      "iceCount": 3
+    },
+    {
+      "id": "lv2",
+      "name": "第2关 · 金字塔顶",
+      "tier": "easy",
+      "pattern": "pyramid",
+      "triplesCount": 20,
+      "numTypes": 10,
+      "layers": 5,
+      "clumpFactor": 0.20,
+      "mysteryRatio": 0.14,
+      "iceCount": 5
+    },
+    {
+      "id": "lv3",
+      "name": "第3关 · 十字迷阵",
+      "tier": "normal",
+      "pattern": "cross",
+      "triplesCount": 21,
+      "numTypes": 9,
+      "layers": 5,
+      "clumpFactor": 0.24,
+      "mysteryRatio": 0.18,
+      "iceCount": 5
+    },
+    {
+      "id": "lv4",
+      "name": "第4关 · 螺旋深叠",
+      "tier": "normal",
+      "pattern": "spiral",
+      "triplesCount": 25,
+      "numTypes": 11,
+      "layers": 5,
+      "clumpFactor": 0.18,
+      "mysteryRatio": 0.20,
+      "iceCount": 7
+    },
+    {
+      "id": "lv5",
+      "name": "第5关 · 地狱试炼",
+      "tier": "hard",
+      "pattern": "hell_stack",
+      "triplesCount": 27,
+      "numTypes": 11,
+      "layers": 6,
+      "clumpFactor": 0.14,
+      "mysteryRatio": 0.25,
+      "iceCount": 9
+    }
+  ]
+}

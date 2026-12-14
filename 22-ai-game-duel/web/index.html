@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>三体·试炼场 (Trinity Duel)</title>
+<style>
+  :root { --bg:#090d16; --panel:#111827; --border:rgba(148,163,184,.2); --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --red:#f43f5e; --amber:#f59e0b; --green:#10b981; }
+  * { box-sizing:border-box; user-select:none; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; padding:0; width:100%; height:100dvh; overflow:hidden; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .app { display:flex; flex-direction:column; height:100dvh; max-width:1320px; margin:0 auto; padding:8px; gap:8px; }
+  .top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:7px 12px; border-radius:10px; background:var(--panel); border:1px solid var(--border); }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand h1 { margin:0; font-size:15px; letter-spacing:.5px; }
+  .tag { font-size:12px; padding:2px 8px; border-radius:999px; background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.35); color:#bae6fd; font-weight:600; font-variant-numeric:tabular-nums; }
+  .tag.score { background:rgba(16,185,129,.14); border-color:rgba(16,185,129,.4); color:#a7f3d0; }
+  .ctrls { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  select, button { font-family:inherit; font-size:12px; border-radius:7px; cursor:pointer; border:1px solid var(--border); background:#1f2937; color:var(--text); padding:5px 10px; }
+  button:hover:not(:disabled) { background:#374151; }
+  button:disabled { opacity:.42; cursor:not-allowed; }
+  button.primary { background:#0284c7; border-color:#38bdf8; font-weight:600; }
+  button.active { background:#059669; border-color:#34d399; font-weight:600; }
+  button.dash-on { background:#7c3aed; border-color:#a78bfa; font-weight:700; }
+  .main { flex:1; min-height:0; display:grid; grid-template-columns:1fr 330px; gap:8px; }
+  .board-wrap { position:relative; display:flex; align-items:center; justify-content:center; min-height:0; background:#0b1120; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  #gameCanvas { width:100%; height:100%; display:block; cursor:pointer; }
+  .side { display:flex; flex-direction:column; gap:8px; min-height:0; overflow-y:auto; padding:10px; border-radius:12px; background:var(--panel); border:1px solid var(--border); }
+  .box { padding:8px 10px; border-radius:9px; background:rgba(31,41,55,.55); border:1px solid rgba(148,163,184,.14); }
+  .box h3 { margin:0 0 6px; font-size:12px; color:#cbd5e1; display:flex; justify-content:space-between; align-items:center; }
+  .fsm-pill { font-size:11px; padding:1px 7px; border-radius:999px; font-weight:700; }
+  .fsm-Scout { background:rgba(16,185,129,.2); color:#6ee7b7; }
+  .fsm-Chase { background:rgba(244,63,94,.22); color:#fda4af; }
+  .fsm-Ambush { background:rgba(245,158,11,.22); color:#fcd34d; }
+  .fsm-Retreat { background:rgba(139,92,246,.22); color:#c4b5fd; }
+  .reason { font-size:11px; color:var(--muted); margin-bottom:5px; line-height:1.35; }
+  .u-row { display:grid; grid-template-columns:62px 1fr 48px; align-items:center; gap:6px; font-size:11px; margin:3px 0; }
+  .u-track { height:5px; border-radius:999px; background:#0f172a; overflow:hidden; }
+  .u-fill { height:100%; border-radius:999px; }
+  .kv { display:flex; justify-content:space-between; font-size:11.5px; margin:2px 0; color:var(--muted); }
+  .kv b { color:var(--text); font-variant-numeric:tabular-nums; }
+  .log-box { font-size:11px; color:#cbd5e1; max-height:76px; overflow-y:auto; line-height:1.4; }
+  .dpad { display:none; gap:6px; align-items:center; justify-content:space-between; padding:6px 10px; background:var(--panel); border:1px solid var(--border); border-radius:10px; }
+  .dpad-grid { display:grid; grid-template-columns:repeat(3,36px); grid-template-rows:repeat(2,32px); gap:4px; }
+  .dpad-grid button { padding:0; font-weight:700; }
+  .banner { position:absolute; top:10px; left:50%; transform:translateX(-50%); display:none; padding:8px 16px; border-radius:999px; background:rgba(15,23,42,.92); border:1px solid var(--cyan); font-size:13px; font-weight:700; z-index:10; }
+  .banner.show { display:block; }
+  @media (max-width: 920px), (pointer: coarse) and (max-height: 560px) {
+    .main { grid-template-columns:1fr 250px; }
+    .dpad { display:flex; }
+    .side { padding:7px; gap:6px; }
+  }
+  @media (max-width: 680px) {
+    .main { grid-template-columns:1fr; grid-template-rows:1fr 170px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>三体·试炼场</h1>
+      <span class="tag score" id="scoreTag">玩家 0 : 0 AI (先5胜)</span>
+      <span class="tag" id="turnTag">回合 0 / 30</span>
+      <span class="tag" id="perfTag">0.00 ms</span>
+    </div>
+    <div class="ctrls">
+      <select id="diffSelect">
+        <option value="easy">简单难度</option>
+        <option value="normal" selected>普通难度</option>
+        <option value="hard">困难难度</option>
+      </select>
+      <button id="dashBtn">冲刺 (E) [就绪]</button>
+      <button id="holdBtn">原地待机 (Space)</button>
+      <button id="newBtn" class="primary">新对局</button>
+      <button id="muteBtn">音效: 开</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="board-wrap">
+      <canvas id="gameCanvas"></canvas>
+      <div class="banner" id="endBanner"></div>
+    </div>
+
+    <aside class="side">
+      <div class="box">
+        <h3>观战与导出</h3>
+        <div class="ctrls" style="margin-bottom:5px;">
+          <button id="specBtn">观战模式: 关</button>
+          <button id="stepBtn">单步</button>
+          <select id="speedSelect">
+            <option value="550">1x</option>
+            <option value="260">2x</option>
+            <option value="110">5x</option>
+            <option value="50">10x</option>
+          </select>
+        </div>
+        <button id="exportBtn" style="width:100%;">导出决策日志 JSON (explain.js 可回放)</button>
+      </div>
+
+      <div class="box">
+        <h3><span style="color:var(--red);">◆ 追击型 (Chaser)</span><span class="fsm-pill fsm-Scout" id="cState">Scout</span></h3>
+        <div class="reason" id="cReason">等待开局...</div>
+        <div class="u-row"><span>距离分</span><div class="u-track"><div class="u-fill" id="cBar0" style="width:0%;background:#38bdf8;"></div></div><span id="cVal0">0.00</span></div>
+        <div class="u-row"><span>占点收益</span><div class="u-track"><div class="u-fill" id="cBar1" style="width:0%;background:#10b981;"></div></div><span id="cVal1">0.00</span></div>
+        <div class="u-row"><span>风险惩罚</span><div class="u-track"><div class="u-fill" id="cBar2" style="width:0%;background:#f43f5e;"></div></div><span id="cVal2">0.00</span></div>
+        <div class="u-row"><span>冲刺代价</span><div class="u-track"><div class="u-fill" id="cBar3" style="width:0%;background:#a78bfa;"></div></div><span id="cVal3">0.00</span></div>
+      </div>
+
+      <div class="box">
+        <h3><span style="color:var(--amber);">⬡ 伏击型 (Ambusher)</span><span class="fsm-pill fsm-Ambush" id="aState">Ambush</span></h3>
+        <div class="reason" id="aReason">等待开局...</div>
+        <div class="u-row"><span>距离分</span><div class="u-track"><div class="u-fill" id="aBar0" style="width:0%;background:#38bdf8;"></div></div><span id="aVal0">0.00</span></div>
+        <div class="u-row"><span>占点收益</span><div class="u-track"><div class="u-fill" id="aBar1" style="width:0%;background:#10b981;"></div></div><span id="aVal1">0.00</span></div>
+        <div class="u-row"><span>风险惩罚</span><div class="u-track"><div class="u-fill" id="aBar2" style="width:0%;background:#f43f5e;"></div></div><span id="aVal2">0.00</span></div>
+        <div class="u-row"><span>冲刺代价</span><div class="u-track"><div class="u-fill" id="aBar3" style="width:0%;background:#a78bfa;"></div></div><span id="aVal3">0.00</span></div>
+      </div>
+
+      <div class="box">
+        <h3>战场实时态势</h3>
+        <div class="kv"><span>玩家占点进度</span><b id="pHoldKv">0 / 2</b></div>
+        <div class="kv"><span>当前试炼点</span><b id="trialsKv">-</b></div>
+        <div class="kv"><span>地图质检</span><b id="valKv">-</b></div>
+        <div class="log-box" id="eventLog">点击蓝框高亮格或 WASD/方向键移动，空格待机占点。</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="dpad">
+    <div class="dpad-grid">
+      <div></div><button data-dir="0,-1">↑</button><div></div>
+      <button data-dir="-1,0">←</button><button data-dir="0,1">↓</button><button data-dir="1,0">→</button>
+    </div>
+    <div class="ctrls">
+      <button id="mDashBtn">冲刺</button>
+      <button id="mCommitBtn" class="primary">待机/确认</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONFIG = {
+  "game": {
+    "gridSize": 20,
+    "maxTurns": 30,
+    "winScore": 5,
+    "trialSpawnInterval": 3,
+    "maxActiveTrials": 3,
+    "trialHoldTurns": 2,
+    "playerMoveRange": 2,
+    "playerDashRange": 3,
+    "playerDashCooldown": 3,
+    "aiMoveRange": 1,
+    "aiDashRange": 2,
+    "aiDashCooldown": 1
+  },
+  "botPlayerWeights": { "dist": 1.65, "capture": 2.35, "flank": -1.25, "dash": 0.65 },
+  "difficulties": {
+    "easy": {
+      "label": "简单",
+      "level": { "obstacleDensity": 0.16, "minTrialSpacing": 7, "minSpawnTrialDist": 5, "initialTrials": 3 },
+      "aiThresholds": { "chaseRange": 3, "ambusherChaseDist": 2, "retreatDeficit": 3, "lateTurn": 25, "chaserAmbushRange": 6 },
+      "weights": {
+        "Scout": { "dist": 0.55, "capture": 0.65, "flank": -0.55, "dash": 1.9 },
+        "Chase": { "dist": 0.55, "capture": 0.55, "flank": -0.5, "dash": 1.9 },
+        "Ambush": { "dist": 0.5, "capture": 0.55, "flank": -0.55, "dash": 1.9 },
+        "Retreat": { "dist": 0.65, "capture": 0.8, "flank": -0.55, "dash": 1.75 }
+      }
+    },
+    "normal": {
+      "label": "普通",
+      "level": { "obstacleDensity": 0.12, "minTrialSpacing": 6, "minSpawnTrialDist": 5, "initialTrials": 2 },
+      "aiThresholds": { "chaseRange": 6, "ambusherChaseDist": 3, "retreatDeficit": 1, "lateTurn": 20, "chaserAmbushRange": 10 },
+      "weights": {
+        "Scout": { "dist": 1.15, "capture": 1.25, "flank": -0.5, "dash": 0.55 },
+        "Chase": { "dist": 1.35, "capture": 1.25, "flank": -0.4, "dash": 0.45 },
+        "Ambush": { "dist": 1.25, "capture": 1.2, "flank": -0.55, "dash": 0.5 },
+        "Retreat": { "dist": 1.3, "capture": 1.5, "flank": -0.45, "dash": 0.4 }
+      }
+    },
+    "hard": {
+      "label": "困难",
+      "level": { "obstacleDensity": 0.08, "minTrialSpacing": 5, "minSpawnTrialDist": 4, "initialTrials": 2 },
+      "aiThresholds": { "chaseRange": 9, "ambusherChaseDist": 4, "retreatDeficit": 1, "lateTurn": 16, "chaserAmbushRange": 13 },
+      "weights": {
+        "Scout": { "dist": 1.6, "capture": 1.8, "flank": -0.55, "dash": 0.15 },
+        "Chase": { "dist": 1.85, "capture": 1.75, "flank": -0.4, "dash": 0.1 },
+        "Ambush": { "dist": 1.7, "capture": 1.65, "flank": -0.6, "dash": 0.15 },
+        "Retreat": { "dist": 1.75, "capture": 2.0, "flank": -0.45, "dash": 0.1 }
+      }
+    }
+  }
+};
+
+// ===== 核心模拟与 AI 决策引擎（与 engine.js 同源） =====
+const DIRS = [{ dx: 0, dy: -1 }, { dx: 1, dy: 0 }, { dx: 0, dy: 1 }, { dx: -1, dy: 0 }];
+const manhattan = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+const samePos = (a, b) => a && b && a.x === b.x && a.y === b.y;
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const round4 = (v) => Math.round(v * 10000) / 10000;
+const inBounds = (s, x, y) => x >= 0 && y >= 0 && x < s && y < s;
+function createRng(seed) {
+  let a = (seed >>> 0) || 1;
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function walkableNeighbors(grid, size, x, y) {
+  const out = [];
+  for (const d of DIRS) {
+    const nx = x + d.dx, ny = y + d.dy;
+    if (inBounds(size, nx, ny) && grid[ny * size + nx] === 0) out.push({ x: nx, y: ny });
+  }
+  return out;
+}
+function computeDistMap(grid, size, sx, sy, blockedPositions) {
+  const total = size * size, dist = new Int16Array(total);
+  dist.fill(-1);
+  if (!inBounds(size, sx, sy) || grid[sy * size + sx] !== 0) return dist;
+  let bMask = null;
+  if (blockedPositions && blockedPositions.length) {
+    bMask = new Uint8Array(total);
+    for (const p of blockedPositions) if (p && (p.x !== sx || p.y !== sy)) bMask[p.y * size + p.x] = 1;
+  }
+  const q = new Int16Array(total); let h = 0, t = 0;
+  dist[sy * size + sx] = 0; q[t++] = sy * size + sx;
+  while (h < t) {
+    const c = q[h++], cx = c % size, cy = (c / size) | 0, nd = dist[c] + 1;
+    for (const d of DIRS) {
+      const nx = cx + d.dx, ny = cy + d.dy;
+      if (!inBounds(size, nx, ny)) continue;
+      const ni = ny * size + nx;
+      if (grid[ni] !== 0 || dist[ni] !== -1 || (bMask && bMask[ni])) continue;
+      dist[ni] = nd; q[t++] = ni;
+    }
+  }
+  return dist;
+}
+function getReachableCandidates(grid, size, pos, normalR, dashR, dashCd, occupied) {
+  const maxR = dashCd === 0 ? dashR : normalR, blk = occupied || [];
+  const dm = computeDistMap(grid, size, pos.x, pos.y, blk), out = [];
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const d = dm[y * size + x];
+    if (d < 0 || d > maxR) continue;
+    if (blk.some((p) => p.x === x && p.y === y)) continue;
+    out.push({ x, y, steps: d, usedDash: d > normalR });
+  }
+  return out;
+}
+function getConnectedComponents(grid, size) {
+  const vis = new Uint8Array(size * size), comps = [];
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const idx = y * size + x;
+    if (grid[idx] !== 0 || vis[idx]) continue;
+    const comp = [], q = [idx]; vis[idx] = 1;
+    for (let h = 0; h < q.length; h++) {
+      const c = q[h], cx = c % size, cy = (c / size) | 0;
+      comp.push({ x: cx, y: cy });
+      for (const d of DIRS) {
+        const nx = cx + d.dx, ny = cy + d.dy;
+        if (!inBounds(size, nx, ny)) continue;
+        const ni = ny * size + nx;
+        if (grid[ni] === 0 && !vis[ni]) { vis[ni] = 1; q.push(ni); }
+      }
+    }
+    comps.push(comp);
+  }
+  return comps;
+}
+function validateLevel(lvl, lCfg) {
+  const { size, grid, playerSpawn, chaserSpawn, ambusherSpawn, initialTrials } = lvl;
+  const reasons = [], minD = Math.max(4, lCfg.minSpawnTrialDist || 4), minSp = lCfg.minTrialSpacing || 5;
+  if (getConnectedComponents(grid, size).length !== 1) reasons.push('connectivity');
+  const pd = computeDistMap(grid, size, playerSpawn.x, playerSpawn.y);
+  const cd = computeDistMap(grid, size, chaserSpawn.x, chaserSpawn.y);
+  const ad = computeDistMap(grid, size, ambusherSpawn.x, ambusherSpawn.y);
+  let df = false, af = false;
+  for (const t of initialTrials) {
+    const i = t.y * size + t.x;
+    if (pd[i] < minD || cd[i] < minD || ad[i] < minD) df = true;
+    if (walkableNeighbors(grid, size, t.x, t.y).length < 2) af = true;
+  }
+  if (df) reasons.push('spawnTrialDist');
+  if (af) reasons.push('trialAccessibility');
+  for (let i = 0; i < initialTrials.length; i++)
+    for (let j = i + 1; j < initialTrials.length; j++)
+      if (manhattan(initialTrials[i], initialTrials[j]) < minSp) { reasons.push('trialSpacing'); i = 99; break; }
+  return { ok: reasons.length === 0, reasons };
+}
+function generateAndRepairLevel(rng, gCfg, lCfg) {
+  const size = gCfg.gridSize, total = size * size, grid = new Uint8Array(total);
+  const targetWalls = Math.floor(total * lCfg.obstacleDensity);
+  let placed = 0, att = 0;
+  while (placed < targetWalls && att < targetWalls * 4) {
+    att++;
+    const x = Math.floor(rng() * size), y = Math.floor(rng() * size);
+    const len = rng() < 0.55 ? 2 + Math.floor(rng() * 3) : 1, dir = DIRS[Math.floor(rng() * 4)];
+    for (let s = 0; s < len && placed < targetWalls; s++) {
+      const wx = x + dir.dx * s, wy = y + dir.dy * s;
+      if (inBounds(size, wx, wy) && grid[wy * size + wx] === 0) { grid[wy * size + wx] = 1; placed++; }
+    }
+  }
+  const pick = (used) => {
+    for (let k = 0; k < 200; k++) {
+      const x = Math.floor(rng() * size), y = Math.floor(rng() * size);
+      if (grid[y * size + x] === 0 && !used.some((p) => p.x === x && p.y === y)) return { x, y };
+    }
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++)
+      if (grid[y * size + x] === 0 && !used.some((p) => p.x === x && p.y === y)) return { x, y };
+    return { x: 0, y: 0 };
+  };
+  const used = [], playerSpawn = pick(used); used.push(playerSpawn);
+  const chaserSpawn = pick(used); used.push(chaserSpawn);
+  const ambusherSpawn = pick(used); used.push(ambusherSpawn);
+  const initialTrials = [];
+  for (let i = 0; i < lCfg.initialTrials; i++) { const t = pick(used); used.push(t); initialTrials.push(t); }
+  const lvl = { size, grid, playerSpawn, chaserSpawn, ambusherSpawn, initialTrials };
+  let check = validateLevel(lvl, lCfg);
+  const firstPassOk = check.ok;
+  let steps = 0;
+  while (!check.ok && steps < 25) {
+    const r = check.reasons[0];
+    if (r === 'connectivity') {
+      const comps = getConnectedComponents(grid, size).sort((a, b) => b.length - a.length);
+      if (comps.length > 1) {
+        const main = comps[0], sub = comps[1];
+        let bA = main[0], bB = sub[0], bD = 999;
+        for (let i = 0; i < main.length; i += Math.max(1, Math.floor(main.length / 25)))
+          for (const s of sub) { const d = manhattan(main[i], s); if (d < bD) { bD = d; bA = main[i]; bB = s; } }
+        let cx = bB.x, cy = bB.y;
+        while (cx !== bA.x) { cx += cx < bA.x ? 1 : -1; grid[cy * size + cx] = 0; }
+        while (cy !== bA.y) { cy += cy < bA.y ? 1 : -1; grid[cy * size + cx] = 0; }
+      }
+    } else if (r === 'trialAccessibility') {
+      for (const t of lvl.initialTrials) if (walkableNeighbors(grid, size, t.x, t.y).length < 2) {
+        for (const d of DIRS) { const nx = t.x + d.dx, ny = t.y + d.dy; if (inBounds(size, nx, ny) && grid[ny * size + nx] === 1) { grid[ny * size + nx] = 0; break; } }
+        break;
+      }
+    } else {
+      const minD = Math.max(4, lCfg.minSpawnTrialDist || 4), minSp = lCfg.minTrialSpacing || 5;
+      const pd = computeDistMap(grid, size, lvl.playerSpawn.x, lvl.playerSpawn.y);
+      const cd = computeDistMap(grid, size, lvl.chaserSpawn.x, lvl.chaserSpawn.y);
+      const ad = computeDistMap(grid, size, lvl.ambusherSpawn.x, lvl.ambusherSpawn.y);
+      let fixed = false;
+      for (let i = 0; i < lvl.initialTrials.length; i++) {
+        const t = lvl.initialTrials[i], idx = t.y * size + t.x;
+        const bad = pd[idx] < minD || cd[idx] < minD || ad[idx] < minD || lvl.initialTrials.some((o, j) => j !== i && manhattan(t, o) < minSp);
+        if (bad) {
+          const valid = [];
+          for (let y = 1; y < size - 1; y++) for (let x = 1; x < size - 1; x++) {
+            const ci = y * size + x;
+            if (grid[ci] === 0 && walkableNeighbors(grid, size, x, y).length >= 2 && pd[ci] >= minD && cd[ci] >= minD && ad[ci] >= minD)
+              if (lvl.initialTrials.every((o, j) => j === i || manhattan({ x, y }, o) >= minSp)) valid.push({ x, y });
+          }
+          if (valid.length) { lvl.initialTrials[i] = valid[Math.floor(rng() * valid.length)]; fixed = true; break; }
+        }
+      }
+      if (!fixed) {
+        const corners = [{ x: 2, y: 2 }, { x: size - 3, y: size - 3 }, { x: size - 3, y: 2 }];
+        for (const c of corners) grid[c.y * size + c.x] = 0;
+        lvl.playerSpawn = corners[0]; lvl.chaserSpawn = corners[1]; lvl.ambusherSpawn = corners[2];
+      }
+    }
+    steps++; check = validateLevel(lvl, lCfg);
+  }
+  return { level: lvl, firstPassOk, repairSteps: steps, finalOk: check.ok };
+}
+function createInitialState(difficulty, seed) {
+  const diffCfg = CONFIG.difficulties[difficulty], gen = generateAndRepairLevel(createRng(seed), CONFIG.game, diffCfg.level), lvl = gen.level;
+  return {
+    seed, difficulty, turn: 0, maxTurns: CONFIG.game.maxTurns, winScore: CONFIG.game.winScore,
+    size: lvl.size, grid: lvl.grid, playerScore: 0, aiScore: 0, winner: null, tagGrace: 0,
+    player: { x: lvl.playerSpawn.x, y: lvl.playerSpawn.y, lastMove: { dx: 0, dy: 0 }, dashCd: 0, holdTrialId: null, holdTurns: 0 },
+    ai: {
+      chaser: { id: 'chaser', name: '追击型', x: lvl.chaserSpawn.x, y: lvl.chaserSpawn.y, dashCd: 0, holdTrialId: null, holdTurns: 0, state: 'Scout', lastDecision: null },
+      ambusher: { id: 'ambusher', name: '伏击型', x: lvl.ambusherSpawn.x, y: lvl.ambusherSpawn.y, dashCd: 0, holdTrialId: null, holdTurns: 0, state: 'Ambush', lastDecision: null },
+    },
+    nextTrialId: lvl.initialTrials.length,
+    trials: lvl.initialTrials.map((t, idx) => ({ id: idx + 1, x: t.x, y: t.y })),
+    rngState: (seed * 1664525 + 1013904223) >>> 0,
+    levelValidation: { firstPassOk: gen.firstPassOk, repairSteps: gen.repairSteps, finalOk: gen.finalOk },
+  };
+}
+function nextStateRng(s) {
+  const a = (s.rngState + 0x6d2b79f5) | 0; s.rngState = a >>> 0;
+  let t = Math.imul(a ^ (a >>> 15), 1 | a);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function nearestTrial(trials, distMap, size) {
+  let best = null, bestD = 9999;
+  for (const t of trials) { const d = distMap[t.y * size + t.x]; if (d >= 0 && d < bestD) { bestD = d; best = t; } }
+  return { trial: best, dist: bestD };
+}
+function predictPlayerNextTile(s) {
+  const pd = computeDistMap(s.grid, s.size, s.player.x, s.player.y);
+  const { trial } = nearestTrial(s.trials, pd, s.size);
+  if (trial) {
+    const td = computeDistMap(s.grid, s.size, trial.x, trial.y);
+    let cur = { x: s.player.x, y: s.player.y };
+    for (let k = 0; k < 2; k++) {
+      let bestN = cur, bestD = td[cur.y * s.size + cur.x];
+      for (const n of walkableNeighbors(s.grid, s.size, cur.x, cur.y)) {
+        const d = td[n.y * s.size + n.x];
+        if (d >= 0 && d < bestD) { bestD = d; bestN = n; }
+      }
+      cur = bestN;
+    }
+    return cur;
+  }
+  let px = s.player.x, py = s.player.y;
+  for (let k = 0; k < 2; k++) {
+    const nx = px + Math.sign(s.player.lastMove.dx), ny = py + Math.sign(s.player.lastMove.dy);
+    if (inBounds(s.size, nx, ny) && s.grid[ny * s.size + nx] === 0) { px = nx; py = ny; }
+  }
+  return { x: px, y: py };
+}
+function chooseAiState(unit, s, dCfg) {
+  const th = dCfg.aiThresholds, { player, trials, aiScore, playerScore, turn } = s;
+  const ud = computeDistMap(s.grid, s.size, unit.x, unit.y), pd = ud[player.y * s.size + player.x], hasT = trials.length > 0;
+  if (hasT && (aiScore + th.retreatDeficit <= playerScore || (turn >= th.lateTurn && aiScore <= playerScore)))
+    return { state: 'Retreat', reason: `分数落后/胶着(${aiScore}:${playerScore})，切入 Retreat 优先抢占试炼点` };
+  if (unit.id === 'chaser') {
+    if (player.holdTurns >= 1 || (pd >= 0 && pd <= th.chaseRange))
+      return { state: 'Chase', reason: player.holdTurns >= 1 ? `玩家正在占点(${player.holdTurns}/2)，贴身追击打断` : `玩家进入追击半径(${pd}<=${th.chaseRange})，全力追击` };
+    if (hasT && pd <= th.chaserAmbushRange)
+      return { state: 'Ambush', reason: `玩家在中等距离(${pd}格)，预判其前往试炼点路径包抄` };
+    return { state: 'Scout', reason: hasT ? `距离玩家较远(${pd}格)，先抢占附近试炼点` : `场内暂无试炼点，巡逻搜寻` };
+  }
+  if (pd >= 0 && pd <= th.ambusherChaseDist && player.holdTurns >= 1)
+    return { state: 'Chase', reason: `距离占点中的玩家仅 ${pd} 格，切入近身打断` };
+  if (hasT || player.lastMove.dx !== 0 || player.lastMove.dy !== 0)
+    return { state: 'Ambush', reason: `预判玩家下一回合走位，前往伏击截击点蹲守` };
+  return { state: 'Scout', reason: `暂无明确玩家动向，前往试炼点巡逻` };
+}
+function countAdjWalls(grid, size, x, y) {
+  let w = 0;
+  for (const d of DIRS) if (!inBounds(size, x + d.dx, y + d.dy) || grid[(y + d.dy) * size + x + d.dx] === 1) w++;
+  return w;
+}
+function scoreCandidate(cand, ctx, w) {
+  const { grid, size, targetDistMap, trials, holdTrialId, holdTurns, trialHoldTurns, dashCd, isBotPlayer, fsmState, predictedPlayerTile, chaserPos, ambusherPos, teammatePos, playerPos, curPos } = ctx;
+  const dT = targetDistMap ? targetDistMap[cand.y * size + cand.x] : -1;
+  const distScore = dT >= 0 ? 1 - Math.min(dT, 12) / 12 : 0;
+  let captureValue = 0;
+  const onT = trials.find((t) => t.x === cand.x && t.y === cand.y);
+  if (onT) {
+    const nh = onT.id === holdTrialId && samePos(cand, curPos) ? holdTurns + 1 : 1;
+    captureValue = nh >= trialHoldTurns ? 1.0 : 0.65;
+  } else if ((isBotPlayer || fsmState === 'Scout' || fsmState === 'Retreat') && trials.length && targetDistMap) {
+    const curD = targetDistMap[curPos.y * size + curPos.x];
+    if (dT >= 0 && curD >= 0 && dT < curD) captureValue = 0.25;
+  } else if (!isBotPlayer && fsmState === 'Chase' && playerPos) {
+    const dp = manhattan(cand, playerPos);
+    captureValue = dp <= 1 ? 0.85 : dp === 2 ? 0.35 : 0;
+  } else if (!isBotPlayer && fsmState === 'Ambush' && predictedPlayerTile) {
+    const da = manhattan(cand, predictedPlayerTile);
+    captureValue = da === 0 ? 0.7 : da === 1 ? 0.35 : 0;
+  }
+  let flankRisk = 0; const aw = countAdjWalls(grid, size, cand.x, cand.y);
+  if (isBotPlayer) {
+    if (chaserPos) flankRisk += manhattan(cand, chaserPos) <= 1 ? 0.65 : manhattan(cand, chaserPos) === 2 ? 0.25 : 0;
+    if (ambusherPos) flankRisk += manhattan(cand, ambusherPos) <= 1 ? 0.35 : manhattan(cand, ambusherPos) === 2 ? 0.15 : 0;
+    if (aw >= 2) flankRisk += 0.15;
+  } else {
+    if (teammatePos && playerPos && manhattan(cand, teammatePos) <= 1 && manhattan(cand, playerPos) > 2) flankRisk += 0.6;
+    if (aw >= 3) flankRisk += 0.3;
+  }
+  flankRisk = clamp(flankRisk, 0, 1);
+  const dashScore = cand.usedDash ? -0.25 : dashCd === 0 ? 0.05 : 0;
+  const weighted = { dist: round4(distScore * w.dist), capture: round4(captureValue * w.capture), flank: round4(flankRisk * w.flank), dash: round4(dashScore * w.dash) };
+  return { scores: { distScore: round4(distScore), captureValue: round4(captureValue), flankRisk: round4(flankRisk), dashScore: round4(dashScore) }, weighted, total: round4(weighted.dist + weighted.capture + weighted.flank + weighted.dash) };
+}
+function decideAiMove(unit, s) {
+  const dCfg = CONFIG.difficulties[s.difficulty], gCfg = CONFIG.game, fsm = chooseAiState(unit, s, dCfg), w = dCfg.weights[fsm.state];
+  const mate = unit.id === 'chaser' ? s.ai.ambusher : s.ai.chaser;
+  let targetTile = { x: s.player.x, y: s.player.y }, pred = null;
+  if (fsm.state === 'Scout' || fsm.state === 'Retreat') {
+    const { trial } = nearestTrial(s.trials, computeDistMap(s.grid, s.size, unit.x, unit.y), s.size);
+    if (trial) targetTile = { x: trial.x, y: trial.y };
+  } else if (fsm.state === 'Ambush') { pred = predictPlayerNextTile(s); targetTile = pred; }
+  const dm = computeDistMap(s.grid, s.size, targetTile.x, targetTile.y);
+  const cands = getReachableCandidates(s.grid, s.size, unit, gCfg.aiMoveRange, gCfg.aiDashRange, unit.dashCd, [s.player, mate]);
+  const evals = cands.map((c) => ({ cand: c, ...scoreCandidate(c, { grid: s.grid, size: s.size, targetDistMap: dm, trials: s.trials, holdTrialId: unit.holdTrialId, holdTurns: unit.holdTurns, trialHoldTurns: gCfg.trialHoldTurns, dashCd: unit.dashCd, isBotPlayer: false, fsmState: fsm.state, predictedPlayerTile: pred, teammatePos: mate, playerPos: s.player, curPos: unit }, w) }));
+  evals.sort((a, b) => b.total - a.total || (a.cand.usedDash === b.cand.usedDash ? 0 : a.cand.usedDash ? 1 : -1) || a.cand.y - b.cand.y || a.cand.x - b.cand.x);
+  const best = evals[0], run = evals[1] || null;
+  return {
+    unitId: unit.id, unitName: unit.name, from: { x: unit.x, y: unit.y }, to: { x: best.cand.x, y: best.cand.y },
+    steps: best.cand.steps, usedDash: best.cand.usedDash, state: fsm.state, stateReason: fsm.reason,
+    targetTile, predictedPlayerTile: pred, weights: w, scores: best.scores, weighted: best.weighted, totalUtility: best.total,
+    runnerUp: run ? { to: { x: run.cand.x, y: run.cand.y }, usedDash: run.cand.usedDash, totalUtility: run.total, scores: run.scores } : null,
+  };
+}
+function decideBotPlayerMove(s) {
+  const gCfg = CONFIG.game, w = CONFIG.botPlayerWeights, pd = computeDistMap(s.grid, s.size, s.player.x, s.player.y);
+  const unc = s.trials.filter((t) => !samePos(t, s.ai.chaser) && !samePos(t, s.ai.ambusher));
+  const pool = unc.length ? unc : s.trials;
+  let bestT = null, bestC = Infinity;
+  for (const t of pool) {
+    const d = pd[t.y * s.size + t.x]; if (d < 0) continue;
+    const cost = d - 0.5 * Math.min(manhattan(t, s.ai.chaser), 8);
+    if (cost < bestC) { bestC = cost; bestT = t; }
+  }
+  const target = bestT ? { x: bestT.x, y: bestT.y } : { x: s.player.x, y: s.player.y };
+  const dm = computeDistMap(s.grid, s.size, target.x, target.y);
+  const cands = getReachableCandidates(s.grid, s.size, s.player, gCfg.playerMoveRange, gCfg.playerDashRange, s.player.dashCd, [s.ai.chaser, s.ai.ambusher]);
+  const evals = cands.map((c) => ({ cand: c, ...scoreCandidate(c, { grid: s.grid, size: s.size, targetDistMap: dm, trials: s.trials, holdTrialId: s.player.holdTrialId, holdTurns: s.player.holdTurns, trialHoldTurns: gCfg.trialHoldTurns, dashCd: s.player.dashCd, isBotPlayer: true, chaserPos: s.ai.chaser, ambusherPos: s.ai.ambusher, curPos: s.player }, w) }));
+  evals.sort((a, b) => b.total - a.total || (a.cand.usedDash === b.cand.usedDash ? 0 : a.cand.usedDash ? 1 : -1) || a.cand.y - b.cand.y || a.cand.x - b.cand.x);
+  const best = evals[0];
+  return { from: { x: s.player.x, y: s.player.y }, to: { x: best.cand.x, y: best.cand.y }, steps: best.cand.steps, usedDash: best.cand.usedDash, scores: best.scores, weighted: best.weighted, totalUtility: best.total };
+}
+function updateHoldAndCapture(u, s, gCfg, isP) {
+  const t = s.trials.find((x) => x.x === u.x && x.y === u.y);
+  if (!t) { u.holdTrialId = null; u.holdTurns = 0; return null; }
+  u.holdTurns = u.holdTrialId === t.id ? u.holdTurns + 1 : 1; u.holdTrialId = t.id;
+  if (u.holdTurns >= gCfg.trialHoldTurns) {
+    if (isP) s.playerScore++; else s.aiScore++;
+    s.trials = s.trials.filter((x) => x.id !== t.id); u.holdTrialId = null; u.holdTurns = 0; return t;
+  }
+  return null;
+}
+
+// ===== WebAudio 合成音效 =====
+let audioCtx = null, muted = false;
+function beep(f, d = 0.08, type = 'sine', g = 0.1) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, audioCtx.currentTime);
+    gn.gain.setValueAtTime(g, audioCtx.currentTime);
+    gn.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+    o.connect(gn); gn.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+  } catch (_) {}
+}
+
+// ===== 游戏循环、输入控制与 Canvas 绘制 =====
+const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+let state = null, turnLogs = [], specTimer = null, specRunning = false, dashArmed = false, kbPreview = null;
+let geom = { ox: 0, oy: 0, cell: 24 };
+
+function commitTurn(target, botMeta = null) {
+  if (!state || state.winner) return;
+  const gCfg = CONFIG.game;
+  state.turn++;
+  const events = [], prevPx = state.player.x, prevPy = state.player.y;
+  const pSteps = manhattan(state.player, target), pDash = Boolean(target.usedDash);
+  state.player.x = target.x; state.player.y = target.y;
+  state.player.lastMove = { dx: target.x - prevPx, dy: target.y - prevPy };
+  if (pDash) { state.player.dashCd = gCfg.playerDashCooldown; beep(720, 0.1, 'triangle', 0.1); }
+  else { if (state.player.dashCd > 0) state.player.dashCd--; beep(420, 0.06, 'sine', 0.08); }
+  if (state.tagGrace > 0) state.tagGrace--;
+
+  const pc = updateHoldAndCapture(state.player, state, gCfg, true);
+  if (pc) { events.push(`玩家占领试炼点 #${pc.id} (+1分)`); beep(880, 0.14, 'triangle', 0.14); }
+  if (state.ai.chaser.holdTurns > 0 && manhattan(state.player, state.ai.chaser) <= 1) { state.ai.chaser.holdTrialId = null; state.ai.chaser.holdTurns = 0; events.push('玩家打断追击型占点'); }
+  if (state.ai.ambusher.holdTurns > 0 && manhattan(state.player, state.ai.ambusher) <= 1) { state.ai.ambusher.holdTrialId = null; state.ai.ambusher.holdTurns = 0; events.push('玩家打断伏击型占点'); }
+
+  const cDec = decideAiMove(state.ai.chaser, state);
+  state.ai.chaser.state = cDec.state; state.ai.chaser.lastDecision = cDec; state.ai.chaser.x = cDec.to.x; state.ai.chaser.y = cDec.to.y;
+  if (cDec.usedDash) state.ai.chaser.dashCd = gCfg.aiDashCooldown; else if (state.ai.chaser.dashCd > 0) state.ai.chaser.dashCd--;
+  const cc = updateHoldAndCapture(state.ai.chaser, state, gCfg, false);
+  if (cc) events.push(`AI追击型占领试炼点 #${cc.id} (+1分)`);
+
+  const aDec = decideAiMove(state.ai.ambusher, state);
+  state.ai.ambusher.state = aDec.state; state.ai.ambusher.lastDecision = aDec; state.ai.ambusher.x = aDec.to.x; state.ai.ambusher.y = aDec.to.y;
+  if (aDec.usedDash) state.ai.ambusher.dashCd = gCfg.aiDashCooldown; else if (state.ai.ambusher.dashCd > 0) state.ai.ambusher.dashCd--;
+  const ac = updateHoldAndCapture(state.ai.ambusher, state, gCfg, false);
+  if (ac) events.push(`AI伏击型占领试炼点 #${ac.id} (+1分)`);
+
+  const dC = manhattan(state.player, state.ai.chaser), dA = manhattan(state.player, state.ai.ambusher);
+  if (dC <= 1 && state.tagGrace === 0) {
+    state.playerScore = Math.max(0, state.playerScore - 1); state.player.holdTrialId = null; state.player.holdTurns = 0; state.tagGrace = 2;
+    events.push('追击型贴住玩家！玩家 -1 分并打断占点'); beep(190, 0.16, 'sawtooth', 0.12);
+  } else if (dA <= 1) {
+    state.player.holdTrialId = null; state.player.holdTurns = 0; events.push('伏击型贴近干扰！打断玩家占点');
+  }
+
+  if (state.turn % gCfg.trialSpawnInterval === 0 && state.trials.length < gCfg.maxActiveTrials) {
+    const cands = [];
+    for (let y = 1; y < state.size - 1; y++) for (let x = 1; x < state.size - 1; x++)
+      if (state.grid[y * state.size + x] === 0 && walkableNeighbors(state.grid, state.size, x, y).length >= 2 &&
+        !samePos({ x, y }, state.player) && !samePos({ x, y }, state.ai.chaser) && !samePos({ x, y }, state.ai.ambusher) &&
+        !state.trials.some((t) => t.x === x && t.y === y) && manhattan({ x, y }, state.player) >= 3) cands.push({ x, y });
+    if (cands.length) {
+      const ch = cands[Math.floor(nextStateRng(state) * cands.length)]; state.nextTrialId++;
+      state.trials.push({ id: state.nextTrialId, x: ch.x, y: ch.y }); events.push(`刷新试炼点 #${state.nextTrialId} (${ch.x},${ch.y})`);
+    }
+  }
+
+  if (state.playerScore >= state.winScore && state.aiScore < state.winScore) state.winner = 'player';
+  else if (state.aiScore >= state.winScore && state.playerScore < state.winScore) state.winner = 'ai';
+  else if (state.playerScore >= state.winScore && state.aiScore >= state.winScore) state.winner = state.playerScore >= state.aiScore ? 'player' : 'ai';
+  else if (state.turn >= state.maxTurns) state.winner = state.playerScore > state.aiScore ? 'player' : state.aiScore > state.playerScore ? 'ai' : 'draw';
+  if (state.winner) { stopSpec(); beep(state.winner === 'player' ? 988 : 220, 0.25, 'triangle', 0.14); }
+
+  turnLogs.push({
+    turn: state.turn, scoreAfter: { player: state.playerScore, ai: state.aiScore },
+    trialsAfter: state.trials.map((t) => ({ id: t.id, x: t.x, y: t.y })),
+    playerMove: { from: { x: prevPx, y: prevPy }, to: { x: state.player.x, y: state.player.y }, steps: pSteps, usedDash: pDash },
+    aiDecisions: { chaser: cDec, ambusher: aDec }, events, ...(botMeta ? { botMove: botMeta } : {}),
+  });
+  dashArmed = false; kbPreview = null;
+  updateHud(events);
+}
+
+function updateUnitPanel(prefix, dec) {
+  const pill = document.getElementById(prefix + 'State');
+  pill.textContent = dec ? dec.state : (prefix === 'c' ? 'Scout' : 'Ambush');
+  pill.className = 'fsm-pill fsm-' + pill.textContent;
+  document.getElementById(prefix + 'Reason').textContent = dec ? dec.stateReason : '等待回合推进...';
+  const vals = dec ? [dec.scores.distScore, dec.scores.captureValue, dec.scores.flankRisk, Math.abs(dec.scores.dashScore)] : [0, 0, 0, 0];
+  const wVals = dec ? [dec.weighted.dist, dec.weighted.capture, dec.weighted.flank, dec.weighted.dash] : [0, 0, 0, 0];
+  for (let i = 0; i < 4; i++) {
+    document.getElementById(`${prefix}Bar${i}`).style.width = `${clamp(vals[i] * 100, 0, 100)}%`;
+    document.getElementById(`${prefix}Val${i}`).textContent = (wVals[i] >= 0 ? '+' : '') + wVals[i].toFixed(2);
+  }
+}
+
+function updateHud(events = []) {
+  document.getElementById('scoreTag').textContent = `玩家 ${state.playerScore} : ${state.aiScore} AI (先5胜)`;
+  document.getElementById('turnTag').textContent = `回合 ${state.turn} / ${state.maxTurns}`;
+  const dBtn = document.getElementById('dashBtn');
+  dBtn.disabled = state.player.dashCd > 0 || Boolean(state.winner);
+  dBtn.classList.toggle('dash-on', dashArmed);
+  dBtn.textContent = state.player.dashCd > 0 ? `冲刺冷却 (${state.player.dashCd})` : (dashArmed ? '冲刺已激活 (3格)' : '冲刺 (E) [就绪]');
+  document.getElementById('mDashBtn').disabled = dBtn.disabled;
+  document.getElementById('holdBtn').disabled = Boolean(state.winner);
+  updateUnitPanel('c', state.ai.chaser.lastDecision);
+  updateUnitPanel('a', state.ai.ambusher.lastDecision);
+  document.getElementById('pHoldKv').textContent = `${state.player.holdTurns} / ${CONFIG.game.trialHoldTurns}`;
+  document.getElementById('trialsKv').textContent = state.trials.map((t) => `(${t.x},${t.y})`).join(' ') || '无';
+  document.getElementById('valKv').textContent = state.levelValidation.firstPassOk ? '初次通过 BFS 校验' : `已修复 ${state.levelValidation.repairSteps} 步`;
+  if (events.length) {
+    const el = document.getElementById('eventLog');
+    el.innerHTML = events.map((e) => `<div>[T${state.turn}] ${e}</div>`).join('') + el.innerHTML;
+  }
+  const ban = document.getElementById('endBanner');
+  if (state.winner) {
+    ban.textContent = state.winner === 'player' ? `胜利！最终比分 ${state.playerScore}:${state.aiScore}` : state.winner === 'ai' ? `AI 获胜 (${state.playerScore}:${state.aiScore})` : `平局 (${state.playerScore}:${state.aiScore})`;
+    ban.classList.add('show');
+  } else ban.classList.remove('show');
+}
+
+function getReachableForPlayer() {
+  const gCfg = CONFIG.game;
+  return getReachableCandidates(state.grid, state.size, state.player, gCfg.playerMoveRange, dashArmed && state.player.dashCd === 0 ? gCfg.playerDashRange : gCfg.playerMoveRange, dashArmed ? state.player.dashCd : 1, [state.ai.chaser, state.ai.ambusher]);
+}
+
+function draw() {
+  const t0 = performance.now(), rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(260, Math.floor(rect.width)), h = Math.max(260, Math.floor(rect.height));
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) { canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const cell = Math.floor(Math.min((w - 24) / state.size, (h - 24) / state.size));
+  const ox = Math.floor((w - cell * state.size) / 2), oy = Math.floor((h - cell * state.size) / 2);
+  geom = { ox, oy, cell };
+
+  // 棋盘与障碍
+  for (let y = 0; y < state.size; y++) for (let x = 0; x < state.size; x++) {
+    const px = ox + x * cell, py = oy + y * cell;
+    if (state.grid[y * state.size + x] === 1) {
+      ctx.fillStyle = '#243047'; ctx.fillRect(px + 1, py + 1, cell - 2, cell - 2);
+    } else {
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(px, py, cell, cell);
+      ctx.strokeStyle = 'rgba(148,163,184,0.08)'; ctx.strokeRect(px, py, cell, cell);
+    }
+  }
+
+  // 可达高亮格
+  if (!state.winner && !specRunning) {
+    for (const c of getReachableForPlayer()) {
+      ctx.fillStyle = c.usedDash ? 'rgba(139,92,246,0.28)' : 'rgba(56,189,248,0.18)';
+      ctx.fillRect(ox + c.x * cell + 2, oy + c.y * cell + 2, cell - 4, cell - 4);
+    }
+    if (kbPreview) {
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.strokeRect(ox + kbPreview.x * cell + 2, oy + kbPreview.y * cell + 2, cell - 4, cell - 4);
+    }
+  }
+
+  // 试炼点（脉冲绿色圆环）
+  const pulse = 0.72 + 0.25 * Math.sin(performance.now() * 0.005);
+  for (const t of state.trials) {
+    const cx = ox + (t.x + 0.5) * cell, cy = oy + (t.y + 0.5) * cell;
+    ctx.strokeStyle = `rgba(16,185,129,${pulse})`; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(cx, cy, cell * 0.36, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(16,185,129,0.22)'; ctx.fill();
+  }
+
+  // 伏击型预测玩家下一回合位置（虚线准星）
+  const pred = state.ai.ambusher.lastDecision && state.ai.ambusher.lastDecision.predictedPlayerTile;
+  if (pred) {
+    ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6;
+    ctx.strokeRect(ox + pred.x * cell + 3, oy + pred.y * cell + 3, cell - 6, cell - 6); ctx.restore();
+  }
+
+  // 玩家（青色三角形）
+  const pcx = ox + (state.player.x + 0.5) * cell, pcy = oy + (state.player.y + 0.5) * cell, pr = cell * 0.36;
+  ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(pcx, pcy - pr); ctx.lineTo(pcx + pr, pcy + pr * 0.85); ctx.lineTo(pcx - pr, pcy + pr * 0.85); ctx.closePath(); ctx.fill();
+  if (state.player.holdTurns > 0) {
+    ctx.fillStyle = '#10b981'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`${state.player.holdTurns}/2`, pcx, pcy - pr - 3);
+  }
+
+  // AI 追击型（红菱形）& 伏击型（橙六边形）+ FSM 状态小字标签
+  const drawAi = (u, color, sides) => {
+    const cx = ox + (u.x + 0.5) * cell, cy = oy + (u.y + 0.5) * cell, r = cell * 0.36;
+    ctx.fillStyle = color; ctx.beginPath();
+    for (let i = 0; i < sides; i++) {
+      const a = (i * Math.PI * 2) / sides - Math.PI / 2;
+      if (i === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(u.state, cx, cy - r - 3);
+  };
+  drawAi(state.ai.chaser, '#f43f5e', 4);
+  drawAi(state.ai.ambusher, '#f59e0b', 6);
+
+  document.getElementById('perfTag').textContent = `${(performance.now() - t0).toFixed(2)} ms`;
+  requestAnimationFrame(draw);
+}
+
+function startNewGame() {
+  stopSpec();
+  const diff = document.getElementById('diffSelect').value;
+  const seed = Math.floor(Math.random() * 900000) + 10000;
+  state = createInitialState(diff, seed);
+  turnLogs = []; dashArmed = false; kbPreview = null;
+  document.getElementById('eventLog').innerHTML = '开局就绪：点击高亮蓝格或键盘移动，站稳试炼点 2 回合得分。';
+  updateHud();
+}
+
+function stepSpecOnce() {
+  if (!state || state.winner) { stopSpec(); return; }
+  const bot = decideBotPlayerMove(state);
+  commitTurn({ x: bot.to.x, y: bot.to.y, usedDash: bot.usedDash }, bot);
+}
+function stopSpec() {
+  specRunning = false; if (specTimer) { clearInterval(specTimer); specTimer = null; }
+  const b = document.getElementById('specBtn'); b.textContent = '观战模式: 关'; b.classList.remove('active');
+}
+function toggleSpec() {
+  if (specRunning) { stopSpec(); return; }
+  if (state.winner) return;
+  specRunning = true; const b = document.getElementById('specBtn');
+  b.textContent = '观战模式: 开'; b.classList.add('active');
+  specTimer = setInterval(stepSpecOnce, Number(document.getElementById('speedSelect').value));
+}
+
+canvas.addEventListener('click', (e) => {
+  if (specRunning || state.winner) return;
+  const rect = canvas.getBoundingClientRect();
+  const gx = Math.floor((e.clientX - rect.left - geom.ox) / geom.cell);
+  const gy = Math.floor((e.clientY - rect.top - geom.oy) / geom.cell);
+  const cand = getReachableForPlayer().find((c) => c.x === gx && c.y === gy);
+  if (cand) commitTurn(cand);
+});
+
+function nudgeDir(dx, dy) {
+  if (specRunning || state.winner) return;
+  const base = kbPreview || { x: state.player.x, y: state.player.y };
+  const nx = base.x + dx, ny = base.y + dy;
+  const cand = getReachableForPlayer().find((c) => c.x === nx && c.y === ny);
+  if (cand) kbPreview = cand;
+  else {
+    const oneStep = getReachableForPlayer().find((c) => c.x === state.player.x + dx && c.y === state.player.y + dy);
+    if (oneStep) kbPreview = oneStep;
+  }
+}
+
+window.addEventListener('keydown', (e) => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', ' '].includes(e.key)) e.preventDefault();
+  if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') nudgeDir(0, -1);
+  else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') nudgeDir(0, 1);
+  else if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') nudgeDir(-1, 0);
+  else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') nudgeDir(1, 0);
+  else if (e.key === 'e' || e.key === 'E' || e.key === 'Shift') {
+    if (state.player.dashCd === 0) { dashArmed = !dashArmed; kbPreview = null; updateHud(); }
+  } else if (e.key === ' ' || e.key === 'Enter') {
+    if (specRunning || state.winner) return;
+    commitTurn(kbPreview || { x: state.player.x, y: state.player.y, usedDash: false });
+  }
+});
+
+document.querySelectorAll('[data-dir]').forEach((btn) => {
+  btn.addEventListener('click', () => { const [dx, dy] = btn.dataset.dir.split(',').map(Number); nudgeDir(dx, dy); });
+});
+document.getElementById('mDashBtn').addEventListener('click', () => {
+  if (state.player.dashCd === 0) { dashArmed = !dashArmed; kbPreview = null; updateHud(); }
+});
+document.getElementById('mCommitBtn').addEventListener('click', () => {
+  if (!specRunning && !state.winner) commitTurn(kbPreview || { x: state.player.x, y: state.player.y, usedDash: false });
+});
+document.getElementById('dashBtn').addEventListener('click', () => {
+  if (state.player.dashCd === 0) { dashArmed = !dashArmed; kbPreview = null; updateHud(); }
+});
+document.getElementById('holdBtn').addEventListener('click', () => {
+  if (!specRunning && !state.winner) commitTurn({ x: state.player.x, y: state.player.y, usedDash: false });
+});
+document.getElementById('newBtn').addEventListener('click', startNewGame);
+document.getElementById('diffSelect').addEventListener('change', startNewGame);
+document.getElementById('muteBtn').addEventListener('click', (e) => { muted = !muted; e.target.textContent = muted ? '音效: 关' : '音效: 开'; });
+document.getElementById('specBtn').addEventListener('click', toggleSpec);
+document.getElementById('stepBtn').addEventListener('click', () => { stopSpec(); stepSpecOnce(); });
+document.getElementById('speedSelect').addEventListener('change', () => { if (specRunning) { stopSpec(); toggleSpec(); } });
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const payload = {
+    meta: {
+      seed: state.seed, difficulty: state.difficulty, difficultyLabel: CONFIG.difficulties[state.difficulty].label,
+      winner: state.winner || 'ongoing', turns: state.turn, finalScore: { player: state.playerScore, ai: state.aiScore },
+      levelValidation: state.levelValidation,
+    },
+    turns: turnLogs,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `trinity_duel_${state.difficulty}_seed${state.seed}.json`; a.click(); URL.revokeObjectURL(a.href);
+});
+
+startNewGame();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+{
+  "generatedAt": "2026-12-14T04:38:18.026Z",
+  "project": "ai-bridge-rush",
+  "levelValidation": {
+    "totalStages": 200,
+    "firstPassPassed": 98,
+    "firstPassRatePct": 49,
+    "afterRepairPassed": 200,
+    "afterRepairRatePct": 100,
+    "avgRepairSteps": 1.295,
+    "maxRepairSteps": 7,
+    "failureReasonsBreakdown": {
+      "openingFairness": 69,
+      "laneBalance": 96,
+      "growthCurve": 0,
+      "bossReachable": 20
+    },
+    "perStage": {
+      "s1": {
+        "name": "第1关 · 海桥初战",
+        "count": 67,
+        "firstPassRatePct": 49.25,
+        "afterRepairRatePct": 100,
+        "avgRepairSteps": 1.0896
+      },
+      "s2": {
+        "name": "第2关 · 黄金炮台",
+        "count": 67,
+        "firstPassRatePct": 44.78,
+        "afterRepairRatePct": 100,
+        "avgRepairSteps": 1.4627
+      },
+      "s3": {
+        "name": "第3关 · 尸潮绝境",
+        "count": 66,
+        "firstPassRatePct": 53.03,
+        "afterRepairRatePct": 100,
+        "avgRepairSteps": 1.3333
+      }
+    }
+  },
+  "funnelCalibration": {
+    "s1": {
+      "stageId": "s1",
+      "stageName": "第1关 · 海桥初战",
+      "tier": "easy",
+      "targetBandPct": [
+        70,
+        85
+      ],
+      "withinTargetBand": true,
+      "games": 500,
+      "wins": 400,
+      "fails": 100,
+      "passRatePct": 80,
+      "avgFinalSquad": 93.6,
+      "avgKills": 187.13,
+      "avgGatesFlipped": 3.18,
+      "avgCratesBroken": 2.12
+    },
+    "s2": {
+      "stageId": "s2",
+      "stageName": "第2关 · 黄金炮台",
+      "tier": "normal",
+      "targetBandPct": [
+        45,
+        60
+      ],
+      "withinTargetBand": true,
+      "games": 500,
+      "wins": 269,
+      "fails": 231,
+      "passRatePct": 53.8,
+      "avgFinalSquad": 62.66,
+      "avgKills": 190.68,
+      "avgGatesFlipped": 3.01,
+      "avgCratesBroken": 1.7
+    },
+    "s3": {
+      "stageId": "s3",
+      "stageName": "第3关 · 尸潮绝境",
+      "tier": "hard",
+      "targetBandPct": [
+        20,
+        35
+      ],
+      "withinTargetBand": true,
+      "games": 500,
+      "wins": 135,
+      "fails": 365,
+      "passRatePct": 27,
+      "avgFinalSquad": 31.65,
+      "avgKills": 135.64,
+      "avgGatesFlipped": 2.91,
+      "avgCratesBroken": 0.9
+    }
+  },
+  "rvBoostLift": {
+    "stageId": "s3",
+    "games": 500,
+    "noRvPassRatePct": 27,
+    "withRvPassRatePct": 100,
+    "passRateLiftPctPt": 73,
+    "avgKillsWithRv": 394.25,
+    "avgFinalSquadWithRv": 120
+  },
+  "performance": {
+    "games": 1000,
+    "totalTicks": 547592,
+    "totalMs": 388.91,
+    "gamesPerSec": 2571.29,
+    "avgTickMs": 0.0006,
+    "p95TickMs": 0.0014,
+    "maxTickMs": 1.2687,
+    "under4msAvg": true,
+    "under4msP95": true
+  },
+  "sampleLogMeta": {
+    "file": "sample_log.json",
+    "seed": 20003,
+    "stageId": "s2",
+    "status": "won",
+    "durationSec": 31.55,
+    "kills": 309,
+    "finalSquad": 120
+  },
+  "webParity": {
+    "checked": true,
+    "lineCount": 1047,
+    "under1200Lines": true,
+    "externalUrlCount": 0,
+    "zeroExternalDeps": true,
+    "configMatchesJson": true
+  }
+}

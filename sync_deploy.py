@@ -26,6 +26,9 @@ PUBLISH = {
     "18-prompt-arena": "web",
     "19-moderation-lint": "web",
     "20-agent-trajectory": "web",
+    "21-ai-game-trinity": "web",
+    "22-ai-game-duel": "web",
+    "23-ai-bridge-rush": "web",
 }
 
 

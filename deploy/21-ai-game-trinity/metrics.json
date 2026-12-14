@@ -1,0 +1,146 @@
+{
+  "generatedAt": "2026-12-14T04:38:09.201Z",
+  "project": "ai-game-trinity (Tile Trinity)",
+  "levelValidation": {
+    "totalLevels": 200,
+    "firstPassPassed": 135,
+    "firstPassRatePct": 67.5,
+    "afterRepairPassed": 200,
+    "afterRepairRatePct": 100,
+    "avgRepairSteps": 0.325,
+    "maxRepairSteps": 1,
+    "failureReasonsBreakdown": {
+      "typeMultiples": 65,
+      "initialExposed": 0,
+      "iceAccessible": 0,
+      "solvableCheck": 0
+    },
+    "perStage": {
+      "lv1": {
+        "name": "第1关 · 新手爽局",
+        "count": 67,
+        "firstPassRatePct": 62.69,
+        "afterRepairRatePct": 100,
+        "avgRepairSteps": 0.3731
+      },
+      "lv3": {
+        "name": "第3关 · 十字迷阵",
+        "count": 67,
+        "firstPassRatePct": 67.16,
+        "afterRepairRatePct": 100,
+        "avgRepairSteps": 0.3284
+      },
+      "lv5": {
+        "name": "第5关 · 地狱试炼",
+        "count": 66,
+        "firstPassRatePct": 72.73,
+        "afterRepairRatePct": 100,
+        "avgRepairSteps": 0.2727
+      }
+    }
+  },
+  "funnelCalibration": {
+    "easy": {
+      "stageId": "lv1",
+      "stageName": "第1关 · 新手爽局",
+      "targetBandPct": [
+        70,
+        85
+      ],
+      "withinTargetBand": true,
+      "games": 500,
+      "wins": 365,
+      "fails": 135,
+      "passRatePct": 73,
+      "avgMoves": 42.41,
+      "avgMaxCombo": 1.47,
+      "avgPeakTray": 6.24,
+      "boosterUsagePerGame": {
+        "stash": 0,
+        "shuffle": 0
+      }
+    },
+    "normal": {
+      "stageId": "lv3",
+      "stageName": "第3关 · 十字迷阵",
+      "targetBandPct": [
+        45,
+        60
+      ],
+      "withinTargetBand": true,
+      "games": 500,
+      "wins": 283,
+      "fails": 217,
+      "passRatePct": 56.6,
+      "avgMoves": 54.78,
+      "avgMaxCombo": 1.57,
+      "avgPeakTray": 6.53,
+      "boosterUsagePerGame": {
+        "stash": 0,
+        "shuffle": 0
+      }
+    },
+    "hard": {
+      "stageId": "lv5",
+      "stageName": "第5关 · 地狱试炼",
+      "targetBandPct": [
+        20,
+        35
+      ],
+      "withinTargetBand": true,
+      "games": 500,
+      "wins": 116,
+      "fails": 384,
+      "passRatePct": 23.2,
+      "avgMoves": 51.47,
+      "avgMaxCombo": 1.53,
+      "avgPeakTray": 6.93,
+      "boosterUsagePerGame": {
+        "stash": 0,
+        "shuffle": 0
+      }
+    }
+  },
+  "boosterLift": {
+    "stageId": "lv5",
+    "games": 500,
+    "noBoosterPassRatePct": 23.2,
+    "withBoosterPassRatePct": 72.6,
+    "passRateLiftPctPt": 49.4,
+    "boosterUsagePerGame": {
+      "stash": 0.768,
+      "shuffle": 0.5
+    },
+    "avgMovesWithBooster": 75.51
+  },
+  "performance": {
+    "games": 1000,
+    "totalSteps": 49235,
+    "totalMs": 1424.2,
+    "gamesPerSec": 702.15,
+    "avgStepMs": 0.0277,
+    "p95StepMs": 0.0587,
+    "maxStepMs": 0.3953,
+    "under4msAvg": true,
+    "under4msP95": true
+  },
+  "sampleLogMeta": {
+    "file": "sample_log.json",
+    "seed": 20000,
+    "stageId": "lv3",
+    "status": "won",
+    "moves": 63,
+    "score": 2400,
+    "maxCombo": 2,
+    "iceThawed": 5,
+    "mysteryRevealed": 11
+  },
+  "webParity": {
+    "checked": true,
+    "lineCount": 1094,
+    "under1200Lines": true,
+    "externalUrlCount": 0,
+    "zeroExternalDeps": true,
+    "configMatchesJson": true
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "game": {
+    "gridSize": 20,
+    "maxTurns": 30,
+    "winScore": 5,
+    "trialSpawnInterval": 3,
+    "maxActiveTrials": 3,
+    "trialHoldTurns": 2,
+    "playerMoveRange": 2,
+    "playerDashRange": 3,
+    "playerDashCooldown": 3,
+    "aiMoveRange": 1,
+    "aiDashRange": 2,
+    "aiDashCooldown": 1
+  },
+  "botPlayerWeights": {
+    "dist": 1.65,
+    "capture": 2.35,
+    "flank": -1.25,
+    "dash": 0.65
+  },
+  "difficulties": {
+    "easy": {
+      "label": "简单",
+      "level": {
+        "obstacleDensity": 0.16,
+        "minTrialSpacing": 7,
+        "minSpawnTrialDist": 5,
+        "initialTrials": 3
+      },
+      "aiThresholds": {
+        "chaseRange": 3,
+        "ambusherChaseDist": 2,
+        "retreatDeficit": 3,
+        "lateTurn": 25,
+        "chaserAmbushRange": 6
+      },
+      "weights": {
+        "Scout":   { "dist": 0.55, "capture": 0.65, "flank": -0.55, "dash": 1.90 },
+        "Chase":   { "dist": 0.55, "capture": 0.55, "flank": -0.50, "dash": 1.90 },
+        "Ambush":  { "dist": 0.50, "capture": 0.55, "flank": -0.55, "dash": 1.90 },
+        "Retreat": { "dist": 0.65, "capture": 0.80, "flank": -0.55, "dash": 1.75 }
+      }
+    },
+    "normal": {
+      "label": "普通",
+      "level": {
+        "obstacleDensity": 0.12,
+        "minTrialSpacing": 6,
+        "minSpawnTrialDist": 5,
+        "initialTrials": 2
+      },
+      "aiThresholds": {
+        "chaseRange": 6,
+        "ambusherChaseDist": 3,
+        "retreatDeficit": 1,
+        "lateTurn": 20,
+        "chaserAmbushRange": 10
+      },
+      "weights": {
+        "Scout":   { "dist": 1.15, "capture": 1.25, "flank": -0.50, "dash": 0.55 },
+        "Chase":   { "dist": 1.35, "capture": 1.25, "flank": -0.40, "dash": 0.45 },
+        "Ambush":  { "dist": 1.25, "capture": 1.20, "flank": -0.55, "dash": 0.50 },
+        "Retreat": { "dist": 1.30, "capture": 1.50, "flank": -0.45, "dash": 0.40 }
+      }
+    },
+    "hard": {
+      "label": "困难",
+      "level": {
+        "obstacleDensity": 0.08,
+        "minTrialSpacing": 5,
+        "minSpawnTrialDist": 4,
+        "initialTrials": 2
+      },
+      "aiThresholds": {
+        "chaseRange": 9,
+        "ambusherChaseDist": 4,
+        "retreatDeficit": 1,
+        "lateTurn": 16,
+        "chaserAmbushRange": 13
+      },
+      "weights": {
+        "Scout":   { "dist": 1.60, "capture": 1.80, "flank": -0.55, "dash": 0.15 },
+        "Chase":   { "dist": 1.85, "capture": 1.75, "flank": -0.40, "dash": 0.10 },
+        "Ambush":  { "dist": 1.70, "capture": 1.65, "flank": -0.60, "dash": 0.15 },
+        "Retreat": { "dist": 1.75, "capture": 2.00, "flank": -0.45, "dash": 0.10 }
+      }
+    }
+  }
+}

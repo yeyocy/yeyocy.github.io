@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>三消叠叠乐 · Tile Trinity</title>
+<style>
+  :root { --bg1:#0b1120; --panel:rgba(15,23,42,.86); --border:rgba(148,163,184,.22); --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --gold:#fbbf24; }
+  * { box-sizing:border-box; user-select:none; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; padding:0; width:100%; height:100dvh; overflow:hidden; background:radial-gradient(circle at 20% 15%,#1e1b4b 0%,var(--bg1) 65%); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .app { display:flex; flex-direction:column; height:100dvh; width:100%; max-width:1280px; margin:0 auto; padding:8px 10px; gap:8px; }
+  .topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; border-radius:12px; background:var(--panel); border:1px solid var(--border); }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand h1 { margin:0; font-size:16px; letter-spacing:.5px; }
+  .pill { font-size:12px; padding:3px 8px; border-radius:999px; background:rgba(56,189,248,.14); border:1px solid rgba(56,189,248,.35); color:#bae6fd; font-weight:600; }
+  .pill.combo { background:rgba(251,191,36,.16); border-color:rgba(251,191,36,.45); color:#fde68a; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  select, button { font-family:inherit; font-size:12px; border-radius:8px; cursor:pointer; border:1px solid var(--border); background:#1e293b; color:var(--text); padding:5px 10px; transition:transform .08s,background .15s; }
+  button:hover:not(:disabled) { background:#334155; }
+  button:active:not(:disabled) { transform:scale(.96); }
+  button:disabled { opacity:.42; cursor:not-allowed; }
+  button.primary { background:linear-gradient(135deg,#0284c7,#4f46e5); border-color:#60a5fa; font-weight:600; }
+  button.active { background:linear-gradient(135deg,#059669,#0d9488); border-color:#34d399; font-weight:600; }
+  button.gold { background:linear-gradient(135deg,#d97706,#ea580c); border-color:#fbbf24; font-weight:700; }
+  .main { flex:1; min-height:0; display:grid; grid-template-columns:1fr 310px; gap:8px; }
+  .stage-wrap { position:relative; display:flex; flex-direction:column; min-height:0; background:rgba(15,23,42,.55); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  #boardCanvas { width:100%; height:100%; display:block; flex:1; min-height:0; cursor:pointer; }
+  .boosters { display:flex; align-items:center; justify-content:center; gap:10px; padding:7px 10px; background:rgba(15,23,42,.9); border-top:1px solid var(--border); }
+  .booster-btn { display:flex; align-items:center; gap:6px; padding:6px 12px; font-weight:600; background:linear-gradient(180deg,#1e293b,#0f172a); }
+  .badge { display:inline-block; min-width:18px; text-align:center; padding:1px 5px; border-radius:999px; font-size:11px; background:#38bdf8; color:#082f49; font-weight:700; }
+  .side { display:flex; flex-direction:column; gap:8px; min-height:0; overflow-y:auto; padding:10px; border-radius:14px; background:var(--panel); border:1px solid var(--border); }
+  .card { padding:9px 10px; border-radius:10px; background:rgba(30,41,59,.65); border:1px solid rgba(148,163,184,.16); }
+  .card h3 { margin:0 0 6px; font-size:12px; color:#cbd5e1; letter-spacing:.4px; }
+  .kv { display:flex; justify-content:space-between; font-size:12px; margin:3px 0; }
+  .kv span:first-child { color:var(--muted); }
+  .kv span:last-child { font-weight:600; font-variant-numeric:tabular-nums; }
+  .bar-row { margin:5px 0; font-size:11px; }
+  .bar-head { display:flex; justify-content:space-between; margin-bottom:2px; color:#cbd5e1; }
+  .bar-track { height:6px; border-radius:999px; background:rgba(15,23,42,.9); overflow:hidden; }
+  .bar-fill { height:100%; border-radius:999px; transition:width .2s; }
+  .reason-box { margin-top:6px; padding:6px 8px; border-radius:8px; font-size:11.5px; line-height:1.4; background:rgba(15,23,42,.78); color:#e2e8f0; border-left:3px solid var(--accent); }
+  .modal { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(2,6,23,.76); backdrop-filter:blur(4px); z-index:20; }
+  .modal.open { display:flex; }
+  .modal-box { width:min(340px,90%); padding:20px; border-radius:16px; text-align:center; background:#1e293b; border:1px solid rgba(148,163,184,.35); box-shadow:0 20px 50px rgba(0,0,0,.6); }
+  .modal-box h2 { margin:0 0 6px; font-size:20px; }
+  .modal-box p { margin:4px 0 12px; font-size:13px; color:#cbd5e1; }
+  .modal-actions { display:flex; flex-direction:column; gap:8px; }
+  .stars { font-size:22px; color:var(--gold); margin-bottom:6px; letter-spacing:4px; }
+  @media (max-width: 900px) { .main{grid-template-columns:1fr;grid-template-rows:1fr auto;} .side{max-height:185px;} .topbar{padding:6px 8px;} .brand h1{font-size:14px;} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>三消叠叠乐 · Tile Trinity</h1>
+      <span class="pill" id="remainPill">余牌 0</span>
+      <span class="pill" id="scorePill">得分 0</span>
+      <span class="pill combo" id="comboPill">连击 x0</span>
+    </div>
+    <div class="controls">
+      <select id="stageSelect" aria-label="选择关卡"></select>
+      <button id="dailyBtn" title="按今日日期固定随机种子">每日挑战</button>
+      <button id="newBtn" class="primary">新开一局</button>
+      <button id="muteBtn">音效: 开</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="stage-wrap">
+      <canvas id="boardCanvas"></canvas>
+      <div class="boosters">
+        <button class="booster-btn" id="undoBtn">撤回 <span class="badge" id="undoBadge">1</span></button>
+        <button class="booster-btn" id="stashBtn">移出3格 <span class="badge" id="stashBadge">1</span></button>
+        <button class="booster-btn" id="shuffleBtn">洗牌 <span class="badge" id="shuffleBadge">1</span></button>
+      </div>
+      <div class="modal" id="endModal">
+        <div class="modal-box">
+          <div class="stars" id="modalStars"></div>
+          <h2 id="modalTitle">挑战结束</h2>
+          <p id="modalDesc"></p>
+          <div class="modal-actions">
+            <button id="reviveBtn" class="gold">看激励广告复活（移出3格）</button>
+            <button id="nextBtn" class="primary">下一关</button>
+            <button id="retryBtn">重新挑战</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <h3>AI 托管观战</h3>
+        <div class="controls" style="margin-bottom:6px;">
+          <button id="botToggleBtn">AI 托管: 关</button>
+          <button id="stepBtn">单步</button>
+          <select id="speedSelect">
+            <option value="520">1x 速度</option>
+            <option value="220">3x 速度</option>
+            <option value="65">10x 极速</option>
+          </select>
+        </div>
+        <div class="controls">
+          <button id="exportBtn" style="width:100%;">导出决策日志 JSON（explain.js 可回放）</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>AI 4 因子效用拆解</h3>
+        <div class="bar-row">
+          <div class="bar-head"><span>凑三消 (match3)</span><span id="uMatch3">0.00</span></div>
+          <div class="bar-track"><div class="bar-fill" id="bMatch3" style="width:0%;background:#34d399;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>凑对子 (pair)</span><span id="uPair">0.00</span></div>
+          <div class="bar-track"><div class="bar-fill" id="bPair" style="width:0%;background:#38bdf8;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>压层解锁 (unlock)</span><span id="uUnlock">0.00</span></div>
+          <div class="bar-track"><div class="bar-fill" id="bUnlock" style="width:0%;background:#a78bfa;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>槽位风险 (trayRisk)</span><span id="uRisk">0.00</span></div>
+          <div class="bar-track"><div class="bar-fill" id="bRisk" style="width:0%;background:#fb7185;"></div></div>
+        </div>
+        <div class="reason-box" id="aiReason">点击牌面开始，或开启「AI 托管」实时查看 4 因子打分。</div>
+      </div>
+
+      <div class="card">
+        <h3>策划埋点与性能遥测</h3>
+        <div class="kv"><span>当前关卡</span><span id="tStage">-</span></div>
+        <div class="kv"><span>步数 / 最高连击</span><span id="tMoves">0 / x0</span></div>
+        <div class="kv"><span>峰值占槽</span><span id="tPeak">0 / 7</span></div>
+        <div class="kv"><span>已解冻 / 已揭盲盒</span><span id="tSpecial">0 / 0</span></div>
+        <div class="kv"><span>关卡质检修复</span><span id="tRepair">-</span></div>
+        <div class="kv"><span>单帧渲染耗时</span><span id="tFrame">0.00 ms</span></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const CONFIG = {
+  "game": {
+    "traySize": 7,
+    "stashSize": 3,
+    "gridCols": 14,
+    "gridRows": 12,
+    "defaultBoosters": {
+      "undo": 1,
+      "stash": 1,
+      "shuffle": 1,
+      "revive": 1
+    }
+  },
+  "icons": [
+    { "id": 0, "name": "火苗", "color": "#f97316", "bg": "#fff7ed" },
+    { "id": 1, "name": "青叶", "color": "#16a34a", "bg": "#f0fdf4" },
+    { "id": 2, "name": "水滴", "color": "#0284c7", "bg": "#f0f9ff" },
+    { "id": 3, "name": "星芒", "color": "#eab308", "bg": "#fefce8" },
+    { "id": 4, "name": "宝石", "color": "#9333ea", "bg": "#faf5ff" },
+    { "id": 5, "name": "闪电", "color": "#e11d48", "bg": "#fff1f2" },
+    { "id": 6, "name": "月亮", "color": "#4f46e5", "bg": "#eef2ff" },
+    { "id": 7, "name": "铃铛", "color": "#d97706", "bg": "#fffbeb" },
+    { "id": 8, "name": "樱花", "color": "#db2777", "bg": "#fdf2f8" },
+    { "id": 9, "name": "磁铁", "color": "#0d9488", "bg": "#f0fdfa" },
+    { "id": 10, "name": "皇冠", "color": "#ca8a04", "bg": "#fefce8" },
+    { "id": 11, "name": "钥匙", "color": "#2563eb", "bg": "#eff6ff" }
+  ],
+  "botWeights": {
+    "match3": 4.2,
+    "pair": 1.45,
+    "unlock": 1.15,
+    "trayRisk": -3.1
+  },
+  "calibrationStages": {
+    "easy": "lv1",
+    "normal": "lv3",
+    "hard": "lv5"
+  },
+  "calibrationTargetsPct": {
+    "easy": [70, 85],
+    "normal": [45, 60],
+    "hard": [20, 35]
+  },
+  "stages": [
+    { "id": "lv1", "name": "第1关 · 新手爽局", "tier": "easy", "pattern": "twin_towers", "triplesCount": 16, "numTypes": 8, "layers": 4, "clumpFactor": 0.42, "mysteryRatio": 0.1, "iceCount": 3 },
+    { "id": "lv2", "name": "第2关 · 金字塔顶", "tier": "easy", "pattern": "pyramid", "triplesCount": 20, "numTypes": 10, "layers": 5, "clumpFactor": 0.2, "mysteryRatio": 0.14, "iceCount": 5 },
+    { "id": "lv3", "name": "第3关 · 十字迷阵", "tier": "normal", "pattern": "cross", "triplesCount": 21, "numTypes": 9, "layers": 5, "clumpFactor": 0.24, "mysteryRatio": 0.18, "iceCount": 5 },
+    { "id": "lv4", "name": "第4关 · 螺旋深叠", "tier": "normal", "pattern": "spiral", "triplesCount": 25, "numTypes": 11, "layers": 5, "clumpFactor": 0.18, "mysteryRatio": 0.2, "iceCount": 7 },
+    { "id": "lv5", "name": "第5关 · 地狱试炼", "tier": "hard", "pattern": "hell_stack", "triplesCount": 27, "numTypes": 11, "layers": 6, "clumpFactor": 0.14, "mysteryRatio": 0.25, "iceCount": 9 }
+  ]
+};
+
+// ===== 核心模拟引擎（与 engine.js 同源） =====
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const round4 = (v) => Math.round(v * 10000) / 10000;
+function createRng(seed) {
+  let a = (seed >>> 0) || 1;
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffleInPlace(arr, rng) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function buildSlots(pattern, totalTiles, layers, rng) {
+  const slots = [];
+  const used = new Set();
+  const add = (gx, gy, z) => {
+    const x = clamp(Math.round(gx), 0, 12), y = clamp(Math.round(gy), 0, 10), l = clamp(z, 0, layers - 1);
+    const k = `${x},${y},${l}`;
+    if (used.has(k)) return;
+    used.add(k); slots.push({ gx: x, gy: y, z: l });
+  };
+  if (pattern === 'pyramid') {
+    for (let z = 0; z < layers; z++) {
+      const mx = z * 2, my = z + 1;
+      for (let gy = my; gy <= 10 - my; gy += 2)
+        for (let gx = mx; gx <= 12 - mx; gx += 2) add(gx + (z % 2), gy + (z % 2), z);
+    }
+  } else if (pattern === 'twin_towers') {
+    for (let z = 0; z < layers; z++) {
+      const o = z % 2;
+      for (let gy = 2; gy <= 8; gy += 2) {
+        for (let gx = 1; gx <= 4; gx += 2) add(gx + o, gy + o, z);
+        for (let gx = 7; gx <= 10; gx += 2) add(gx + o, gy + o, z);
+      }
+      if (z === 0 || z === layers - 1) add(5 + o, 5, z);
+    }
+  } else if (pattern === 'cross') {
+    for (let z = 0; z < layers; z++) {
+      const o = z % 2;
+      for (let gx = 2; gx <= 10; gx += 2) add(gx + o, 4 + o, z);
+      for (let gy = 0; gy <= 10; gy += 2) add(6 + o, gy, z);
+      if (z < layers - 1) { add(1,1,z); add(11,1,z); add(1,9,z); add(11,9,z); }
+    }
+  } else if (pattern === 'spiral') {
+    for (let z = 0; z < layers; z++) {
+      const ox = (z % 3) - 1, oy = ((z + 1) % 3) - 1;
+      for (let gy = 2; gy <= 8; gy += 2)
+        for (let gx = 2; gx <= 10; gx += 2) if ((gx + gy + z) % 4 !== 0 || z < 2) add(gx + ox, gy + oy, z);
+      add(0, 2 + (z % 4) * 2, z); add(12, 2 + ((z + 2) % 4) * 2, z);
+    }
+  } else {
+    for (let z = 0; z < layers; z++) {
+      const ox = z % 2, oy = (z >> 1) % 2;
+      for (let gy = 2; gy <= 8; gy += 2) for (let gx = 3; gx <= 9; gx += 2) add(gx + ox, gy + oy, z);
+      add(0, 3 + (z % 3) * 2, z); add(1, 4 + ((z + 1) % 3) * 2, z);
+      add(11, 3 + ((z + 2) % 3) * 2, z); add(12, 4 + (z % 3) * 2, z);
+    }
+  }
+  let g = 0;
+  while (slots.length < totalTiles && g < 1000) {
+    g++; add(1 + Math.floor(rng() * 11), 1 + Math.floor(rng() * 9), Math.floor(rng() * layers));
+  }
+  if (slots.length > totalTiles) {
+    const byLayer = Array.from({ length: layers }, () => []);
+    for (const s of slots) byLayer[s.z].push(s);
+    for (const arr of byLayer) shuffleInPlace(arr, rng);
+    const sel = []; let li = 0;
+    while (sel.length < totalTiles) {
+      const arr = byLayer[li % layers];
+      if (arr.length) sel.push(arr.pop());
+      li++;
+    }
+    return sel;
+  }
+  return slots;
+}
+const tilesOverlap = (a, b) => Math.abs(a.gx - b.gx) < 2 && Math.abs(a.gy - b.gy) < 2;
+function computeBlockedIds(tiles) {
+  const board = tiles.filter((t) => t.state === 'board');
+  const blocked = new Set();
+  for (let i = 0; i < board.length; i++) {
+    const a = board[i];
+    for (let j = 0; j < board.length; j++) {
+      if (i !== j && board[j].z > a.z && tilesOverlap(a, board[j])) { blocked.add(a.id); break; }
+    }
+  }
+  return blocked;
+}
+function validateLevel(level) {
+  const { tiles } = level;
+  const reasons = [];
+  const counts = new Map();
+  for (const t of tiles) counts.set(t.type, (counts.get(t.type) || 0) + 1);
+  let multOk = tiles.length % 3 === 0;
+  for (const c of counts.values()) if (c % 3 !== 0) { multOk = false; break; }
+  if (!multOk) reasons.push('typeMultiples');
+  const blocked = computeBlockedIds(tiles);
+  const exposed = tiles.filter((t) => !blocked.has(t.id));
+  const clickable = exposed.filter((t) => t.ice === 0);
+  if (clickable.length < 6) reasons.push('initialExposed');
+  if (exposed.length > 0 && clickable.length / exposed.length < 0.6) reasons.push('iceAccessible');
+  if (clickable.length > 0) {
+    const tf = new Map();
+    for (const t of clickable) tf.set(t.type, (tf.get(t.type) || 0) + 1);
+    if (![...tf.values()].some((c) => c >= 2) && clickable.length <= 6) reasons.push('solvableCheck');
+  }
+  return { ok: reasons.length === 0, reasons };
+}
+function generateAndRepairLevel(rng, stageCfg) {
+  const totalTiles = stageCfg.triplesCount * 3;
+  const slots = buildSlots(stageCfg.pattern, totalTiles, stageCfg.layers, rng);
+  slots.sort((a, b) => b.z - a.z || a.gy - b.gy || a.gx - b.gx);
+  const types = new Array(totalTiles);
+  if (rng() < 0.35) {
+    for (let i = 0; i < totalTiles; i++) types[i] = Math.floor(rng() * stageCfg.numTypes);
+  } else {
+    const tp = [];
+    for (let k = 0; k < stageCfg.triplesCount; k++) tp.push(k % stageCfg.numTypes);
+    shuffleInPlace(tp, rng);
+    const flat = []; for (const x of tp) flat.push(x, x, x);
+    const win = Math.max(3, Math.round(totalTiles * (1 - stageCfg.clumpFactor)));
+    for (let i = 0; i < totalTiles; i++) {
+      const j = i + Math.floor(rng() * (Math.min(totalTiles - 1, i + win) - i + 1));
+      [flat[i], flat[j]] = [flat[j], flat[i]];
+    }
+    for (let i = 0; i < totalTiles; i++) types[i] = flat[i];
+  }
+  const tiles = slots.map((s, idx) => ({
+    id: idx + 1, type: types[idx], gx: s.gx, gy: s.gy, z: s.z,
+    mystery: false, revealed: true, ice: 0, state: 'board',
+  }));
+  const blk0 = computeBlockedIds(tiles);
+  const mc = tiles.filter((t) => blk0.has(t.id));
+  shuffleInPlace(mc, rng);
+  for (let i = 0; i < Math.min(Math.round(totalTiles * (stageCfg.mysteryRatio || 0)), mc.length); i++) {
+    mc[i].mystery = true; mc[i].revealed = false;
+  }
+  const ip = tiles.slice(); shuffleInPlace(ip, rng);
+  for (let i = 0; i < Math.min(stageCfg.iceCount || 0, ip.length); i++) ip[i].ice = 1;
+
+  let firstCheck = validateLevel({ tiles });
+  let steps = 0;
+  const firstPassOk = firstCheck.ok;
+  let check = firstCheck;
+  while (!check.ok && steps < 20) {
+    const r = check.reasons[0];
+    if (r === 'typeMultiples') {
+      const counts = new Map();
+      for (let t = 0; t < stageCfg.numTypes; t++) counts.set(t, 0);
+      for (const t of tiles) counts.set(t.type, (counts.get(t.type) || 0) + 1);
+      const sur = [], def = [];
+      for (const t of tiles) {
+        const c = counts.get(t.type);
+        if (c % 3 !== 0) { sur.push(t); counts.set(t.type, c - 1); }
+      }
+      for (const [tp, c] of counts.entries()) {
+        const rem = (3 - (c % 3)) % 3;
+        for (let k = 0; k < rem; k++) def.push(tp);
+      }
+      for (let i = 0; i < sur.length; i++) sur[i].type = i < def.length ? def[i] : 0;
+    } else if (r === 'iceAccessible') {
+      const blk = computeBlockedIds(tiles);
+      const fe = tiles.filter((t) => !blk.has(t.id) && t.ice > 0);
+      if (fe.length) {
+        fe[0].ice = 0;
+        const hd = tiles.filter((t) => blk.has(t.id) && t.ice === 0);
+        if (hd.length) hd[Math.floor(rng() * hd.length)].ice = 1;
+      }
+    } else if (r === 'initialExposed') {
+      const blk = computeBlockedIds(tiles);
+      const fe = tiles.filter((t) => !blk.has(t.id) && t.ice > 0);
+      if (fe.length) fe[0].ice = 0;
+      else {
+        const top = tiles.slice().sort((a, b) => b.z - a.z);
+        for (const t of top) {
+          if (t.z > 0) {
+            let moved = false;
+            for (let gx = 0; gx <= 12 && !moved; gx += 2) {
+              for (let gy = 0; gy <= 10 && !moved; gy += 2) {
+                if (!tiles.some((o) => o.id !== t.id && o.z >= t.z && Math.abs(o.gx - gx) < 2 && Math.abs(o.gy - gy) < 2)) {
+                  t.gx = gx; t.gy = gy; t.z = 0; moved = true;
+                }
+              }
+            }
+            if (moved) break;
+          }
+        }
+      }
+    } else if (r === 'solvableCheck') {
+      const blk = computeBlockedIds(tiles);
+      const clk = tiles.filter((t) => !blk.has(t.id) && t.ice === 0);
+      if (clk.length >= 2) {
+        const bur = tiles.find((t) => blk.has(t.id) && t.type === clk[0].type);
+        if (bur) { const old = clk[1].type; clk[1].type = bur.type; bur.type = old; }
+      }
+    }
+    steps++;
+    check = validateLevel({ tiles });
+  }
+  const blkFinal = computeBlockedIds(tiles);
+  for (const t of tiles) if (!blkFinal.has(t.id)) t.revealed = true;
+  return { tiles, firstPassOk, repairSteps: steps, finalOk: check.ok };
+}
+
+function createInitialState(stageId, seed) {
+  const stageCfg = CONFIG.stages.find((s) => s.id === stageId) || CONFIG.stages[0];
+  const gen = generateAndRepairLevel(createRng(seed), stageCfg);
+  return {
+    seed, stageId: stageCfg.id, stageName: stageCfg.name, tier: stageCfg.tier,
+    traySize: CONFIG.game.traySize, stashSize: CONFIG.game.stashSize,
+    tiles: gen.tiles, tray: [], stash: [],
+    boosters: { ...CONFIG.game.defaultBoosters },
+    boostersUsed: { undo: 0, stash: 0, shuffle: 0, revive: 0 },
+    history: [], moves: 0, score: 0, combo: 0, maxCombo: 0, peakTray: 0,
+    matchesCleared: 0, iceThawed: 0, mysteryRevealed: 0, status: 'playing',
+    rngState: (seed * 1664525 + 1013904223) >>> 0,
+    levelValidation: { firstPassOk: gen.firstPassOk, repairSteps: gen.repairSteps, finalOk: gen.finalOk },
+  };
+}
+function nextStateRng(state) {
+  const a = (state.rngState + 0x6d2b79f5) | 0; state.rngState = a >>> 0;
+  let t = Math.imul(a ^ (a >>> 15), 1 | a);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function decideBotMove(state) {
+  const w = CONFIG.botWeights;
+  const tileMap = new Map(state.tiles.map((t) => [t.id, t]));
+  const blocked = computeBlockedIds(state.tiles);
+  const clickable = state.tiles.filter((t) => (t.state === 'board' && !blocked.has(t.id) && t.ice === 0) || t.state === 'stash');
+  if (!clickable.length) return null;
+  const board = state.tiles.filter((t) => t.state === 'board');
+  const blockerCounts = new Map(), blockedByMap = new Map();
+  for (let i = 0; i < board.length; i++) {
+    const a = board[i]; let cnt = 0;
+    for (let j = 0; j < board.length; j++) {
+      if (i !== j && board[j].z > a.z && tilesOverlap(a, board[j])) {
+        cnt++;
+        if (!blockedByMap.has(board[j].id)) blockedByMap.set(board[j].id, []);
+        blockedByMap.get(board[j].id).push(a);
+      }
+    }
+    blockerCounts.set(a.id, cnt);
+  }
+  const trayCounts = new Map(), clickCounts = new Map();
+  for (const id of state.tray) { const tp = tileMap.get(id).type; trayCounts.set(tp, (trayCounts.get(tp) || 0) + 1); }
+  for (const t of clickable) clickCounts.set(t.type, (clickCounts.get(t.type) || 0) + 1);
+  const evals = clickable.map((cand) => {
+    const tInTray = trayCounts.get(cand.type) || 0, tClick = clickCounts.get(cand.type) || 0;
+    const match3Score = tInTray >= 2 ? 1.0 : 0.0;
+    let pairScore = 0;
+    if (match3Score === 0) {
+      if (tInTray === 1 && tClick >= 2) pairScore = 1.0;
+      else if (tInTray === 1) pairScore = 0.65;
+      else if (tClick >= 3) pairScore = 0.55;
+      else if (tClick >= 2) pairScore = 0.35;
+    }
+    let newlyUnblockedCount = 0, revMys = false;
+    if (cand.state === 'board') {
+      for (const dep of (blockedByMap.get(cand.id) || [])) {
+        if (blockerCounts.get(dep.id) === 1) { newlyUnblockedCount++; if (dep.mystery && !dep.revealed) revMys = true; }
+      }
+    }
+    const unlockScore = clamp(newlyUnblockedCount / 3 + (revMys ? 0.2 : 0), 0, 1);
+    let trayRisk = 0;
+    if (match3Score === 0) {
+      if (state.tray.length >= state.traySize - 1) trayRisk = 1.0;
+      else {
+        trayRisk = clamp((state.tray.length - 1) / (state.traySize - 2), 0, 0.85);
+        if (tInTray === 0) trayRisk = clamp(trayRisk + 0.15, 0, 0.95);
+      }
+    }
+    const weighted = {
+      match3: round4(match3Score * w.match3), pair: round4(pairScore * w.pair),
+      unlock: round4(unlockScore * w.unlock), trayRisk: round4(trayRisk * w.trayRisk),
+    };
+    const total = round4(weighted.match3 + weighted.pair + weighted.unlock + weighted.trayRisk);
+    return {
+      tile: cand, newlyUnblockedCount,
+      scores: { match3Score: round4(match3Score), pairScore: round4(pairScore), unlockScore: round4(unlockScore), trayRisk: round4(trayRisk) },
+      weighted, total,
+    };
+  });
+  evals.sort((a, b) => b.total - a.total || b.tile.z - a.tile.z || a.tile.id - b.tile.id);
+  const best = evals[0], runner = evals[1] || null;
+  const iconName = CONFIG.icons[best.tile.type].name;
+  let reason = `当前无直接凑对，取槽位风险最低的「${iconName}」`;
+  if (best.scores.match3Score === 1) reason = `槽内已有 2 张「${iconName}」，点击立即触发三消清槽`;
+  else if (best.scores.pairScore >= 0.65) reason = `槽内已有 1 张「${iconName}」且场上有对子呼应，优先凑对`;
+  else if (best.newlyUnblockedCount > 0) reason = `选取「${iconName}」可解锁下方 ${best.newlyUnblockedCount} 张压牌，扩大牌面选择`;
+  return {
+    tileId: best.tile.id, tileType: best.tile.type, iconName, origin: best.tile.state,
+    layerZ: best.tile.z, newlyUnblockedCount: best.newlyUnblockedCount,
+    scores: best.scores, weighted: best.weighted, totalUtility: best.total, reason,
+    runnerUp: runner ? { tileId: runner.tile.id, iconName: CONFIG.icons[runner.tile.type].name, totalUtility: runner.total, scores: runner.scores } : null,
+  };
+}
+
+// ===== WebAudio 合成音效 =====
+let audioCtx = null, isMuted = false;
+function playTone(freq, dur = 0.09, type = 'triangle', gainVal = 0.14) {
+  if (isMuted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+const sfx = {
+  pick: () => playTone(520, 0.07, 'triangle', 0.12),
+  match: (combo) => {
+    const scale = [523, 587, 659, 784, 880, 1046];
+    const base = scale[Math.min(combo - 1, scale.length - 1)];
+    playTone(base, 0.12, 'sine', 0.15);
+    setTimeout(() => playTone(base * 1.25, 0.14, 'triangle', 0.13), 55);
+  },
+  thaw: () => playTone(980, 0.11, 'sine', 0.1),
+  shuffle: () => { playTone(320, 0.1, 'sawtooth', 0.06); setTimeout(() => playTone(460, 0.1, 'triangle', 0.08), 60); },
+  win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.14), i * 80)),
+  fail: () => { playTone(220, 0.18, 'sawtooth', 0.1); setTimeout(() => playTone(165, 0.25, 'sawtooth', 0.1), 130); },
+};
+
+// ===== Canvas 矢量图标与动画渲染 =====
+const canvas = document.getElementById('boardCanvas');
+const ctx = canvas.getContext('2d');
+let state = null, logEntries = [], botTimer = null, botRunning = false;
+let anims = [], particles = [], floatTexts = [], shakeFrames = 0, hoverTileId = null;
+let layout = { tileW: 44, tileH: 50, boardX: 0, boardY: 0, traySlots: [], stashSlots: [], tileBoxes: [] };
+
+function drawVectorIcon(c, typeId, cx, cy, r, color) {
+  c.save(); c.translate(cx, cy); c.fillStyle = color; c.strokeStyle = color; c.lineWidth = Math.max(1.8, r * 0.14);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  switch (typeId % 12) {
+    case 0: // 火苗
+      c.beginPath(); c.moveTo(0, -r * 0.9);
+      c.quadraticCurveTo(r * 0.95, -r * 0.05, r * 0.5, r * 0.72);
+      c.quadraticCurveTo(0, r * 1.0, -r * 0.55, r * 0.72);
+      c.quadraticCurveTo(-r * 0.9, -r * 0.1, 0, -r * 0.9); c.fill();
+      c.fillStyle = '#fde68a'; c.beginPath(); c.arc(0, r * 0.25, r * 0.26, 0, Math.PI * 2); c.fill();
+      break;
+    case 1: // 青叶
+      c.beginPath(); c.moveTo(-r * 0.7, r * 0.65);
+      c.quadraticCurveTo(-r * 0.85, -r * 0.65, r * 0.75, -r * 0.75);
+      c.quadraticCurveTo(r * 0.8, r * 0.75, -r * 0.7, r * 0.65); c.fill();
+      c.strokeStyle = '#dcfce7'; c.beginPath(); c.moveTo(-r * 0.5, r * 0.48); c.lineTo(r * 0.45, -r * 0.45); c.stroke();
+      break;
+    case 2: // 水滴
+      c.beginPath(); c.moveTo(0, -r * 0.88);
+      c.bezierCurveTo(r * 0.85, r * 0.1, r * 0.72, r * 0.88, 0, r * 0.88);
+      c.bezierCurveTo(-r * 0.72, r * 0.88, -r * 0.85, r * 0.1, 0, -r * 0.88); c.fill();
+      c.fillStyle = '#e0f2fe'; c.beginPath(); c.arc(-r * 0.22, r * 0.28, r * 0.16, 0, Math.PI * 2); c.fill();
+      break;
+    case 3: // 星芒
+      c.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r * 0.9 : r * 0.4, ang = (i * Math.PI) / 5 - Math.PI / 2;
+        if (i === 0) c.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        else c.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      }
+      c.closePath(); c.fill();
+      break;
+    case 4: // 宝石
+      c.beginPath(); c.moveTo(-r * 0.48, -r * 0.72); c.lineTo(r * 0.48, -r * 0.72);
+      c.lineTo(r * 0.85, -r * 0.15); c.lineTo(0, r * 0.88); c.lineTo(-r * 0.85, -r * 0.15);
+      c.closePath(); c.fill();
+      c.strokeStyle = '#f3e8ff'; c.beginPath(); c.moveTo(-r * 0.82, -r * 0.15); c.lineTo(r * 0.82, -r * 0.15); c.stroke();
+      break;
+    case 5: // 闪电
+      c.beginPath(); c.moveTo(r * 0.18, -r * 0.9); c.lineTo(-r * 0.55, r * 0.08);
+      c.lineTo(0, r * 0.08); c.lineTo(-r * 0.2, r * 0.9); c.lineTo(r * 0.58, -r * 0.12);
+      c.lineTo(r * 0.04, -r * 0.12); c.closePath(); c.fill();
+      break;
+    case 6: // 月亮
+      c.beginPath(); c.arc(-r * 0.08, 0, r * 0.78, 0.45, Math.PI * 2 - 0.45, false);
+      c.arc(r * 0.35, -r * 0.1, r * 0.62, Math.PI * 2 - 0.8, 0.8, true); c.closePath(); c.fill();
+      break;
+    case 7: // 铃铛
+      c.beginPath(); c.moveTo(-r * 0.65, r * 0.42);
+      c.quadraticCurveTo(-r * 0.55, -r * 0.68, 0, -r * 0.75);
+      c.quadraticCurveTo(r * 0.55, -r * 0.68, r * 0.65, r * 0.42); c.closePath(); c.fill();
+      c.beginPath(); c.arc(0, r * 0.65, r * 0.22, 0, Math.PI * 2); c.fill();
+      break;
+    case 8: // 樱花
+      for (let i = 0; i < 5; i++) {
+        const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+        c.beginPath(); c.arc(Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42, r * 0.35, 0, Math.PI * 2); c.fill();
+      }
+      c.fillStyle = '#fde047'; c.beginPath(); c.arc(0, 0, r * 0.22, 0, Math.PI * 2); c.fill();
+      break;
+    case 9: // 磁铁
+      c.lineWidth = r * 0.32; c.beginPath(); c.arc(0, r * 0.08, r * 0.55, Math.PI, 0, false); c.stroke();
+      c.beginPath(); c.moveTo(-r * 0.55, r * 0.08); c.lineTo(-r * 0.55, r * 0.68);
+      c.moveTo(r * 0.55, r * 0.08); c.lineTo(r * 0.55, r * 0.68); c.stroke();
+      break;
+    case 10: // 皇冠
+      c.beginPath(); c.moveTo(-r * 0.78, r * 0.58); c.lineTo(-r * 0.78, -r * 0.35);
+      c.lineTo(-r * 0.32, r * 0.1); c.lineTo(0, -r * 0.62); c.lineTo(r * 0.32, r * 0.1);
+      c.lineTo(r * 0.78, -r * 0.35); c.lineTo(r * 0.78, r * 0.58); c.closePath(); c.fill();
+      break;
+    default: // 钥匙
+      c.lineWidth = r * 0.22;
+      c.beginPath(); c.arc(-r * 0.36, 0, r * 0.34, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(r * 0.8, 0);
+      c.moveTo(r * 0.5, 0); c.lineTo(r * 0.5, r * 0.35);
+      c.moveTo(r * 0.78, 0); c.lineTo(r * 0.78, r * 0.35); c.stroke();
+      break;
+  }
+  c.restore();
+}
+
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+
+function drawTileCard(c, x, y, w, h, tile, isBlocked, isHover, scale = 1) {
+  c.save();
+  if (scale !== 1) {
+    c.translate(x + w / 2, y + h / 2); c.scale(scale, scale); c.translate(-(x + w / 2), -(y + h / 2));
+  }
+  const rad = Math.max(6, w * 0.16), lip = Math.max(4, h * 0.1);
+  // 3D 底部厚度与阴影
+  c.fillStyle = isBlocked ? '#334155' : '#94a3b8';
+  roundRect(c, x, y + lip, w, h, rad); c.fill();
+
+  const icon = CONFIG.icons[tile.type];
+  const hidden = tile.mystery && !tile.revealed;
+  c.fillStyle = hidden ? '#3b0764' : (isBlocked ? '#cbd5e1' : icon.bg);
+  roundRect(c, x, y, w, h, rad); c.fill();
+
+  c.lineWidth = isHover ? 2.4 : 1.3;
+  c.strokeStyle = isHover ? '#fbbf24' : (hidden ? '#a855f7' : (isBlocked ? '#64748b' : '#ffffff'));
+  c.stroke();
+
+  if (hidden) {
+    c.fillStyle = '#e9d5ff'; c.font = `bold ${Math.round(h * 0.45)}px sans-serif`;
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', x + w / 2, y + h / 2);
+  } else {
+    drawVectorIcon(c, tile.type, x + w / 2, y + h / 2, Math.min(w, h) * 0.34, icon.color);
+  }
+
+  if (tile.ice > 0) {
+    c.fillStyle = 'rgba(125, 211, 252, 0.56)';
+    roundRect(c, x + 1, y + 1, w - 2, h - 2, rad); c.fill();
+    c.strokeStyle = '#e0f2fe'; c.lineWidth = 1.6;
+    c.beginPath();
+    c.moveTo(x + w * 0.25, y + h * 0.25); c.lineTo(x + w * 0.75, y + h * 0.75);
+    c.moveTo(x + w * 0.75, y + h * 0.25); c.lineTo(x + w * 0.25, y + h * 0.75);
+    c.moveTo(x + w * 0.5, y + h * 0.18); c.lineTo(x + w * 0.5, y + h * 0.82);
+    c.stroke();
+  }
+
+  if (isBlocked) {
+    c.fillStyle = 'rgba(15, 23, 42, 0.52)';
+    roundRect(c, x, y, w, h + lip, rad); c.fill();
+  }
+  c.restore();
+}
+
+function spawnParticles(x, y, color, count = 12) {
+  for (let i = 0; i < count; i++) {
+    const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+    const sp = 1.5 + Math.random() * 3.5;
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, life: 1, color, size: 3 + Math.random() * 3 });
+  }
+}
+
+function tileScreenPos(t) {
+  return {
+    x: layout.boardX + t.gx * (layout.tileW * 0.52) - t.z * 2,
+    y: layout.boardY + t.gy * (layout.tileH * 0.46) - t.z * 4,
+  };
+}
+
+function executePick(tileId, preDecision = null) {
+  if (!state || state.status !== 'playing') return;
+  const tile = state.tiles.find((t) => t.id === tileId);
+  if (!tile) return;
+  const blockedBefore = computeBlockedIds(state.tiles);
+  if (tile.state === 'board' && (blockedBefore.has(tile.id) || tile.ice > 0)) return;
+  if (tile.state !== 'board' && tile.state !== 'stash') return;
+
+  const dec = preDecision || (() => {
+    // 人工点击也用同一套评分器计算这步的效用展示，但不强制改选
+    const d = decideBotMove(state);
+    return d;
+  })();
+  const trayBefore = state.tray.map((id) => CONFIG.icons[state.tiles.find((x) => x.id === id).type].name);
+  const startBox = tile.state === 'stash'
+    ? layout.stashSlots[state.stash.indexOf(tile.id)] || { x: 100, y: 300 }
+    : tileScreenPos(tile);
+
+  // 快照撤回
+  state.history.push({
+    tileId: tile.id, prevState: tile.state, prevTray: state.tray.slice(), prevStash: state.stash.slice(),
+    prevScore: state.score, prevCombo: state.combo, prevMatches: state.matchesCleared,
+    prevRevealedIds: state.tiles.filter((x) => x.revealed).map((x) => x.id),
+    prevFrozenIds: state.tiles.filter((x) => x.ice > 0).map((x) => x.id),
+  });
+  if (state.history.length > 20) state.history.shift();
+
+  const origin = tile.state;
+  if (origin === 'stash') state.stash = state.stash.filter((id) => id !== tile.id);
+  tile.state = 'tray'; tile.revealed = true; state.moves += 1;
+
+  const tileMap = new Map(state.tiles.map((t) => [t.id, t]));
+  let ins = state.tray.length;
+  for (let i = state.tray.length - 1; i >= 0; i--) {
+    if (tileMap.get(state.tray[i]).type === tile.type) { ins = i + 1; break; }
+  }
+  state.tray.splice(ins, 0, tile.id);
+  if (state.tray.length > state.peakTray) state.peakTray = state.tray.length;
+
+  const dstSlot = layout.traySlots[Math.min(ins, layout.traySlots.length - 1)] || { x: startBox.x, y: startBox.y };
+  anims.push({ tile: { ...tile }, sx: startBox.x, sy: startBox.y, dx: dstSlot.x, dy: dstSlot.y, p: 0 });
+  sfx.pick();
+
+  const blockedAfter = computeBlockedIds(state.tiles);
+  const newlyUnlocked = []; let revealedCount = 0;
+  for (const t of state.tiles) {
+    if (t.state === 'board' && blockedBefore.has(t.id) && !blockedAfter.has(t.id)) {
+      newlyUnlocked.push(t.id);
+      if (t.mystery && !t.revealed) {
+        t.revealed = true; state.mysteryRevealed += 1; revealedCount += 1;
+        const p = tileScreenPos(t); spawnParticles(p.x + layout.tileW / 2, p.y + layout.tileH / 2, '#c084fc', 10);
+      }
+    }
+  }
+
+  let matchedType = null, matchedIds = [], thawedTileId = null;
+  const tg = new Map();
+  for (const id of state.tray) {
+    const tp = tileMap.get(id).type;
+    if (!tg.has(tp)) tg.set(tp, []);
+    tg.get(tp).push(id);
+  }
+  for (const [tp, ids] of tg.entries()) if (ids.length >= 3) { matchedType = tp; matchedIds = ids.slice(0, 3); break; }
+
+  if (matchedIds.length === 3) {
+    const rem = new Set(matchedIds);
+    state.tray = state.tray.filter((id) => !rem.has(id));
+    for (const id of matchedIds) tileMap.get(id).state = 'matched';
+    state.combo += 1;
+    if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+    state.matchesCleared += 1;
+    const pts = 100 * state.combo;
+    state.score += pts;
+    sfx.match(state.combo);
+    if (state.combo >= 3) shakeFrames = 8;
+    const midSlot = layout.traySlots[Math.min(ins, layout.traySlots.length - 1)];
+    if (midSlot) {
+      spawnParticles(midSlot.x + layout.tileW / 2, midSlot.y + layout.tileH / 2, CONFIG.icons[matchedType].color, 16);
+      floatTexts.push({ x: midSlot.x + layout.tileW / 2, y: midSlot.y - 10, text: `+${pts} 连击x${state.combo}!`, life: 1 });
+    }
+    const expIce = state.tiles.filter((t) => t.state === 'board' && !blockedAfter.has(t.id) && t.ice > 0).sort((a, b) => b.z - a.z);
+    const anyIce = state.tiles.filter((t) => t.state === 'board' && t.ice > 0).sort((a, b) => b.z - a.z);
+    const thaw = expIce[0] || anyIce[0];
+    if (thaw) {
+      thaw.ice = 0; thawedTileId = thaw.id; state.iceThawed += 1; sfx.thaw();
+      const tp = tileScreenPos(thaw); spawnParticles(tp.x + layout.tileW / 2, tp.y + layout.tileH / 2, '#7dd3fc', 12);
+    }
+  } else {
+    state.combo = 0;
+  }
+
+  const remaining = state.tiles.filter((t) => t.state !== 'matched').length;
+  if (remaining === 0) { state.status = 'won'; sfx.win(); stopBot(); }
+  else if (state.tray.length >= state.traySize) { state.status = 'failed'; sfx.fail(); stopBot(); }
+
+  const trayAfter = state.tray.map((id) => CONFIG.icons[tileMap.get(id).type].name);
+  if (dec) {
+    logEntries.push({
+      step: state.moves, boosterUsedBeforePick: null, trayBefore, trayAfter,
+      decision: dec,
+      outcome: { tileId: tile.id, tileType: tile.type, origin, newlyUnlocked, revealedCount, matchedType, matchedIds, thawedTileId, trayLenAfter: state.tray.length, statusAfter: state.status },
+      scoreAfter: state.score, comboAfter: state.combo,
+    });
+    updateAiPanel(dec);
+  }
+  syncHud();
+}
+
+function updateAiPanel(dec) {
+  if (!dec) return;
+  document.getElementById('uMatch3').textContent = `${dec.scores.match3Score.toFixed(2)} (${dec.weighted.match3 >= 0 ? '+' : ''}${dec.weighted.match3})`;
+  document.getElementById('uPair').textContent = `${dec.scores.pairScore.toFixed(2)} (${dec.weighted.pair >= 0 ? '+' : ''}${dec.weighted.pair})`;
+  document.getElementById('uUnlock').textContent = `${dec.scores.unlockScore.toFixed(2)} (${dec.weighted.unlock >= 0 ? '+' : ''}${dec.weighted.unlock})`;
+  document.getElementById('uRisk').textContent = `${dec.scores.trayRisk.toFixed(2)} (${dec.weighted.trayRisk >= 0 ? '+' : ''}${dec.weighted.trayRisk})`;
+  document.getElementById('bMatch3').style.width = `${dec.scores.match3Score * 100}%`;
+  document.getElementById('bPair').style.width = `${dec.scores.pairScore * 100}%`;
+  document.getElementById('bUnlock').style.width = `${dec.scores.unlockScore * 100}%`;
+  document.getElementById('bRisk').style.width = `${dec.scores.trayRisk * 100}%`;
+  document.getElementById('aiReason').textContent = dec.reason;
+}
+
+function syncHud() {
+  const rem = state.tiles.filter((t) => t.state !== 'matched').length;
+  document.getElementById('remainPill').textContent = `余牌 ${rem}`;
+  document.getElementById('scorePill').textContent = `得分 ${state.score}`;
+  document.getElementById('comboPill').textContent = `连击 x${state.combo}`;
+  document.getElementById('undoBadge').textContent = state.boosters.undo;
+  document.getElementById('stashBadge').textContent = state.boosters.stash;
+  document.getElementById('shuffleBadge').textContent = state.boosters.shuffle;
+  document.getElementById('undoBtn').disabled = state.status !== 'playing' || state.boosters.undo <= 0 || state.history.length === 0;
+  document.getElementById('stashBtn').disabled = state.status !== 'playing' || state.boosters.stash <= 0 || state.tray.length === 0 || state.stash.length >= state.stashSize;
+  document.getElementById('shuffleBtn').disabled = state.status !== 'playing' || state.boosters.shuffle <= 0;
+
+  document.getElementById('tStage').textContent = state.stageName;
+  document.getElementById('tMoves').textContent = `${state.moves} / x${state.maxCombo}`;
+  document.getElementById('tPeak').textContent = `${state.peakTray} / ${state.traySize}`;
+  document.getElementById('tSpecial').textContent = `${state.iceThawed} / ${state.mysteryRevealed}`;
+  document.getElementById('tRepair').textContent = state.levelValidation.firstPassOk ? '初次通过' : `自动修复 ${state.levelValidation.repairSteps} 步`;
+
+  const modal = document.getElementById('endModal');
+  if (state.status === 'won') {
+    const usedTotal = state.boostersUsed.undo + state.boostersUsed.stash + state.boostersUsed.shuffle + state.boostersUsed.revive;
+    const stars = usedTotal === 0 ? '★★★' : usedTotal <= 1 ? '★★☆' : '★☆☆';
+    document.getElementById('modalStars').textContent = stars;
+    document.getElementById('modalTitle').textContent = '通关成功！';
+    document.getElementById('modalDesc').textContent = `总分 ${state.score} · 步数 ${state.moves} · 最高连击 x${state.maxCombo}`;
+    document.getElementById('reviveBtn').style.display = 'none';
+    const curIdx = CONFIG.stages.findIndex((s) => s.id === state.stageId);
+    document.getElementById('nextBtn').style.display = curIdx < CONFIG.stages.length - 1 ? 'block' : 'none';
+    modal.classList.add('open');
+  } else if (state.status === 'failed') {
+    document.getElementById('modalStars').textContent = '⚠ 槽位已满';
+    document.getElementById('modalTitle').textContent = '差一点就过关！';
+    document.getElementById('modalDesc').textContent = `已完成 ${state.matchesCleared} 组消除，还剩 ${rem} 张牌。`;
+    const canRevive = state.boosters.revive > 0 && state.stash.length < state.stashSize;
+    document.getElementById('reviveBtn').style.display = canRevive ? 'block' : 'none';
+    document.getElementById('nextBtn').style.display = 'none';
+    modal.classList.add('open');
+  } else {
+    modal.classList.remove('open');
+  }
+}
+
+function renderFrame() {
+  const t0 = performance.now();
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const cw = Math.max(300, Math.floor(rect.width)), ch = Math.max(260, Math.floor(rect.height));
+  if (canvas.width !== Math.floor(cw * dpr) || canvas.height !== Math.floor(ch * dpr)) {
+    canvas.width = Math.floor(cw * dpr); canvas.height = Math.floor(ch * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cw, ch);
+
+  if (shakeFrames > 0) {
+    ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+    shakeFrames--;
+  }
+
+  // 计算牌面、暂存区与7格槽位尺寸
+  const tileW = clamp(Math.floor(Math.min((cw - 48) / 8.2, (ch - 145) / 6.2)), 30, 56);
+  const tileH = Math.round(tileW * 1.12);
+  const boardSpanW = 12 * tileW * 0.52 + tileW;
+  const boardSpanH = 10 * tileH * 0.46 + tileH;
+  const boardX = Math.floor((cw - boardSpanW) / 2);
+  const boardY = Math.max(14, Math.floor((ch - 130 - boardSpanH) / 2) + 8);
+  layout.tileW = tileW; layout.tileH = tileH; layout.boardX = boardX; layout.boardY = boardY;
+
+  const trayW = CONFIG.game.traySize * (tileW + 5) + 12;
+  const trayX = Math.floor((cw - trayW) / 2);
+  const trayY = ch - tileH - 18;
+  const stashW = CONFIG.game.stashSize * (tileW + 5) + 12;
+  const stashX = Math.floor((cw - stashW) / 2);
+  const stashY = trayY - tileH - 14;
+
+  // 绘制棋盘所有未消除牌（按 z 从低到高）
+  const blocked = computeBlockedIds(state.tiles);
+  const boardTiles = state.tiles.filter((t) => t.state === 'board').sort((a, b) => a.z - b.z || a.gy - b.gy || a.gx - b.gx);
+  layout.tileBoxes = [];
+  for (const t of boardTiles) {
+    const pos = tileScreenPos(t);
+    const isBlk = blocked.has(t.id);
+    const canClick = !isBlk && t.ice === 0;
+    drawTileCard(ctx, pos.x, pos.y, tileW, tileH, t, isBlk, canClick && hoverTileId === t.id);
+    if (canClick) layout.tileBoxes.push({ tile: t, x: pos.x, y: pos.y, w: tileW, h: tileH });
+  }
+
+  // 绘制暂存区（3 格）
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.72)'; ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)'; ctx.lineWidth = 1.2;
+  roundRect(ctx, stashX, stashY - 4, stashW, tileH + 12, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText('暂存区', stashX - 8, stashY + tileH / 2 + 4);
+  layout.stashSlots = [];
+  for (let i = 0; i < CONFIG.game.stashSize; i++) {
+    const sx = stashX + 8 + i * (tileW + 5), sy = stashY;
+    layout.stashSlots.push({ x: sx, y: sy });
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.7)'; roundRect(ctx, sx, sy, tileW, tileH, 6); ctx.fill();
+    const tid = state.stash[i];
+    if (tid !== undefined) {
+      const t = state.tiles.find((x) => x.id === tid);
+      drawTileCard(ctx, sx, sy, tileW, tileH, t, false, hoverTileId === t.id);
+      layout.tileBoxes.push({ tile: t, x: sx, y: sy, w: tileW, h: tileH });
+    }
+  }
+
+  // 绘制 7 格消除槽
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.9)'; ctx.strokeStyle = state.tray.length >= 6 ? '#fb7185' : 'rgba(251, 191, 36, 0.45)';
+  ctx.lineWidth = 1.8; roundRect(ctx, trayX, trayY - 4, trayW, tileH + 12, 12); ctx.fill(); ctx.stroke();
+  layout.traySlots = [];
+  for (let i = 0; i < CONFIG.game.traySize; i++) {
+    const tx = trayX + 8 + i * (tileW + 5), ty = trayY;
+    layout.traySlots.push({ x: tx, y: ty });
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.85)'; roundRect(ctx, tx, ty, tileW, tileH, 6); ctx.fill();
+    const tid = state.tray[i];
+    if (tid !== undefined) {
+      const t = state.tiles.find((x) => x.id === tid);
+      drawTileCard(ctx, tx, ty, tileW, tileH, t, false, false);
+    }
+  }
+
+  // 飞行动画 / 粒子 / 飘字
+  anims = anims.filter((a) => a.p < 1);
+  for (const a of anims) {
+    a.p = Math.min(1, a.p + 0.16);
+    const e = 1 - Math.pow(1 - a.p, 3);
+    drawTileCard(ctx, a.sx + (a.dx - a.sx) * e, a.sy + (a.dy - a.sy) * e, tileW, tileH, a.tile, false, true, 1.06);
+  }
+  particles = particles.filter((p) => p.life > 0.02);
+  for (const p of particles) {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.life *= 0.92;
+    ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  floatTexts = floatTexts.filter((f) => f.life > 0.04);
+  for (const f of floatTexts) {
+    f.y -= 0.9; f.life *= 0.94;
+    ctx.globalAlpha = f.life; ctx.fillStyle = '#fde047'; ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center'; ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+
+  document.getElementById('tFrame').textContent = `${(performance.now() - t0).toFixed(2)} ms`;
+  requestAnimationFrame(renderFrame);
+}
+
+// ===== 交互与观战控制 =====
+function startStage(stageId, customSeed) {
+  stopBot();
+  const seed = customSeed || Math.floor(Math.random() * 900000) + 10000;
+  state = createInitialState(stageId, seed);
+  logEntries = []; anims = []; particles = []; floatTexts = [];
+  document.getElementById('stageSelect').value = state.stageId;
+  document.getElementById('aiReason').textContent = '点击牌面开始，或开启「AI 托管」实时查看 4 因子打分。';
+  syncHud();
+}
+
+function stepBotOnce() {
+  if (!state || state.status !== 'playing') { stopBot(); return; }
+  const dec = decideBotMove(state);
+  if (!dec) { state.status = 'failed'; syncHud(); stopBot(); return; }
+  executePick(dec.tileId, dec);
+}
+
+function stopBot() {
+  botRunning = false;
+  if (botTimer) { clearInterval(botTimer); botTimer = null; }
+  const btn = document.getElementById('botToggleBtn');
+  btn.textContent = 'AI 托管: 关'; btn.classList.remove('active');
+}
+
+function toggleBot() {
+  if (botRunning) { stopBot(); return; }
+  if (state.status !== 'playing') return;
+  botRunning = true;
+  const btn = document.getElementById('botToggleBtn');
+  btn.textContent = 'AI 托管: 开'; btn.classList.add('active');
+  const ms = Number(document.getElementById('speedSelect').value);
+  botTimer = setInterval(stepBotOnce, ms);
+}
+
+function hitTestTile(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const x = clientX - rect.left, y = clientY - rect.top;
+  for (let i = layout.tileBoxes.length - 1; i >= 0; i--) {
+    const b = layout.tileBoxes[i];
+    if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b.tile;
+  }
+  return null;
+}
+
+canvas.addEventListener('mousemove', (e) => {
+  const t = hitTestTile(e.clientX, e.clientY);
+  hoverTileId = t ? t.id : null;
+});
+canvas.addEventListener('click', (e) => {
+  if (botRunning) return;
+  const t = hitTestTile(e.clientX, e.clientY);
+  if (t) executePick(t.id);
+});
+
+const stageSel = document.getElementById('stageSelect');
+CONFIG.stages.forEach((s) => {
+  const opt = document.createElement('option');
+  opt.value = s.id; opt.textContent = s.name; stageSel.appendChild(opt);
+});
+stageSel.addEventListener('change', () => startStage(stageSel.value));
+document.getElementById('newBtn').addEventListener('click', () => startStage(stageSel.value));
+document.getElementById('retryBtn').addEventListener('click', () => startStage(state.stageId));
+document.getElementById('nextBtn').addEventListener('click', () => {
+  const idx = CONFIG.stages.findIndex((s) => s.id === state.stageId);
+  const next = CONFIG.stages[Math.min(idx + 1, CONFIG.stages.length - 1)];
+  startStage(next.id);
+});
+document.getElementById('dailyBtn').addEventListener('click', () => {
+  const d = new Date();
+  const dailySeed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  startStage('lv3', dailySeed);
+});
+document.getElementById('muteBtn').addEventListener('click', (e) => {
+  isMuted = !isMuted; e.target.textContent = isMuted ? '音效: 关' : '音效: 开';
+});
+document.getElementById('undoBtn').addEventListener('click', () => {
+  if (state.status !== 'playing' || state.boosters.undo <= 0 || !state.history.length) return;
+  const snap = state.history.pop();
+  const rev = new Set(snap.prevRevealedIds), ice = new Set(snap.prevFrozenIds);
+  const tSet = new Set(snap.prevTray), sSet = new Set(snap.prevStash);
+  for (const t of state.tiles) {
+    t.revealed = rev.has(t.id); t.ice = ice.has(t.id) ? 1 : 0;
+    if (t.id === snap.tileId) t.state = snap.prevState;
+    else if (tSet.has(t.id)) t.state = 'tray';
+    else if (sSet.has(t.id)) t.state = 'stash';
+  }
+  state.tray = snap.prevTray; state.stash = snap.prevStash;
+  state.score = snap.prevScore; state.combo = snap.prevCombo; state.matchesCleared = snap.prevMatches;
+  state.boosters.undo -= 1; state.boostersUsed.undo += 1;
+  sfx.pick(); syncHud();
+});
+function moveTrayToStash(isRevive) {
+  if (isRevive ? (state.status !== 'failed' || state.boosters.revive <= 0) : (state.status !== 'playing' || state.boosters.stash <= 0)) return;
+  const cnt = Math.min(3, state.stashSize - state.stash.length, state.tray.length);
+  if (cnt <= 0) return;
+  const moved = state.tray.splice(0, cnt);
+  for (const id of moved) { state.tiles.find((t) => t.id === id).state = 'stash'; state.stash.push(id); }
+  if (isRevive) { state.boosters.revive -= 1; state.boostersUsed.revive += 1; state.status = 'playing'; }
+  else { state.boosters.stash -= 1; state.boostersUsed.stash += 1; }
+  state.history = []; sfx.shuffle(); syncHud();
+}
+document.getElementById('stashBtn').addEventListener('click', () => moveTrayToStash(false));
+document.getElementById('reviveBtn').addEventListener('click', () => moveTrayToStash(true));
+document.getElementById('shuffleBtn').addEventListener('click', () => {
+  if (state.status !== 'playing' || state.boosters.shuffle <= 0) return;
+  const board = state.tiles.filter((t) => t.state === 'board');
+  const types = board.map((t) => t.type);
+  for (let i = types.length - 1; i > 0; i--) {
+    const j = Math.floor(nextStateRng(state) * (i + 1));
+    [types[i], types[j]] = [types[j], types[i]];
+  }
+  board.forEach((t, idx) => { t.type = types[idx]; });
+  state.boosters.shuffle -= 1; state.boostersUsed.shuffle += 1; state.history = [];
+  sfx.shuffle(); syncHud();
+});
+document.getElementById('botToggleBtn').addEventListener('click', toggleBot);
+document.getElementById('stepBtn').addEventListener('click', () => { stopBot(); stepBotOnce(); });
+document.getElementById('speedSelect').addEventListener('change', () => {
+  if (botRunning) { stopBot(); toggleBot(); }
+});
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const payload = {
+    meta: {
+      seed: state.seed, stageId: state.stageId, stageName: state.stageName, tier: state.tier,
+      status: state.status, moves: state.moves, score: state.score, maxCombo: state.maxCombo,
+      peakTray: state.peakTray, matchesCleared: state.matchesCleared, iceThawed: state.iceThawed,
+      mysteryRevealed: state.mysteryRevealed, boostersUsed: state.boostersUsed,
+      levelValidation: state.levelValidation,
+    },
+    steps: logEntries,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `tile_trinity_${state.stageId}_seed${state.seed}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+startStage('lv1');
+requestAnimationFrame(renderFrame);
+</script>
+</body>
+</html>

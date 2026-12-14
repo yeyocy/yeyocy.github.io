@@ -142,11 +142,12 @@ HEAD = """<!doctype html>
       <a href="https://github.com/yeyocy/ContractAgent" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:var(--brand);color:#fff;font-size:13px;font-weight:600;text-decoration:none">★ 旗舰仓库：ContractAgent v4</a>
       <a href="./15-cite-guard/web/index.html" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand-line);font-size:13px;font-weight:600;text-decoration:none">▶ 在线试：法条引证校验</a>
       <a href="./16-eval-set-builder/web/index.html" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand-line);font-size:13px;font-weight:600;text-decoration:none">▶ 在线试：评测集工坊</a>
+      <a href="./23-ai-bridge-rush/web/index.html" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand-line);font-size:13px;font-weight:600;text-decoration:none">▶ 在线试：海桥狂潮 3D</a>
       <a href="https://github.com/yeyocy" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:#fff;color:var(--ink2);border:1px solid var(--line);font-size:13px;font-weight:600;text-decoration:none">📂 GitHub</a>
       <a href="./resume/李成业_AI产品经理_2027届_v11.pdf" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:#fff;color:var(--ink2);border:1px solid var(--line);font-size:13px;font-weight:600;text-decoration:none">⬇ 简历 PDF</a>
     </div>
     <div class="stats">
-      <div class="stat"><div class="n">15</div><div class="l">个可运行项目</div></div>
+      <div class="stat"><div class="n">18</div><div class="l">个可运行项目</div></div>
       <div class="stat"><div class="n">500+</div><div class="l">项自动化单测</div></div>
       <div class="stat"><div class="n">98.04%</div><div class="l">合同审查离线 F1</div></div>
       <div class="stat"><div class="n">91.2%</div><div class="l">引证判定 holdout</div></div>
@@ -164,8 +165,8 @@ HEAD = """<!doctype html>
         <div class="name">用过主流 AI 工具<small>ChatGPT / Claude / Cursor / Codex / DeepSeek</small></div>
         <div class="proof"><b>300+ 次</b>协作会话</div></div>
       <div class="cap"><div class="idx">02</div>
-        <div class="name">Vibe Coding 做出能演示的东西<small>8 个可在线打开的 Web 应用</small></div>
-        <div class="proof"><b>8 个</b>在线可玩</div></div>
+        <div class="name">Vibe Coding 做出能演示的东西<small>13 个可在线打开的 Web 应用</small></div>
+        <div class="proof"><b>13 个</b>在线可玩</div></div>
       <div class="cap"><div class="idx">03</div>
         <div class="name">Prompt 工程 + 效果评测<small>评测集 / Holdout / Kappa / 置信区间</small></div>
         <div class="proof"><b>最强项</b> · 4 个项目</div></div>
